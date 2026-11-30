@@ -120,7 +120,7 @@ describe('exportMusicXml: patches the original', () => {
       <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><staff>1</staff></note>
       <note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><staff>1</staff></note>
       <backup><duration>16</duration></backup>
-      <note><pitch><step>G</step><octave>2</octave></pitch><duration>16</duration><voice>2</voice><type>whole</type><staff>2</staff></note>
+      <note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>
     </measure>
     <measure number="2">
       <note><pitch><step>D</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><staff>1</staff><notations><slur type="stop" number="1"/></notations></note>
@@ -130,7 +130,7 @@ describe('exportMusicXml: patches the original', () => {
   </part>
 </score-partwise>`;
 
-  // C3-E4-G4 in the right hand at beat 0 is too wide for a 15 cm span: C3 goes to the left hand.
+  // C3-E4-G4 in the right hand at beat 0 is too wide for a 15 cm span. The left hand rests, so it is free: C3 goes to it.
   const parsed = parseMusicXml(rich);
   const result: RewriteResult = rewriteScore(parsed.moments, computeHandReach(15), computeHandReach(15), 'conventional');
   const exported = exportMusicXml(result, rich);
@@ -429,9 +429,15 @@ describe.each(['chopin-op28-no15', 'chopin-op28-no20', 'rachmaninoff-op3-no2', '
   });
 
   it('puts what it adds on its own line when the file is laid out one element per line', () => {
-    const { exported } = rewriteXml(xml, 14);
-    expect(exported).toContain('<arpeggiate/>');
-    expect(exported).toMatch(/<staff>\d<\/staff>\n\s+<notations><arpeggiate\/><\/notations>\n/);
+    const { exported, result } = rewriteXml(xml, 14);
+    // Only sustained chords are rolled, so not every sample has a roll.
+    const rolls = result.moments.flatMap(m => [m.right, m.left]).some(c => c?.moves.some(mv => mv.kind === 'roll'));
+    if (rolls) {
+      expect(exported).toContain('<arpeggiate/>');
+      expect(exported).toMatch(/<staff>\d<\/staff>\n\s+<notations><arpeggiate\/><\/notations>\n/);
+    } else {
+      expect(exported).not.toContain('<arpeggiate/>');
+    }
     expect(exported).toMatch(/\n\s+<direction placement="(above|below)">/);
   });
 
