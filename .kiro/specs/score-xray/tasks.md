@@ -39,6 +39,13 @@ and is testable in isolation before the next layer depends on it.
     source moves to the lower staff with `\m` and `\u` are on staff 2.
   - Each file carries work title, composer, source edition, Mutopia ID and
     rights in its header.
+  - Added in run 08b: `chopin-op28-no15.xml` ("Raindrop"), bars 1–12, from
+    `docs/sources/chopin-op28-no15/sec1.ly` (Mutopia ID 471, public domain,
+    typeset by Magnus Lewis-Smith from the Peters edition). D-flat major, 5
+    flats, 4/4. Left-hand notes the source writes on the upper staff are on
+    staff 1. It has grace notes (bars 4 and 11) and a 7-in-2 run (bar 4); the
+    sample check matches grace notes to the MIDI notes played just before
+    their main note and allows one tick for the run.
   - Check: `src/score/samples.test.ts` runs each sample against the reference
     MIDI in `docs/sources/*.mid`. Mutopia rendered those MIDI files from the
     same LilyPond sources. The test asserts two staves, the measure count, no
@@ -405,8 +412,8 @@ tasks below say what was built instead.
 
 - [x] 17. Score loading: `src/components/ScorePicker.tsx`,
   `src/views/useScoreLoader.ts`, `src/score/loadScore.ts`
-  - Three built-in pieces (title, composer, bars) and "Open MusicXML or
-    MIDI". Samples are fetched by path from `public/samples/`.
+  - Four built-in pieces (title, composer, bars), Raindrop first, and "Open
+    MusicXML or MIDI". Samples are fetched by path from `public/samples/`.
   - Files are read with the File API; `.xml`, `.musicxml`, `.mxl`, `.mid` and
     `.midi` are accepted. `.mxl` is supported: `fflate` unpacks it and the
     score named in `META-INF/container.xml` is read (else the first MusicXML
@@ -450,39 +457,54 @@ tasks below say what was built instead.
     never re-parse — _Requirements: 9.7_
   - With one view there is no context and no routing; `App` passes state and
     dispatch to `XrayView`.
-  - On first load the Rachmaninoff sample opens at 18.0 cm on a conventional
-    keyboard, and the chord that misses by most (else the first stretch) is
-    selected.
+  - On first load the Raindrop prelude (Chopin Op. 28 No. 15, bars 1–12)
+    opens at 20.1 cm, the average span of women in the study, on a
+    conventional keyboard, and the chord that misses by most (else the first
+    stretch) is selected. Presets beside the span: "Average woman, 20.1 cm"
+    and "Average man, 22.6 cm", citing Boyle, Boyle & Booker 2015. (Run 08
+    opened Rachmaninoff at 18.0 cm, where no chord is too wide; changed in
+    run 08b.)
   - "Sources" dialog in the header: Boyle, Boyle & Booker 2015; the Mutopia
     sources and licenses (Rachmaninoff CC BY-SA 4.0, Chopin and Brahms public
     domain); "Piano sounds: Salamander Grand Piano by Alexander Holm, CC BY
     3.0."
   - No analytics, tracking or advertising scripts — _Requirements: 22.3_
   - Tests: `src/views/appState.test.ts`, `src/App.test.tsx` (default load at
-    18.0 cm with only a same-site fetch; span change, Stitch, summary, undo,
+    20.1 cm with only a same-site fetch; span change, Stitch, summary, undo,
     export enabled).
   - _Requirements: 9.7, 20.3, 22.3_
 
 - [x] 21. Checkpoint — views and integration
   - All tests pass with `npm run test:run`; `npm run build` succeeds.
 
-- [ ] 22. Integration test: load each sample excerpt, assess reach, verify overlay counts
-  - Note from the UI session: the Rachmaninoff excerpt (bars 1–13) has no
-    tenth. Its widest chords are octaves (17.0 cm needed), so at 17 cm none is
-    unreachable and the first assertion below fails as written. At 18.0 cm the
-    excerpt has 142 chords that are a stretch and none too wide. Chopin has
-    three ninths (19.3 cm) and Brahms two chords needing 20.4 cm.
-  - In `src/score/musicXmlParser.test.ts` (or a new integration test file),
-    load each of the three `public/samples/` files via `parseMusicXml`.
-  - For a 17 cm span on a conventional keyboard, call `assessChord` on every
-    chord in the resulting `Moment[]` and assert:
-    - At least one chord in Rachmaninoff Op. 3 No. 2 has `ReachStatus`
-      `unreachable` (the documented tenth in bar 1) — _Requirements: 7.1_
-    - The `ProblemBar` list (derived from overlays) contains exactly the bars
-      with strain or unreachable chords and no comfortable-only bars —
-      _Requirements: 7.6_
-  - Confirm `singleStaffWarning` is false for all three files (each has two
-    staves) — _Requirements: 5.4_
+- [x] 22. Integration test: load each sample excerpt, assess reach, verify overlay counts
+  - In `src/score/sampleReach.test.ts`, load each of the four `public/samples/`
+    files via `parseMusicXml` and call `assessScore` (the app's own
+    assessment) on every chord, on a conventional keyboard. Spans are the
+    study's averages (20.1 cm women, 22.6 cm men; Boyle et al. 2015) and the
+    17.0 and 18.0 cm of the earlier default. Facts asserted, all read from the
+    files:
+    - Chopin Op. 28 No. 15 ("Raindrop", bars 1–12), the default sample, at
+      20.1 cm: eight chords too wide and none a stretch. Right hand bar 3
+      beats 1 and 4, bar 4 beats 1 and 4, bar 7 beats 1 and 4, bar 8 beat 1;
+      left hand bar 9 beat 4 (D-flat 3, C-flat 4, F4). The widest, C4–A-flat
+      4–F5 in bars 4 and 8, is 3.8 cm short. At 22.6 cm five are still too
+      wide and three are a stretch — _Requirements: 7.1_
+    - Chopin Op. 28 No. 20: three ninths (bars 2, 6, 10) too wide at 18.0 cm, a
+      stretch at 20.1 cm.
+    - Rachmaninoff Op. 3 No. 2 (bars 1–13) has no chord wider than an octave:
+      nothing too wide at 17.0 cm, 142 chords a stretch at 17.0 and 18.0 cm,
+      every chord comfortable at 20.1 cm.
+    - Brahms Op. 118 No. 2: right hand bars 2 and 10 (F-sharp 4 to A5, 20.45 cm
+      needed) are 0.35 cm short at 20.1 cm and reachable at 22.6 cm.
+    - At each span, `problemBars` lists exactly the bars (by hand and status)
+      with a chord that is a stretch or too wide — _Requirements: 7.6_
+  - `singleStaffWarning` is false for all four files (each has two staves) —
+    _Requirements: 5.4_
+  - `src/App.test.tsx` checks the same default on screen: Raindrop at 20.1 cm
+    says "8 chords are too wide for your 20.1 cm span.", chooses bar 4 beat 1
+    (3.8 cm short), and Stitch rewrites the eight chords with melody and bass
+    kept.
   - _Requirements: 5.4, 7.1, 7.6_
 
 - [ ]* 22.1 Write property test: for any `Moment[]` with known reach statuses,

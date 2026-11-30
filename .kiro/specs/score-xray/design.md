@@ -63,7 +63,7 @@ dispatch to `XrayView`. With a single view there is no context object.
 
 ```
 AppState
-  ├─ profile: UserProfile             // default 18.0 cm, conventional
+  ├─ profile: UserProfile             // default 20.1 cm (study's average for women), conventional
   ├─ score: LoadedScore | null        // file, parsed original moments, timing, title, spelling
   ├─ loading / loadError / renderError
   ├─ stitched: boolean                // Stitch has been pressed for this score
@@ -83,7 +83,7 @@ changes are not the old ones.
 
 ```
 Page opens
-  → App fetches /samples/rachmaninoff-op3-no2.xml → loadMusicXml → AppState.score
+  → App fetches /samples/chopin-op28-no15.xml → loadMusicXml → AppState.score
   → the chord that misses by most (else the first stretch) is selected
 
 Span or keyboard changes (HandInput.onChange, every valid keystroke)
@@ -747,8 +747,24 @@ work required by this design.
 
 ## Sample MusicXML Files
 
-Three public-domain excerpts are authored as hand-crafted MusicXML 3.1 and
-placed in `public/samples/`. All are scored for two staves (treble + bass).
+Four excerpts are transcribed by hand into MusicXML 3.1 from Mutopia
+LilyPond sources and placed in `public/samples/`. All are scored for two
+staves (treble + bass). The wide-chord facts below are measured with the
+app's own assessment (`src/score/sampleReach.test.ts`).
+
+### `chopin-op28-no15.xml` (the default)
+
+- **Piece:** Prelude in D-flat major, Op. 28 No. 15, "Raindrop" (Chopin),
+  Mutopia 471, public domain, typeset by Magnus Lewis-Smith from the Peters
+  edition.
+- **Bars covered:** 1–12. 4/4, 5 flats. Grace notes in bars 4 and 11 and a run
+  of seven eighths in the time of two in bar 4.
+- **Wide chords:** at 20.1 cm (the study's average for women) eight chords are
+  too wide: right hand bar 3 beats 1 and 4, bar 4 beats 1 and 4, bar 7 beats 1
+  and 4, bar 8 beat 1, and left hand bar 9 beat 4. The widest, C4–A♭4–F5, is
+  3.8 cm short. At 22.6 cm (the average for men) five are still too wide.
+- **Why chosen:** one of the pieces adult learners most want to play, and its
+  opening has right-hand tenths that an average span cannot hold.
 
 ### `rachmaninoff-op3-no2.xml`
 
@@ -761,6 +777,7 @@ placed in `public/samples/`. All are scored for two staves (treble + bass).
   chords in both hands are octaves, which need a 17.0 cm span to just reach and
   19.3 cm to play without strain (Boyle et al. 2015). At the default 18.0 cm
   they are all a stretch and none is too wide; below 17.0 cm they are too wide.
+  At 20.1 cm every chord is comfortable.
   The earlier list of tenths and ninths here was written from memory and was
   wrong.
 - **Why chosen:** The opening bars are almost entirely wide chords that
@@ -773,12 +790,9 @@ placed in `public/samples/`. All are scored for two staves (treble + bass).
 - **Bars covered:** 1–13 (complete piece)
 - **Time signature:** 4/4
 - **Key signature:** 3 flats (C minor)
-- **Notable wide chords:**
-  - Right hand: each beat carries a four-note block chord (the thickest span
-    an octave + third in bar 1: C4–E♭4–G4–C5)
-  - Left hand: bass octaves throughout (C2–C3, 16.5 cm conventional)
-  - Bar 9–12: the climactic ff passage has right-hand spans reaching a tenth
-    (C4–E♭4–G4–E♭5)
+- **Wide chords:** (measured) three right-hand ninths, in bars 2, 6 and 10,
+  need 19.3 cm: too wide at 18.0 cm, a stretch at 20.1 cm. Everything else is
+  an octave or less.
 - **Why chosen:** Short enough to include in full (13 bars), well-known, and
   contains the archetypal Romantic-era block chord that troubles small hands.
 
@@ -788,17 +802,12 @@ placed in `public/samples/`. All are scored for two staves (treble + bass).
 - **Bars covered:** 1–16 (the opening A-section theme)
 - **Time signature:** 3/4
 - **Key signature:** 3 sharps (A major)
-- **Notable wide chords:**
-  - Right hand, bars 1–4: the opening thirds-and-sixths melody has
-    span-of-sixth accompaniment chords (comfortable for large hands, strain
-    for small)
-  - Bars 5–8, left hand: broken chord pattern spanning a ninth (A2–C#4)
-  - Bars 9–16: the thicker middle-voice texture introduces right-hand
-    chords spanning a tenth
+- **Wide chords:** (measured) the right-hand F♯4–A5 in bars 2 and 10 needs
+  20.45 cm, so it is 0.35 cm short at 20.1 cm and reachable at 22.6 cm.
 - **Why chosen:** Brahms's hand-span requirements are documented in the
   source paper as requiring "significant modifications". The Op. 118 No. 2
   opening is representative without being as extreme as the late piano works.
 
-All three files include `<work-title>` and `<creator type="composer">` elements
+All four files include `<work-title>` and `<creator type="composer">` elements
 in the MusicXML header so `ScoreView` can display the title and composer
 without additional metadata.

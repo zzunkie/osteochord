@@ -9,10 +9,24 @@ afterEach(cleanup);
 const spanInput = () => screen.getByLabelText(/your span/i) as HTMLInputElement;
 
 describe('HandInput', () => {
-  it('starts at 18.0 cm on a conventional keyboard', () => {
+  it('starts at 20.1 cm, the average span of women in the study, on a conventional keyboard', () => {
     render(<HandInput onChange={() => {}} />);
-    expect(spanInput().value).toBe('18.0');
+    expect(spanInput().value).toBe('20.1');
+    expect(screen.getByRole('button', { name: 'Average woman, 20.1 cm' }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByLabelText(/conventional/i) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('sets the span from the presets and cites the study beside them', () => {
+    const onChange = vi.fn();
+    render(<HandInput onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Average man, 22.6 cm' }));
+    expect(spanInput().value).toBe('22.6');
+    expect(onChange).toHaveBeenLastCalledWith({ span15Cm: 22.6, keyboard: 'conventional' });
+    expect(screen.getByRole('button', { name: 'Average man, 22.6 cm' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Average woman, 20.1 cm' }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Average woman, 20.1 cm' }));
+    expect(onChange).toHaveBeenLastCalledWith({ span15Cm: 20.1, keyboard: 'conventional' });
+    expect(screen.getByText(/Averages of 473 adult pianists/).textContent).toMatch(/Boyle, Boyle & Booker, 2015/);
   });
 
   it('reports a valid span as it is typed', () => {

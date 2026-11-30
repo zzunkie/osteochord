@@ -250,7 +250,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
         <section className="stage" aria-label="Score and skeleton hand">
           <div className="stage-head">
             <div className="score-title">
-              <h2>{score?.title ?? 'No score open'}</h2>
+              <h2 title={score?.title}>{score?.title ?? 'No score open'}</h2>
               {score?.composer && <p className="composer">{score.composer}</p>}
             </div>
             <div className="stage-actions">
@@ -283,9 +283,22 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
                 </button>
               </div>
             </div>
-            <p className="status-line" role="status">
-              {statusLine}
-            </p>
+            <div className="stage-status">
+              <p className="status-line" role="status">
+                {statusLine}
+              </p>
+              <ul className="legend" aria-label="Key">
+                <li>
+                  <span className="swatch unreachable" aria-hidden="true" /> too wide
+                </li>
+                <li>
+                  <span className="swatch strain" aria-hidden="true" /> a stretch
+                </li>
+                <li>
+                  <StitchGlyph /> stitched
+                </li>
+              </ul>
+            </div>
             {(playingLabel || playback.error) && (
               <p className={playback.error ? 'field-error' : 'playing-line'} role={playback.error ? 'alert' : undefined}>
                 {playback.error ?? playingLabel}
@@ -295,17 +308,6 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
               <p className="notice">This score has one staff, so notes from middle C up go to the right hand and notes below it to the left.</p>
             )}
             {shown.error && <p className="field-error">{shown.error}</p>}
-            <ul className="legend" aria-label="Key">
-              <li>
-                <span className="swatch unreachable" aria-hidden="true" /> too wide
-              </li>
-              <li>
-                <span className="swatch strain" aria-hidden="true" /> a stretch
-              </li>
-              <li>
-                <StitchGlyph /> stitched
-              </li>
-            </ul>
           </div>
 
           <div className="score-area">
@@ -335,16 +337,16 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
           </div>
 
           <section className="hand-panel" aria-label="Skeleton hand">
-            <div className="hand-head">
-              <div className="segmented" role="group" aria-label="Hand shown">
-                {(['right', 'left'] as const).map(h => (
-                  <button key={h} type="button" aria-pressed={focusHand === h} onClick={() => switchHand(h)} disabled={!score}>
-                    {h === 'right' ? 'Right hand' : 'Left hand'}
-                  </button>
-                ))}
-              </div>
-            </div>
             <SkeletonHand
+              controls={
+                <div className="segmented hand-toggle" role="group" aria-label="Hand shown">
+                  {(['right', 'left'] as const).map(h => (
+                    <button key={h} type="button" aria-pressed={focusHand === h} onClick={() => switchHand(h)} disabled={!score}>
+                      {h === 'right' ? 'Right hand' : 'Left hand'}
+                    </button>
+                  ))}
+                </div>
+              }
               pitches={sortedPitches}
               hand={focusHand}
               reach={reach[focusHand]}

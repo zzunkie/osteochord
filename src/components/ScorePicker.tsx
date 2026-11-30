@@ -12,7 +12,7 @@ type ScorePickerProps = {
   onOpenFile: (file: File) => void;
 };
 
-/** The three built-in excerpts and a button to open a file from this computer. */
+/** The built-in excerpts and a button to open a file from this computer. */
 export default function ScorePicker({ samples, currentSample, loading, error, onPickSample, onOpenFile }: ScorePickerProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);

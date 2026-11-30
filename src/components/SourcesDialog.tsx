@@ -25,6 +25,13 @@ export default function SourcesDialog() {
         <p>The built-in excerpts are transcribed from LilyPond sources published by the Mutopia Project.</p>
         <ul>
           <li>
+            Chopin, Prelude in D-flat major, Op. 28 No. 15 (“Raindrop”). Edition Peters, typeset by Magnus Lewis-Smith.{' '}
+            <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471" target="_blank" rel="noreferrer">
+              Mutopia 471
+            </a>
+            , public domain.
+          </li>
+          <li>
             Rachmaninoff, Prelude in C-sharp minor, Op. 3 No. 2. Bosworth &amp; Co. 1896; Universal Edition 1910.{' '}
             <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2033" target="_blank" rel="noreferrer">
               Mutopia 2033

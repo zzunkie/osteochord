@@ -19,7 +19,7 @@ const chord = (bar: number, beatOffset: number, hand: Hand, status: ReachStatus,
 });
 
 describe('problemBars', () => {
-  it('groups by bar and hand and keeps the worst chord', () => {
+  it('groups by bar, hand and status and keeps the chord that misses by most', () => {
     const out = problemBars([
       chord(1, 0, 'right', 'strain'),
       chord(1, 1, 'right', 'unreachable', 0.4),
@@ -29,27 +29,51 @@ describe('problemBars', () => {
       chord(3, 0, 'right', 'unreachable', 2, true),
     ]);
     expect(out).toEqual([
-      { bar: 1, hand: 'right', worstStatus: 'unreachable', chordId: '1:2:right', chordCount: 3, shortfallCm: 1.2 },
-      { bar: 2, hand: 'left', worstStatus: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0 },
+      { bar: 1, hand: 'right', status: 'strain', chordId: '1:0:right', chordCount: 1, shortfallCm: 0 },
+      { bar: 1, hand: 'right', status: 'unreachable', chordId: '1:2:right', chordCount: 2, shortfallCm: 1.2 },
+      { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0 },
     ]);
   });
 });
 
 describe('ProblemList', () => {
-  it('lists each problem bar in words', () => {
-    render(
+  it('lists the chords that are too wide first, then the stretches in a closed section, each in words', () => {
+    const { container } = render(
       <ProblemList
         problems={[
-          { bar: 3, hand: 'right', worstStatus: 'unreachable', chordId: '3:0:right', chordCount: 2, shortfallCm: 1.43 },
-          { bar: 5, hand: 'left', worstStatus: 'strain', chordId: '5:0:left', chordCount: 1, shortfallCm: 0 },
+          { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 2, shortfallCm: 0 },
+          { bar: 3, hand: 'right', status: 'unreachable', chordId: '3:0:right', chordCount: 2, shortfallCm: 1.43 },
+          { bar: 5, hand: 'left', status: 'strain', chordId: '5:0:left', chordCount: 1, shortfallCm: 0 },
+          { bar: 6, hand: 'right', status: 'unreachable', chordId: '6:0:right', chordCount: 1, shortfallCm: 0.35 },
         ]}
       />,
     );
-    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    const tooWide = screen.getByRole('heading', { name: 'Too wide (3)' });
+    const items = within(tooWide.parentElement!).getAllByRole('listitem');
     expect(items.map(i => i.textContent)).toEqual([
       'Bar 3, right handtoo wide, 1.4 cm short, 2 chords',
+      'Bar 6, right handtoo wide, 0.3 cm short',
+    ]);
+    const details = container.querySelector('details')!;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')!.textContent).toBe('Reachable with strain (3)');
+    expect(Array.from(details.querySelectorAll('li')).map(i => i.textContent)).toEqual([
+      'Bar 2, left handa stretch, reachable with strain, 2 chords',
       'Bar 5, left handa stretch, reachable with strain',
     ]);
+    // The too-wide list comes before the stretches in the page.
+    expect(tooWide.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('opens the stretches when one of them is the chosen chord', () => {
+    const { container } = render(
+      <ProblemList
+        problems={[{ bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0 }]}
+        selectedId="2:0:left"
+      />,
+    );
+    expect(container.querySelector('details')!.open).toBe(true);
+    expect(screen.queryByRole('heading', { name: /Too wide/ })).toBeNull();
   });
 
   it('says when the score fits', () => {
@@ -62,7 +86,7 @@ describe('ProblemList', () => {
     const onSelect = vi.fn();
     render(
       <ProblemList
-        problems={[{ bar: 3, hand: 'right', worstStatus: 'unreachable', chordId: '3:1:right', chordCount: 1, shortfallCm: 1 }]}
+        problems={[{ bar: 3, hand: 'right', status: 'unreachable', chordId: '3:1:right', chordCount: 1, shortfallCm: 1 }]}
         onSelect={onSelect}
       />,
     );
@@ -86,20 +110,23 @@ describe('Property 13 — problem list completeness', () => {
     .map(cs => [...cs].sort((a, b) => a.bar - b.bar || a.beatOffset - b.beatOffset));
 
   // Feature: score-xray, Property 13: Problem list completeness
-  it('lists exactly the bars with a chord that is a stretch or too wide, once each, with the worst status', () => {
+  it('lists exactly the bars with a chord that is a stretch or too wide, once per status, with their chords', () => {
     fc.assert(
       fc.property(arbChords, chords => {
         const problems = problemBars(chords);
-        const expected = new Set(chords.filter(c => c.status !== 'comfortable').map(c => `${c.bar}|${c.hand}`));
-        const listed = problems.map(p => `${p.bar}|${p.hand}`);
+        const problemsOnly = chords.filter(c => c.status !== 'comfortable');
+        const expectedBars = new Set(problemsOnly.map(c => `${c.bar}|${c.hand}`));
+        expect(new Set(problems.map(p => `${p.bar}|${p.hand}`))).toEqual(expectedBars);
+        const expected = new Set(problemsOnly.map(c => `${c.bar}|${c.hand}|${c.status}`));
+        const listed = problems.map(p => `${p.bar}|${p.hand}|${p.status}`);
         expect(new Set(listed)).toEqual(expected);
         expect(listed).toHaveLength(expected.size);
         for (const p of problems) {
-          const inBar = chords.filter(c => c.bar === p.bar && c.hand === p.hand);
-          const worst = inBar.some(c => c.status === 'unreachable') ? 'unreachable' : 'strain';
-          expect(p.worstStatus).toBe(worst);
-          expect(p.chordCount).toBe(inBar.filter(c => c.status !== 'comfortable').length);
+          const group = chords.filter(c => c.bar === p.bar && c.hand === p.hand && c.status === p.status);
+          expect(p.chordCount).toBe(group.length);
+          expect(p.shortfallCm).toBe(Math.max(...group.map(c => c.shortfallCm)));
         }
+        expect(problems.reduce((n, p) => n + p.chordCount, 0)).toBe(problemsOnly.length);
       }),
       { numRuns: 300 },
     );

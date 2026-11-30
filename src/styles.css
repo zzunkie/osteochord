@@ -134,11 +134,15 @@ button {
 
 .workspace {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 340px;
+  grid-template-columns: 280px minmax(0, 1fr) 300px;
   min-height: 0;
+  overflow: hidden;
 }
 
 .panel {
+  /* The containing block of anything positioned inside, so it scrolls with the panel instead of lengthening the page. */
+  position: relative;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 18px 24px;
   display: flex;
@@ -170,39 +174,54 @@ button {
 
 .stage {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* The hand gets about 40 percent of the column; the score keeps the rest after a compact header. */
+  grid-template-rows: auto minmax(0, 1fr) minmax(240px, 40%);
   min-width: 0;
   min-height: 0;
 }
 
 .stage-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 14px 20px 10px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px 8px;
   border-bottom: 1px solid var(--line);
 }
 
 .score-title {
-  flex: 1 1 260px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   min-width: 0;
 }
 
 .score-title h2 {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .composer {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .stage-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 6px 10px;
   align-items: center;
+}
+
+.stage-actions .button-primary,
+.stage-actions .button-secondary,
+.stage-actions .segmented button {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 0.875rem;
 }
 
 .playback {
@@ -211,26 +230,29 @@ button {
   gap: 6px;
 }
 
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+}
+
 .status-line {
-  flex-basis: 100%;
-  font-size: 1rem;
-  font-weight: 550;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .playing-line {
-  flex-basis: 100%;
   color: var(--accent);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .notice {
-  flex-basis: 100%;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .legend {
-  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
@@ -238,7 +260,7 @@ button {
   margin: 0;
   padding: 0;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
 }
 
 .legend li {
@@ -410,6 +432,35 @@ button {
   border-color: var(--red);
 }
 
+.span-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.span-presets .preset {
+  align-self: auto;
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+
+.span-presets .preset[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgba(127, 214, 255, 0.12);
+}
+
+.preset-source {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.preset-source cite {
+  font-style: normal;
+}
+
 .span-unit {
   font-size: 1.2rem;
   color: var(--muted);
@@ -534,6 +585,7 @@ button {
 .score-area {
   position: relative;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -701,36 +753,23 @@ button {
 
 .hand-panel {
   border-top: 1px solid var(--line);
-  height: clamp(250px, 36vh, 380px);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
   background:
-    radial-gradient(70% 120% at 50% 100%, rgba(120, 170, 240, 0.16), transparent 70%),
+    radial-gradient(60% 120% at 40% 100%, rgba(120, 170, 240, 0.16), transparent 70%),
     #050912;
-}
-
-.hand-head {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 16px 0;
-  position: relative;
-  z-index: 1;
-}
-
-.hand-head .segmented button {
-  min-height: 32px;
-  font-size: 0.875rem;
 }
 
 .skeleton-hand {
   margin: 0;
+  height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 220px;
   min-height: 0;
 }
 
 .skeleton-canvas {
   min-height: 0;
+  min-width: 0;
   position: relative;
 }
 
@@ -741,15 +780,44 @@ button {
   height: 100%;
 }
 
+.skeleton-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 10px 12px;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.hand-toggle {
+  align-self: flex-start;
+}
+
+.hand-toggle button {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+
 .skeleton-caption {
-  padding: 6px 20px 10px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
   color: var(--text);
-  min-height: 2.2em;
 }
 
 .tone-unreachable .skeleton-caption {
-  color: #ffb3b3;
+  color: #ffc2c2;
+}
+
+.tone-strain .skeleton-caption {
+  color: #ffdca3;
+}
+
+.skeleton-note {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .key-white {
@@ -798,101 +866,124 @@ button {
 }
 
 .flesh path {
-  fill: rgba(140, 180, 235, 0.08);
-  stroke: rgba(140, 180, 235, 0.1);
+  fill: rgba(140, 180, 235, 0.07);
+  stroke: rgba(140, 180, 235, 0.08);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .flesh path:first-child {
-  stroke-width: 0.9;
+  stroke-width: 0.8;
 }
 
-.forearm {
-  stroke-linecap: round;
-  opacity: 0.7;
+/* Bones: cool off-white with a soft glow (the #bone-glow filter). */
+.bone-shape,
+.carpal {
+  fill: var(--bone);
+  transition: fill 0.2s;
+}
+
+.bone-shape {
+  opacity: 0.94;
 }
 
 .carpal {
-  fill: rgba(226, 236, 249, 0.82);
+  opacity: 0.88;
+  stroke: #050912;
+  stroke-width: 0.05;
 }
 
-.bone-shaft {
+.forearm .bone-shape {
+  opacity: 0.8;
+}
+
+.bone-idle .bone-shape {
+  opacity: 0.6;
+}
+
+.bone-strain .bone-shape,
+.bone-strain .carpal,
+.hand-strain .forearm .bone-shape,
+.hand-unreachable .forearm .bone-shape {
+  fill: #ffd08a;
+}
+
+.bone-unreachable .bone-shape {
+  fill: #ffb19a;
+}
+
+.joint {
+  fill: #0b1426;
   stroke: var(--bone);
-  stroke-linecap: round;
-  opacity: 0.92;
+  stroke-width: 0.045;
+  opacity: 0.9;
 }
 
-.bone-head {
+.joint-tip {
   fill: var(--bone);
 }
 
-.bone-idle .bone-shaft,
-.bone-idle .bone-head {
-  opacity: 0.55;
-}
-
-.bone-strain .bone-shaft {
-  stroke: #ffd38a;
-}
-
-.bone-strain .bone-head {
-  fill: #ffd38a;
-}
-
-.bone-unreachable .bone-shaft {
-  stroke: #ffb4b4;
-}
-
-.bone-unreachable .bone-head {
-  fill: #ffb4b4;
+.hand-strain .joint,
+.hand-unreachable .joint {
+  stroke: #ffd08a;
 }
 
 .web {
-  stroke-width: 0.09;
-  stroke: rgba(159, 208, 255, 0.4);
-  stroke-dasharray: 0.25 0.18;
+  stroke-width: 0.07;
+  stroke: rgba(159, 208, 255, 0.45);
+  stroke-dasharray: 0.22 0.16;
 }
 
 .web-strain {
   stroke: var(--amber);
-  stroke-width: 0.14;
+  stroke-width: 0.12;
   stroke-dasharray: none;
 }
 
 .web-unreachable {
   stroke: var(--red);
-  stroke-width: 0.16;
+  stroke-width: 0.13;
   stroke-dasharray: none;
 }
 
 .crack {
   fill: none;
-  stroke: var(--red);
-  stroke-width: 0.1;
+  stroke: #ff3b3b;
+  stroke-width: 0.045;
   stroke-linejoin: miter;
-  filter: drop-shadow(0 0 0.15px #ff4b4b);
 }
 
 .gap line {
   stroke: var(--red);
-  stroke-width: 0.12;
-  stroke-dasharray: 0.3 0.2;
+  stroke-width: 0.11;
+  stroke-dasharray: 0.32 0.2;
+}
+
+.gap-from {
+  fill: var(--red);
 }
 
 .gap-target {
   fill: none;
   stroke: var(--red);
-  stroke-width: 0.1;
+  stroke-width: 0.09;
   stroke-dasharray: 0.25 0.15;
 }
 
 .gap-label {
-  fill: #ffd0d0;
+  fill: #ffd6d6;
   font-weight: 700;
   paint-order: stroke;
   stroke: #060a13;
-  stroke-width: 0.35;
+  stroke-linejoin: round;
+}
+
+.scale-bar line {
+  stroke: var(--muted);
+}
+
+.scale-bar text {
+  fill: var(--muted);
 }
 
 .roll-sign {
@@ -902,6 +993,37 @@ button {
 }
 
 /* ---------- right panel ---------- */
+
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.problem-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.problem-heading {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.problem-heading.unreachable {
+  color: #ffb3b3;
+}
+
+summary.problem-heading {
+  cursor: pointer;
+  color: #ffd38a;
+  padding: 4px 0;
+}
+
+summary.problem-heading:focus-visible {
+  outline-offset: 2px;
+}
 
 .problem-list,
 .change-list {
@@ -1111,8 +1233,12 @@ button {
       'stage stage'
       'left right';
   }
+  .workspace {
+    overflow: visible;
+  }
   .stage {
     grid-area: stage;
+    grid-template-rows: auto auto 340px;
     border-bottom: 1px solid var(--line);
   }
   .panel-left {
@@ -1158,6 +1284,13 @@ button {
   }
   .hand-panel {
     height: 300px;
+  }
+  .skeleton-hand {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .skeleton-side {
+    border-left: 0;
   }
 }
 

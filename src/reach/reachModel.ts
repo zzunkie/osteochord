@@ -262,6 +262,21 @@ export function intervalSpansCm(keyboard: KeyboardSize = 'conventional'): { octa
 }
 
 // ---------------------------------------------------------------------------
+// Average spans — from the paper (473 adult pianists)
+// ---------------------------------------------------------------------------
+
+/**
+ * Mean 1-5 span of the adult pianists measured: females 7.9 in (20.1 cm),
+ * males 8.9 in (22.6 cm).
+ *
+ * Source: Boyle et al. 2015 (docs/research/hand-span.md, "Who is affected").
+ */
+export const AVERAGE_SPAN_CM = {
+  woman: 20.1,
+  man: 22.6,
+} as const;
+
+// ---------------------------------------------------------------------------
 // Re-export calibration constants for use in tests and UI copy
 // ---------------------------------------------------------------------------
 export {

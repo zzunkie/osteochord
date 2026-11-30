@@ -1,35 +1,37 @@
+import { useEffect, useId, useState } from 'react';
 import type { AssessedChord } from '../engine/xray.ts';
 import type { Hand } from '../engine/types.ts';
 
-/** One bar and hand with at least one chord that is a stretch or too wide. */
+/** The chords of one bar and hand that share a status: too wide, or a stretch. */
 export type ProblemBar = {
   bar: number;
   hand: Hand;
-  worstStatus: 'strain' | 'unreachable';
-  /** The chord to show when the item is chosen: the widest of the worst ones. */
+  status: 'strain' | 'unreachable';
+  /** The chord to show when the item is chosen: the one that misses by most, else the first. */
   chordId: string;
-  /** Chords in this bar and hand that are a stretch or too wide. */
+  /** Chords in this bar and hand with this status. */
   chordCount: number;
-  /** Largest shortfall in cm among the chords that are too wide; 0 for a stretch. */
+  /** Largest shortfall in cm among the chords; 0 for a stretch. */
   shortfallCm: number;
 };
 
 /**
- * Groups problem chords by bar and hand, in score order. A chord the rewrite
- * rolls is not a problem: the hand moves across it.
+ * Groups problem chords by bar, hand and status, in score order. A bar with
+ * chords of both kinds gives one item of each. A chord the rewrite rolls is
+ * not a problem: the hand moves across it.
  */
 export function problemBars(chords: AssessedChord[]): ProblemBar[] {
   const out: ProblemBar[] = [];
   const index = new Map<string, ProblemBar>();
   for (const c of chords) {
     if (c.rolled || c.status === 'comfortable') continue;
-    const key = `${c.bar}|${c.hand}`;
+    const key = `${c.bar}|${c.hand}|${c.status}`;
     const existing = index.get(key);
     if (!existing) {
       const item: ProblemBar = {
         bar: c.bar,
         hand: c.hand,
-        worstStatus: c.status,
+        status: c.status,
         chordId: c.id,
         chordCount: 1,
         shortfallCm: c.shortfallCm,
@@ -39,9 +41,7 @@ export function problemBars(chords: AssessedChord[]): ProblemBar[] {
       continue;
     }
     existing.chordCount += 1;
-    const worse = c.status === 'unreachable' && existing.worstStatus === 'strain';
-    if (worse || (c.status === existing.worstStatus && c.shortfallCm > existing.shortfallCm)) {
-      existing.worstStatus = c.status;
+    if (c.shortfallCm > existing.shortfallCm) {
       existing.chordId = c.id;
       existing.shortfallCm = c.shortfallCm;
     }
@@ -51,9 +51,11 @@ export function problemBars(chords: AssessedChord[]): ProblemBar[] {
 
 /** "too wide, 1.4 cm short" or "a stretch": what the list says about a bar. */
 export function problemText(p: ProblemBar): string {
-  if (p.worstStatus === 'unreachable') return `too wide, ${p.shortfallCm.toFixed(1)} cm short`;
+  if (p.status === 'unreachable') return `too wide, ${p.shortfallCm.toFixed(1)} cm short`;
   return 'a stretch, reachable with strain';
 }
+
+const chordTotal = (items: ProblemBar[]) => items.reduce((sum, p) => sum + p.chordCount, 0);
 
 type ProblemListProps = {
   problems: ProblemBar[];
@@ -63,20 +65,13 @@ type ProblemListProps = {
   emptyText?: string;
 };
 
-/** The problem bars as a real list. Each item says its status in words. */
-export default function ProblemList({
-  problems,
-  selectedId = null,
-  onSelect,
-  emptyText = 'No problem chords. This score fits your span.',
-}: ProblemListProps) {
-  if (problems.length === 0) return <p className="empty">{emptyText}</p>;
+function Items({ problems, selectedId, onSelect }: Required<Pick<ProblemListProps, 'problems'>> & Pick<ProblemListProps, 'selectedId' | 'onSelect'>) {
   return (
     <ul className="problem-list">
       {problems.map(p => {
         const label = (
           <>
-            <span className={`status-dot ${p.worstStatus}`} aria-hidden="true" />
+            <span className={`status-dot ${p.status}`} aria-hidden="true" />
             <span className="problem-where">
               Bar {p.bar}, {p.hand} hand
             </span>
@@ -87,7 +82,7 @@ export default function ProblemList({
           </>
         );
         return (
-          <li key={`${p.bar}|${p.hand}`} className={`problem ${p.worstStatus}`}>
+          <li key={`${p.bar}|${p.hand}|${p.status}`} className={`problem ${p.status}`}>
             {onSelect ? (
               <button
                 type="button"
@@ -104,5 +99,49 @@ export default function ProblemList({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The problem bars as real lists: the chords that are too wide first, under a
+ * heading with their count, then the stretches in a section that starts
+ * closed, so a long list of stretches does not bury the chords that are too
+ * wide. Each item says its status in words.
+ */
+export default function ProblemList({
+  problems,
+  selectedId = null,
+  onSelect,
+  emptyText = 'No problem chords. This score fits your span.',
+}: ProblemListProps) {
+  const tooWide = problems.filter(p => p.status === 'unreachable');
+  const strain = problems.filter(p => p.status === 'strain');
+  const selectedIsStrain = selectedId !== null && strain.some(p => p.chordId === selectedId);
+  const [open, setOpen] = useState(false);
+  const headingId = useId();
+
+  // Choosing a stretch elsewhere (in the score) opens the section, so the chosen item can be seen.
+  useEffect(() => {
+    if (selectedIsStrain) setOpen(true);
+  }, [selectedIsStrain, selectedId]);
+
+  if (problems.length === 0) return <p className="empty">{emptyText}</p>;
+  return (
+    <div className="problems">
+      {tooWide.length > 0 && (
+        <section className="problem-group" aria-labelledby={headingId}>
+          <h3 id={headingId} className="problem-heading unreachable">
+            Too wide ({chordTotal(tooWide)})
+          </h3>
+          <Items problems={tooWide} selectedId={selectedId} onSelect={onSelect} />
+        </section>
+      )}
+      {strain.length > 0 && (
+        <details className="problem-group strain-group" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+          <summary className="problem-heading strain">Reachable with strain ({chordTotal(strain)})</summary>
+          <Items problems={strain} selectedId={selectedId} onSelect={onSelect} />
+        </details>
+      )}
+    </div>
   );
 }

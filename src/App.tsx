@@ -6,9 +6,10 @@ import { useScoreLoader } from './views/useScoreLoader.ts';
 import XrayView from './views/XrayView.tsx';
 
 /**
- * Holds the app state and opens the Rachmaninoff sample on first load, so a
- * visitor sees the problem chords and the hand at 18.0 cm without doing
- * anything. One screen, no routing. No analytics or tracking scripts.
+ * Holds the app state and opens the Raindrop prelude on first load at 20.1 cm,
+ * the average span of women in the study, so a visitor sees chords that are
+ * too wide and the hand that cannot reach them without doing anything. One
+ * screen, no routing. No analytics or tracking scripts.
  */
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, DEFAULT_PROFILE, initialState);

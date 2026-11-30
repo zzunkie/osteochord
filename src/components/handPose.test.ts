@@ -3,7 +3,8 @@ import * as fc from 'fast-check';
 import { keyCenterPositionCm } from '../reach/geometry.ts';
 import { assessChord, computeHandReach, maxCenterToCenterCm } from '../reach/reachModel.ts';
 import type { Hand, KeyboardSize } from '../engine/types.ts';
-import { assignFingers, blendPose, computeHandPose } from './handPose.ts';
+import { assignFingers, blendPose, computeHandPose, MIN_VIEW_WHITE_KEYS, viewRegion } from './handPose.ts';
+import { whiteKeyWidthCm } from '../reach/geometry.ts';
 
 const pose = (pitches: number[], hand: Hand, span: number, keyboard: KeyboardSize = 'conventional', rolled = false) => {
   const reach = computeHandReach(span, keyboard);
@@ -59,6 +60,44 @@ describe('computeHandPose', () => {
     expect(p.gap!.to.x).toBeCloseTo(keyCenterPositionCm(61, 'conventional'), 6);
     expect(p.cracks.length).toBeGreaterThan(0);
     expect(p.keys.find(k => k.pitch === 61)!.state).toBe('missed');
+    // The dashed line starts at the reaching fingertip, which stops at the limit.
+    expect(p.gap!.from.x).toBeCloseTo(tip(p, 0).x, 6);
+    expect(p.gap!.from.y).toBeCloseTo(tip(p, 0).y, 6);
+    // Cracks only on the stretched metacarpals: the thumb's and the little finger's.
+    expect(p.crackedBones).toEqual([[0, 0], [4, 0]]);
+  });
+
+  it('pulls the web tight as the stretch nears the limit', () => {
+    const rest = pose([60, 64], 'right', 20);
+    const strained = pose([60, 74], 'right', 20);
+    const tooWide = pose([60, 77], 'right', 20);
+    expect(rest.web.sag).toBeGreaterThan(strained.web.sag);
+    expect(strained.web.sag).toBeGreaterThan(tooWide.web.sag);
+    expect(tooWide.web.sag).toBeCloseTo(0, 6);
+  });
+
+  it('the view holds every bone and the gap, and at least two octaves of keys', () => {
+    fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.integer({ min: 21, max: 108 }), { minLength: 1, maxLength: 6 }),
+        fc.constantFrom<Hand>('right', 'left'),
+        fc.double({ min: 14, max: 28, noNaN: true }),
+        fc.constantFrom<KeyboardSize>('conventional', 'DS6.0', 'DS5.5'),
+        (pitches, hand, span, kb) => {
+          const p = pose(pitches, hand, span, kb);
+          const r = viewRegion(p, kb, whiteKeyWidthCm(kb));
+          expect(r.width).toBeGreaterThanOrEqual(MIN_VIEW_WHITE_KEYS * whiteKeyWidthCm(kb) - 1e-9);
+          const pts = [...p.fingers.flatMap(f => f.joints), ...p.forearm.flat(), ...p.carpals, ...(p.gap ? [p.gap.from, p.gap.to] : [])];
+          for (const q of pts) {
+            expect(q.x).toBeGreaterThanOrEqual(r.x);
+            expect(q.x).toBeLessThanOrEqual(r.x + r.width);
+            expect(q.y).toBeLessThanOrEqual(r.y + r.height);
+          }
+          for (const q of p.fingers.flatMap(f => f.joints)) expect(q.y).toBeGreaterThanOrEqual(r.y);
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 
   it('a left hand too wide keeps the bass and the thumb falls short above it', () => {

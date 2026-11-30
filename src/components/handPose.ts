@@ -42,9 +42,9 @@ export type HandPose = {
   hand: Hand;
   /** Thumb first, little finger last. */
   fingers: FingerPose[];
-  /** Centres and radii of the eight carpal bones. */
+  /** Centres and radii of the eight carpal bones: the distal row (trapezium to hamate), then the proximal row. */
   carpals: { x: number; y: number; rx: number; ry: number }[];
-  /** Radius and ulna, wrist end first. */
+  /** The ends of the radius (thumb side) and the ulna, wrist end first. Only the last few cm show. */
   forearm: [Point, Point][];
   /** Soft-tissue outline of the palm. */
   palm: Point[];
@@ -57,8 +57,10 @@ export type HandPose = {
   cracks: Point[][];
   /** Where the view should centre, in cm. */
   focusX: number;
-  /** Bones that carry the cracks: [finger, bone index]. */
+  /** Bones that carry the cracks: [finger, bone index]. Bone 0 is the metacarpal. */
   crackedBones: [number, number][];
+  /** How far the thumb-to-top-finger stretch is towards the hand's limit: 0 at rest, 1 at the limit. */
+  stretch: number;
 };
 
 export type PoseInput = {
@@ -78,7 +80,7 @@ const KNUCKLE_X = [0, -3.6, -1.2, 1.15, 3.4];
 /** How far each knuckle sits behind the knuckle line (towards the wrist). */
 const KNUCKLE_DROP = [0, 0.35, 0, 0.3, 1.0];
 /** Bases of the metacarpals on the carpal block. */
-const BASE_X = [0, -2.2, -0.75, 0.75, 2.1];
+const BASE_X = [0, -1.15, 0.05, 1.05, 1.85];
 /** Finger length from knuckle to tip, at a 20 cm span. */
 const FINGER_LEN = [0, 7.0, 7.8, 7.3, 5.9];
 /** Where the joints divide a finger: MCP→PIP→DIP→tip. */
@@ -220,7 +222,8 @@ export function computeHandPose(input: PoseInput): HandPose {
   const fingerPoses: FingerPose[] = [];
   // Thumb
   {
-    const cmc: Point = { x: cx - 3.0 * s, y: knuckleY + 5.4 * s };
+    // The thumb's metacarpal starts at the trapezium, at the thumb-side corner of the carpal block.
+    const cmc: Point = { x: cx - 2.45 * s, y: knuckleY + 6.05 * s };
     const tip: Point = { x: tipX[0]!, y: tipY[0]! };
     const bend = (q: Point, amount: number): Point => {
       const dx = tip.x - cmc.x;
@@ -252,16 +255,28 @@ export function computeHandPose(input: PoseInput): HandPose {
     fingerPoses.push({ joints: [base, mcp, pip, dip, tip], played: target[f] !== null, short: short[f]! });
   }
 
-  // Carpal bones: two rows of four.
-  const wristY = knuckleY + 6.6 * s;
+  // Carpal bones: a compact block of two rows of four, just behind the metacarpal bases.
+  // Distal row: trapezium (under the thumb), trapezoid, capitate, hamate.
+  // Proximal row: scaphoid, lunate, triquetrum, pisiform.
+  const distalY = knuckleY + 6.55 * s;
+  const proximalY = distalY + 1.05 * s;
   const carpals = [
-    ...[-2.05, -0.7, 0.7, 2.0].map(dx => ({ x: cx + dx * s, y: wristY, rx: 0.66 * s, ry: 0.5 * s })),
-    ...[-2.0, -0.68, 0.66, 1.95].map(dx => ({ x: cx + dx * s, y: wristY + 1.1 * s, rx: 0.66 * s, ry: 0.54 * s })),
+    { x: cx - 1.95 * s, y: distalY + 0.05 * s, rx: 0.62 * s, ry: 0.5 * s },
+    { x: cx - 0.95 * s, y: distalY - 0.05 * s, rx: 0.45 * s, ry: 0.46 * s },
+    { x: cx + 0.15 * s, y: distalY, rx: 0.62 * s, ry: 0.56 * s },
+    { x: cx + 1.4 * s, y: distalY - 0.05 * s, rx: 0.6 * s, ry: 0.52 * s },
+    { x: cx - 1.55 * s, y: proximalY, rx: 0.72 * s, ry: 0.46 * s },
+    { x: cx - 0.2 * s, y: proximalY + 0.1 * s, rx: 0.6 * s, ry: 0.48 * s },
+    { x: cx + 1.0 * s, y: proximalY, rx: 0.5 * s, ry: 0.44 * s },
+    { x: cx + 1.75 * s, y: proximalY - 0.2 * s, rx: 0.32 * s, ry: 0.32 * s },
   ];
+  // The distal ends of the radius (thumb side, wider) and ulna.
+  const forearmTop = proximalY + 0.95 * s;
   const forearm: [Point, Point][] = [
-    [{ x: cx - 1.3 * s, y: wristY + 2.0 * s }, { x: cx - 1.8 * s, y: wristY + 12 * s }],
-    [{ x: cx + 1.4 * s, y: wristY + 2.0 * s }, { x: cx + 1.6 * s, y: wristY + 12 * s }],
+    [{ x: cx - 1.05 * s, y: forearmTop }, { x: cx - 0.8 * s, y: forearmTop + 2.6 * s }],
+    [{ x: cx + 1.55 * s, y: forearmTop + 0.15 * s }, { x: cx + 1.3 * s, y: forearmTop + 2.6 * s }],
   ];
+  const wristY = distalY;
 
   const palm: Point[] = [
     fingerPoses[0]!.joints[1]!,
@@ -269,43 +284,32 @@ export function computeHandPose(input: PoseInput): HandPose {
     fingerPoses[2]!.joints[1]!,
     fingerPoses[3]!.joints[1]!,
     fingerPoses[4]!.joints[1]!,
-    { x: cx + 2.9 * s, y: wristY + 0.6 * s },
-    { x: cx + 2.2 * s, y: wristY + 3.4 * s },
-    { x: cx - 2.4 * s, y: wristY + 3.4 * s },
-    { x: cx - 3.8 * s, y: wristY + 0.4 * s },
+    { x: cx + 2.6 * s, y: wristY + 0.4 * s },
+    { x: cx + 2.2 * s, y: wristY + 2.4 * s },
+    { x: cx - 2.4 * s, y: wristY + 2.4 * s },
+    { x: cx - 3.4 * s, y: wristY + 0.2 * s },
   ];
 
   // Tension between thumb and little finger: slack at rest, taut at the limit.
   const thumbTip = fingerPoses[0]!.joints[3]!;
   const littleTip = fingerPoses[4]!.joints[4]!;
   const stretch = played.length > 1 ? (tipX[topFinger]! - tipX[0]!) / Math.max(1, maxCenterToCenterCm(reach)) : 0;
-  const sag = Math.max(0, 1 - Math.min(1, stretch)) * 5 * s + (status === 'unreachable' && !rolled ? 0 : 0.25);
+  // The web hangs loose at rest and pulls straight as the stretch nears the limit.
+  const sag = rolled ? 1.6 * s : Math.max(0, 1 - Math.min(1, stretch)) ** 1.5 * 2.4 * s;
 
-  // Cracks: at the widest gap between neighbouring played fingers.
+  // Cracks: fine hairlines across the two metacarpals that carry the stretch,
+  // the thumb's and the top finger's.
   const cracks: Point[][] = [];
   const crackedBones: [number, number][] = [];
   if (status === 'unreachable' && !rolled && played.length > 1) {
-    const playedFingers = fingers.slice().sort((a, b) => a - b);
-    let widest = 0;
-    let at = 0;
-    for (let i = 0; i + 1 < playedFingers.length; i++) {
-      const g = Math.abs(tipX[playedFingers[i + 1]!]! - tipX[playedFingers[i]!]!);
-      if (g > widest) {
-        widest = g;
-        at = i;
-      }
-    }
-    const a = playedFingers[at]!;
-    const b = playedFingers[at + 1]!;
-    const crackBone = (f: number, bone: number, where: number, seed: number) => {
+    const crackBone = (f: number, seeds: [number, number]) => {
       const j = fingerPoses[f]!.joints;
-      cracks.push(crackAcross(j[bone]!, j[bone + 1]!, where, (bone === 0 ? 0.62 : 0.5) * s, seed));
-      crackedBones.push([f, bone]);
+      cracks.push(crackAcross(j[0]!, j[1]!, 0.38, 0.42 * s, seeds[0]));
+      cracks.push(crackAcross(j[0]!, j[1]!, 0.64, 0.34 * s, seeds[1]));
+      crackedBones.push([f, 0]);
     };
-    crackBone(a, 0, 0.55, 1);
-    crackBone(a, 1, 0.45, 2);
-    crackBone(b, 0, 0.6, 3);
-    if (b !== 4) crackBone(b, 1, 0.4, 4);
+    crackBone(0, [1, 2]);
+    if (topFinger !== 0) crackBone(topFinger, [3, 4]);
   }
 
   // Back to keyboard coordinates.
@@ -323,6 +327,7 @@ export function computeHandPose(input: PoseInput): HandPose {
     cracks: cracks.map(c => c.map(flip)),
     crackedBones,
     focusX: (centre + sign * cx) / 2,
+    stretch: Math.max(0, stretch),
   };
 }
 
@@ -338,9 +343,44 @@ export function blendPose(a: HandPose, b: HandPose, t: number): HandPose {
     palm: b.palm.map((q, i) => mix(a.palm[i] ?? q, q)),
     web: { from: mix(a.web.from, b.web.from), to: mix(a.web.to, b.web.to), sag: lerp(a.web.sag, b.web.sag, t) },
     focusX: lerp(a.focusX, b.focusX, t),
+    stretch: lerp(a.stretch, b.stretch, t),
     // Cracks and the gap appear once the hand has arrived.
     cracks: [],
     crackedBones: [],
     gap: null,
   };
+}
+
+/** Top of the drawing, in cm from the back of the keys: the front half of the black keys shows. */
+export const VIEW_TOP_CM = 4.5;
+/** The keyboard shows at least this many white keys (two octaves) around the hand. */
+export const MIN_VIEW_WHITE_KEYS = 14;
+
+export type ViewRegion = { x: number; y: number; width: number; height: number };
+
+/**
+ * The part of the keyboard the drawing must show, in cm: every bone of the
+ * hand, the key it cannot reach and the gap to it, and at least two octaves
+ * of keys centred on them. Keys and bones share these units, so a centimetre
+ * on the hand is a centimetre on the keys.
+ */
+export function viewRegion(pose: HandPose, keyboard: KeyboardSize, whiteKeyCm: number): ViewRegion {
+  const pts: Point[] = [
+    ...pose.fingers.flatMap(f => f.joints),
+    ...pose.forearm.flat(),
+    ...pose.palm,
+    ...pose.carpals.flatMap(c => [
+      { x: c.x - c.rx, y: c.y + c.ry },
+      { x: c.x + c.rx, y: c.y + c.ry },
+    ]),
+  ];
+  if (pose.gap) pts.push(pose.gap.from, pose.gap.to);
+  for (const k of pose.keys) pts.push({ x: keyCenterPositionCm(k.pitch, keyboard), y: VIEW_TOP_CM });
+  const xs = pts.map(p => p.x);
+  const minX = Math.min(...xs) - 1.6;
+  const maxX = Math.max(...xs) + 1.6;
+  const bottom = Math.max(...pts.map(p => p.y)) + 0.8;
+  const width = Math.max(maxX - minX, MIN_VIEW_WHITE_KEYS * whiteKeyCm);
+  const centre = (minX + maxX) / 2;
+  return { x: centre - width / 2, y: VIEW_TOP_CM, width, height: bottom - VIEW_TOP_CM };
 }

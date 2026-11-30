@@ -1,13 +1,20 @@
 import { useId, useState } from 'react';
 import type { KeyboardSize, UserProfile } from '../engine/types.ts';
 import { OCTAVE_WIDTH_CM } from '../reach/geometry.ts';
-import { intervalSpansCm } from '../reach/reachModel.ts';
+import { AVERAGE_SPAN_CM, intervalSpansCm } from '../reach/reachModel.ts';
 
 /** Accepted span range in cm (the paper's 16.3–27.4 cm, with a margin). */
 export const MIN_SPAN_CM = 10;
 export const MAX_SPAN_CM = 30;
 
-export const DEFAULT_PROFILE: UserProfile = { span15Cm: 18, keyboard: 'conventional' };
+/** Starts at the average span of the women in the study (Boyle, Boyle & Booker 2015). */
+export const DEFAULT_PROFILE: UserProfile = { span15Cm: AVERAGE_SPAN_CM.woman, keyboard: 'conventional' };
+
+/** One-press spans: the study's averages for adult pianists. */
+export const SPAN_PRESETS: { label: string; value: number }[] = [
+  { label: `Average woman, ${AVERAGE_SPAN_CM.woman.toFixed(1)} cm`, value: AVERAGE_SPAN_CM.woman },
+  { label: `Average man, ${AVERAGE_SPAN_CM.man.toFixed(1)} cm`, value: AVERAGE_SPAN_CM.man },
+];
 
 const KEYBOARDS: { value: KeyboardSize; label: string; note: string }[] = [
   { value: 'conventional', label: 'Conventional (6.5 in)', note: 'A standard piano. One octave is 16.5 cm wide.' },
@@ -100,6 +107,22 @@ export default function HandInput({ onChange, initialProfile = DEFAULT_PROFILE }
           />
           <span className="span-unit" aria-hidden="true">cm</span>
         </div>
+        <div className="span-presets" role="group" aria-label="Average spans" aria-describedby={`${id}-presets-source`}>
+          {SPAN_PRESETS.map(p => (
+            <button
+              key={p.label}
+              type="button"
+              className="button-small preset"
+              aria-pressed={check.ok && check.value === p.value}
+              onClick={() => changeText(p.value.toFixed(1))}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <p id={`${id}-presets-source`} className="preset-source">
+          Averages of 473 adult pianists. <cite>Source: Boyle, Boyle &amp; Booker, 2015.</cite>
+        </p>
         {!check.ok && (
           <p id={`${id}-error`} className="field-error" role="alert">
             {check.message}

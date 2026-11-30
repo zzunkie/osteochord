@@ -418,7 +418,7 @@ describe('exportMusicXml: a rewrite that does not belong to the score', () => {
 // MusicXML: whole samples
 // ---------------------------------------------------------------------------
 
-describe.each(['chopin-op28-no20', 'rachmaninoff-op3-no2', 'brahms-op118-no2'])('sample %s', name => {
+describe.each(['chopin-op28-no15', 'chopin-op28-no20', 'rachmaninoff-op3-no2', 'brahms-op118-no2'])('sample %s', name => {
   const xml = sample(name);
 
   it.each([14, 16, 18, 20])('reads back as the rewritten moments at %s cm, with the same notes in the file', span => {

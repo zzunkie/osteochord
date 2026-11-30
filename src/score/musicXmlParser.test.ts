@@ -14,7 +14,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Midi } from '@tonejs/midi';
 import { parseMusicXml, ParseError } from './musicXmlParser.ts';
-import { readMusicXml } from './sampleCheck.ts';
+import { matchNotes, readMusicXml, type SoundingNote } from './sampleCheck.ts';
 import { n, score } from './testScores.ts';
 import type { Moment } from '../engine/types.ts';
 
@@ -316,6 +316,11 @@ type SampleCase = {
 
 const SAMPLES: SampleCase[] = [
   {
+    file: 'chopin-op28-no15', name: 'Chopin, Op. 28 No. 15',
+    measures: 12, firstBar: 1, lastBar: 12, rightMoments: 56, leftMoments: 84, totalMoments: 107,
+    pickupBeats: 4, barBeats: 4, upperTracks: [0], lowerTracks: [1],
+  },
+  {
     file: 'chopin-op28-no20', name: 'Chopin, Op. 28 No. 20',
     measures: 13, firstBar: 1, lastBar: 13, rightMoments: 61, leftMoments: 49, totalMoments: 61,
     pickupBeats: 4, barBeats: 4, upperTracks: [0], lowerTracks: [1],
@@ -415,21 +420,24 @@ describe.each(SAMPLES)('sample: $name', (sample) => {
   });
 
   it('gives each hand the notes of the matching staff in the reference MIDI', () => {
+    // Onsets match within a tick (tuplets), and grace notes, which the parser
+    // skips, are matched to the MIDI notes they play and set aside.
     const midi = new Midi(new Uint8Array(readFileSync(`${SOURCES_DIR}${sample.file}.mid`)));
     const ppq = midi.header.ppq;
-    const fromTracks = (indexes: number[]) =>
-      new Set(
-        indexes.flatMap(i =>
-          midi.tracks[i]!.notes
-            .filter(x => x.ticks / ppq < endBeat)
-            .map(x => key(x.ticks / ppq, x.midi)),
-        ),
+    const graces = readMusicXml(xml, sample.lastBar).graceNotes;
+    const fromTracks = (indexes: number[]): SoundingNote[] =>
+      indexes.flatMap(i =>
+        midi.tracks[i]!.notes.filter(x => x.ticks / ppq < endBeat).map(x => ({ onset: x.ticks / ppq, midi: x.midi })),
       );
-    const fromHand = (hand: 'right' | 'left') =>
-      new Set(
-        moments.flatMap(m => (m[hand] ? m[hand]!.notes.map(x => key(barStart(m.bar) + m.beatOffset, x.pitch)) : [])),
-      );
-    expect(fromHand('right')).toEqual(fromTracks(sample.upperTracks));
-    expect(fromHand('left')).toEqual(fromTracks(sample.lowerTracks));
+    const fromHand = (hand: 'right' | 'left'): SoundingNote[] =>
+      moments.flatMap(m => (m[hand] ? m[hand]!.notes.map(x => ({ onset: barStart(m.bar) + m.beatOffset, midi: x.pitch })) : []));
+    const right = matchNotes(fromHand('right'), graces.filter(g => g.staff === 1), fromTracks(sample.upperTracks));
+    const left = matchNotes(fromHand('left'), graces.filter(g => g.staff !== 1), fromTracks(sample.lowerTracks));
+    for (const m of [right, left]) {
+      expect(m.xmlOnly).toEqual([]);
+      expect(m.referenceOnly).toEqual([]);
+      expect(m.graceMissing).toEqual([]);
+    }
   });
+
 });

@@ -34,25 +34,36 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('opens the Rachmaninoff sample at 18.0 cm without any action, from this site only', async () => {
+  const title = /Prelude in D-flat major, Op\. 28, No\. 15/;
+
+  it('opens the Raindrop prelude at 20.1 cm without any action, from this site only', async () => {
     render(<App />);
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Prelude in C-sharp minor/ })).toBeTruthy());
-    expect(requested).toEqual(['/samples/rachmaninoff-op3-no2.xml']);
-    expect((screen.getByLabelText(/your span/i) as HTMLInputElement).value).toBe('18.0');
-    // The excerpt's widest chords are octaves (17.0 cm, Boyle et al. 2015), so at 18.0 cm they are a stretch.
-    expect(screen.getByText(/Every chord is within reach of your 18\.0 cm span\. \d+ chords are a stretch\./)).toBeTruthy();
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByRole('heading', { name: title })).toBeTruthy());
+    expect(requested).toEqual(['/samples/chopin-op28-no15.xml']);
+    expect((screen.getByLabelText(/^your span, thumb to little finger/i) as HTMLInputElement).value).toBe('20.1');
+    // Seven right-hand chords in bars 3, 4, 7 and 8 and the left-hand chord on bar 9, beat 4 are wider than 20.1 cm allows.
+    expect(screen.getByRole('status').textContent).toBe('8 chords are too wide for your 20.1 cm span.');
+    expect(screen.getByRole('heading', { name: 'Too wide (8)' })).toBeTruthy();
+    // The chord that misses by most is chosen: C4, A-flat 4 and F5 in bar 4, 3.8 cm short.
+    expect(screen.getByText(/^Right hand, bar 4, beat 1: .*This chord is too wide\. Your span of 20\.1 cm is 3\.8 cm short\./)).toBeTruthy();
   });
 
-  it('a narrower span finds chords too wide, and Stitch rewrites them with a summary and a change list', async () => {
+  it('the average man\'s span still finds five chords too wide', async () => {
     render(<App />);
-    await waitFor(() => screen.getByRole('heading', { name: /Prelude in C-sharp minor/ }));
-    fireEvent.change(screen.getByLabelText(/your span/i), { target: { value: '16.0' } });
-    expect(screen.getByText(/chords are too wide for your 16\.0 cm span/)).toBeTruthy();
+    await waitFor(() => screen.getByRole('heading', { name: title }));
+    fireEvent.click(screen.getByRole('button', { name: 'Average man, 22.6 cm' }));
+    expect(screen.getByRole('status').textContent).toBe('5 chords are too wide for your 22.6 cm span and 3 are a stretch.');
+  });
+
+  it('Stitch rewrites the chords that are too wide, with a summary, a change list and undo', async () => {
+    render(<App />);
+    await waitFor(() => screen.getByRole('heading', { name: title }));
     fireEvent.click(screen.getByRole('button', { name: /^Stitch$/ }));
-    expect(screen.getAllByText(/chords rewritten, melody and bass kept\./).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('8 chords rewritten, melody and bass kept.').length).toBeGreaterThan(0);
+    // The chord on screen is now the stitched one: the left hand takes the C, so the right hand fits.
+    expect(screen.getByText(/^Right hand, bar 4, beat 1: .*Fits your 20\.1 cm span comfortably\./)).toBeTruthy();
     const undo = screen.getAllByRole('button', { name: /^Undo the change in bar/ });
-    expect(undo.length).toBeGreaterThan(0);
+    expect(undo).toHaveLength(8);
     fireEvent.click(undo[0]!);
     expect(screen.getAllByText(/1 change undone/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Download MIDI' }).getAttribute('aria-disabled')).toBe('false');
