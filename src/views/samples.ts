@@ -8,6 +8,12 @@ export type Sample = {
 
 export const SAMPLES: readonly Sample[] = [
   {
+    file: 'brahms-op39-no15.xml',
+    title: 'Waltz in A-flat major, Op. 39 No. 15',
+    composer: 'Johannes Brahms',
+    bars: 'bars 1–16',
+  },
+  {
     file: 'chopin-op28-no15.xml',
     title: 'Prelude in D-flat major, Op. 28 No. 15 ("Raindrop")',
     composer: 'Frédéric Chopin',
@@ -33,7 +39,11 @@ export const SAMPLES: readonly Sample[] = [
   },
 ];
 
-/** Raindrop opens first: its right-hand tenths are too wide for the average span of women in the study (20.1 cm). */
+/**
+ * The Brahms waltz opens first. At 20.1 cm, the average span of women in the
+ * study, six of its left-hand chords are tenths that are too wide (beat 3 of
+ * bars 5, 6, 7, 13, 14 and 15).
+ */
 export const DEFAULT_SAMPLE = SAMPLES[0]!;
 
 /** URL of a sample, relative to where the app is served. */

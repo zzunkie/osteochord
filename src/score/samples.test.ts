@@ -3,6 +3,9 @@
  * Mutopia LilyPond source (docs/sources/). A wrong transcription in
  * public/samples/ fails here.
  *
+ * The comparison is per printed staff: notes on the upper staff against the
+ * upper track, whatever hand plays them (see musicXmlParser.test.ts for hands).
+ *
  * The comparison covers the first `lastMeasure` measures. Measure numbers
  * follow the LilyPond source: Rachmaninoff's pickup is measure 1, Brahms's
  * pickup is measure 0 and bar 1 is the first full measure.
@@ -33,6 +36,7 @@ interface SampleCase {
 }
 
 const SAMPLES: SampleCase[] = [
+  { name: 'Brahms, Op. 39 No. 15', xml: 'brahms-op39-no15.xml', midi: 'brahms-op39-no15.mid', lastMeasure: 16, measureCount: 16, graceNotes: 0 },
   { name: 'Chopin, Op. 28 No. 15', xml: 'chopin-op28-no15.xml', midi: 'chopin-op28-no15.mid', lastMeasure: 12, measureCount: 12, graceNotes: 4 },
   { name: 'Chopin, Op. 28 No. 20', xml: 'chopin-op28-no20.xml', midi: 'chopin-op28-no20.mid', lastMeasure: 13, measureCount: 13, graceNotes: 0 },
   { name: 'Rachmaninoff, Op. 3 No. 2', xml: 'rachmaninoff-op3-no2.xml', midi: 'rachmaninoff-op3-no2.mid', lastMeasure: 13, measureCount: 13, graceNotes: 0 },

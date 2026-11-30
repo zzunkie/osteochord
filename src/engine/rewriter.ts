@@ -13,6 +13,8 @@
  *   that moment, and only when dropping it narrows the chord.
  * - A chord is rolled only when it is sustained (every note at least a half
  *   note). A roll ends the rewrite: the rolled chord keeps all its notes.
+ *   When no move fits a short chord, its lowest note is taken just before the
+ *   beat (a roll with `bassFirst`) so the rest stays on the beat.
  * - An octave shift never takes a note past the other hand, nor past its own
  *   hand's melody or bass.
  * - The third and seventh are those of the harmony at that moment, both hands
@@ -157,6 +159,13 @@ export type MomentContext = {
    * A note handed to that hand must still fit with these while it is held.
    */
   otherLater: { after: number; pitches: MidiPitch[] }[];
+  /**
+   * Notes either hand strikes later while this chord still sounds, as
+   * written: for each later moment, the beats from now and the pitches that
+   * start there. An octave shift must not land on a key that is struck again
+   * while the shifted note is held.
+   */
+  laterStarts?: { after: number; pitches: MidiPitch[] }[];
 };
 
 const NO_CONTEXT: MomentContext = { otherHeld: [], ownHeld: [], otherLater: [] };
@@ -312,6 +321,32 @@ function canRoll(chord: Chord): boolean {
 
 const rollMove = (reason: string): RewriteMove => ({ kind: 'roll', reason });
 
+/**
+ * Last resort for a chord that is not sustained: take the lowest note just
+ * before the beat, held by the pedal, and play the rest together on the beat.
+ * A full roll would break a march or repeated-chord texture; this keeps the
+ * upper notes on the beat. Used only when the chord without its lowest note
+ * fits, after dropping doubled octaves from it if needed.
+ */
+function bassFirst(chord: Chord, s: Situation): { chord: Chord; moves: RewriteMove[] } | null {
+  if (chord.notes.length < 3) return null;
+  const bass = Math.min(...chordPitches(chord));
+  const bassIdx = indexOfPitch(chord, bass);
+  const upper = dropDoubles(withoutIndex(chord, bassIdx), s);
+  if (!chordFits(upper.chord, s.reach, s.keyboard)) return null;
+  return {
+    chord: { ...chord, notes: [{ ...chord.notes[bassIdx]! }, ...upper.chord.notes.map(n => ({ ...n }))] },
+    moves: [
+      ...upper.moves,
+      {
+        kind: 'roll',
+        bassFirst: bass,
+        reason: 'No other move fits this short chord; take the lowest note just before the beat with the pedal',
+      },
+    ],
+  };
+}
+
 /** One option for one note in the octave-shift and omit search. */
 type Choice = { kind: 'keep' } | { kind: 'shift'; semitones: number } | { kind: 'remove' };
 
@@ -325,7 +360,8 @@ type Choice = { kind: 'keep' } | { kind: 'shift'; semitones: number } | { kind: 
  * note is left out only when shifting cannot do it.
  *
  * The melody and bass never move. A shifted note stays on the keyboard,
- * does not land on a pitch the chord already has, stays below the melody
+ * does not land on a pitch the chord already has or that is already sounding,
+ * is not struck again by either hand while it is held, stays below the melody
  * (right hand) or above the bass (left hand), and does not cross the other
  * hand. A note left out is never the third or seventh of the harmony;
  * leaving out a note whose pitch class still sounds is recorded as
@@ -339,11 +375,22 @@ function shiftOrOmit(chord: Chord, s: Situation): { chord: Chord; moves: Rewrite
   const candidates = chord.notes.map((n, i) => ({ note: n, idx: i })).filter(c => c.idx !== keepIdx);
   const { third, seventh } = chordTones(sounding);
 
+  const alreadySounding = new Set([
+    ...(s.opposite ? chordPitches(s.opposite) : []),
+    ...s.context.otherHeld,
+    ...s.context.ownHeld,
+  ]);
+  // A key struck again while the shifted note still sounds would cut it off or double it.
+  const struckWhileHeld = (to: MidiPitch, duration: number): boolean =>
+    (s.context.laterStarts ?? []).some(l => l.after < duration - BEAT_EPSILON && l.pitches.includes(to));
+
   const optionsFor = (pitch: MidiPitch, idx: number): Choice[] => {
     const options: Choice[] = [{ kind: 'keep' }];
+    const duration = chord.notes[idx]!.durationBeats;
     for (const semitones of [-12, 12]) {
       const to = pitch + semitones;
       if (to < LOWEST_KEY || to > HIGHEST_KEY || original.has(to) || crossesOtherHand(to, s)) continue;
+      if (alreadySounding.has(to) || struckWhileHeld(to, duration)) continue;
       // Stay inside the hand's own outer voices: below the melody, above the bass.
       if (keep !== null && (s.hand === 'right' ? to >= keep : to <= keep)) continue;
       options.push({ kind: 'shift', semitones });
@@ -499,7 +546,15 @@ function rewriteInSituation(chord: Chord, s0: Situation): ChordRewrite {
   }
 
   // Nothing fits without giving up the melody, the bass, the third or the
-  // seventh: roll the chord as the last resort, keeping every note.
+  // seventh. The chord is short (a sustained one was rolled above), so take
+  // its lowest note early if the rest then fits; otherwise roll it, keeping
+  // every note.
+  const spread = bassFirst(current, s);
+  if (spread) {
+    moves.push(...spread.moves);
+    current = spread.chord;
+    return done();
+  }
   moves.push(rollMove('No other move fits this chord without losing the melody, bass, third or seventh; roll it'));
   return done();
 }
@@ -579,6 +634,15 @@ export function rewriteScore(
     }
     return out;
   };
+  /** Later moments up to `horizon` beats after moment i, with the pitches either hand starts there. */
+  const startsAfter = (i: number, horizon: number) => {
+    const out: { after: number; pitches: MidiPitch[] }[] = [];
+    for (let j = i + 1; j < moments.length && beats[j]! - beats[i]! < horizon - BEAT_EPSILON; j++) {
+      const pitches = [...(moments[j]!.right?.notes ?? []), ...(moments[j]!.left?.notes ?? [])].map(n => n.pitch);
+      if (pitches.length > 0) out.push({ after: beats[j]! - beats[i]!, pitches });
+    }
+    return out;
+  };
   const held: Record<Hand, Sounding[]> = { right: [], left: [] };
   const reachOf: Record<Hand, HandReach> = { right: rightReach, left: leftReach };
 
@@ -603,6 +667,7 @@ export function rewriteScore(
           otherHeld: heldPitches(other),
           ownHeld: heldPitches(hand),
           otherLater: laterOf(other, i, Math.max(0, ...chord.notes.map(n => n.durationBeats))),
+          laterStarts: startsAfter(i, Math.max(0, ...chord.notes.map(n => n.durationBeats))),
         },
       });
     };

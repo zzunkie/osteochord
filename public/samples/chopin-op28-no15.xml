@@ -270,32 +270,54 @@
         <staff>1</staff>
       </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, sec1.ly first voice: \csrh notes on staff 1, the rest on staff 2. The hidden \ohh bf8 is left out. -->
       <note>
         <pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>7</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>7</duration>
+        <voice>5</voice>
+        <type>16th</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>7</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <forward><duration>14</duration><voice>5</voice><staff>1</staff></forward>
       <note>
-        <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
-        <duration>56</duration>
-        <voice>2</voice>
-        <type>half</type>
-        <staff>1</staff>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
       </note>
       <note>
         <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
@@ -303,79 +325,70 @@
         <chord/>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, second voice: \csrh c2. -->
       <note>
         <pitch><step>C</step><octave>4</octave></pitch>
         <duration>84</duration>
-        <voice>3</voice>
+        <voice>6</voice>
         <type>half</type>
         <dot/>
         <staff>1</staff>
       </note>
-      <forward><duration>28</duration><voice>3</voice><staff>1</staff></forward>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>7</duration>
-        <voice>5</voice>
-        <type>16th</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>7</duration><voice>5</voice><staff>2</staff></forward>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>6</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>28</duration>
-        <voice>6</voice>
-        <type>quarter</type>
-        <staff>2</staff>
-      </note>
       <forward><duration>28</duration><voice>6</voice><staff>2</staff></forward>
+      <backup><duration>112</duration></backup>
+      <!-- Left hand, third voice (stems up): s8 af4 s4 af -->
+      <forward><duration>14</duration><voice>7</voice><staff>2</staff></forward>
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
         <duration>28</duration>
-        <voice>6</voice>
+        <voice>7</voice>
         <type>quarter</type>
         <staff>2</staff>
       </note>
-      <forward><duration>14</duration><voice>6</voice><staff>2</staff></forward>
+      <forward><duration>28</duration><voice>7</voice><staff>2</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>28</duration>
+        <voice>7</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
+      <forward><duration>14</duration><voice>7</voice><staff>2</staff></forward>
+      <backup><duration>112</duration></backup>
+      <!-- Left hand, fourth voice: s4 \csrh bf2. Its rests stay on the left-hand staff, unprinted. -->
+      <note print-object="no">
+        <rest/>
+        <duration>28</duration>
+        <voice>8</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
+        <duration>56</duration>
+        <voice>8</voice>
+        <type>half</type>
+        <staff>1</staff>
+      </note>
+      <note print-object="no">
+        <rest/>
+        <duration>28</duration>
+        <voice>8</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
     </measure>
     <measure number="4">
       <note>
@@ -467,26 +480,39 @@
         <notations><tuplet type="stop"/></notations>
       </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, sec1.ly first voice: \csrh notes on staff 1, \cslh notes on staff 2. -->
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
@@ -494,15 +520,21 @@
         <chord/>
         <pitch><step>F</step><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>C</step><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
@@ -510,53 +542,27 @@
         <chord/>
         <pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, second voice: \csrh c2. -->
       <note>
         <pitch><step>C</step><octave>4</octave></pitch>
         <duration>56</duration>
-        <voice>3</voice>
+        <voice>6</voice>
         <type>half</type>
         <staff>1</staff>
       </note>
-      <forward><duration>56</duration><voice>3</voice><staff>1</staff></forward>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
+      <forward><duration>56</duration><voice>6</voice><staff>2</staff></forward>
     </measure>
     <measure number="5">
       <note>
@@ -785,32 +791,54 @@
         <staff>1</staff>
       </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, sec1.ly first voice: \csrh notes on staff 1, the rest on staff 2. The hidden \ohh bf8 is left out. -->
       <note>
         <pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>7</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>7</duration>
+        <voice>5</voice>
+        <type>16th</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>7</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>16th</type>
         <staff>1</staff>
       </note>
+      <forward><duration>14</duration><voice>5</voice><staff>1</staff></forward>
       <note>
-        <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
-        <duration>56</duration>
-        <voice>2</voice>
-        <type>half</type>
-        <staff>1</staff>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
       </note>
       <note>
         <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
@@ -818,79 +846,70 @@
         <chord/>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, second voice: \csrh c2. -->
       <note>
         <pitch><step>C</step><octave>4</octave></pitch>
         <duration>84</duration>
-        <voice>3</voice>
+        <voice>6</voice>
         <type>half</type>
         <dot/>
         <staff>1</staff>
       </note>
-      <forward><duration>28</duration><voice>3</voice><staff>1</staff></forward>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>7</duration>
-        <voice>5</voice>
-        <type>16th</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>7</duration><voice>5</voice><staff>2</staff></forward>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>6</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>28</duration>
-        <voice>6</voice>
-        <type>quarter</type>
-        <staff>2</staff>
-      </note>
       <forward><duration>28</duration><voice>6</voice><staff>2</staff></forward>
+      <backup><duration>112</duration></backup>
+      <!-- Left hand, third voice (stems up): s8 af4 s4 af -->
+      <forward><duration>14</duration><voice>7</voice><staff>2</staff></forward>
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
         <duration>28</duration>
-        <voice>6</voice>
+        <voice>7</voice>
         <type>quarter</type>
         <staff>2</staff>
       </note>
-      <forward><duration>14</duration><voice>6</voice><staff>2</staff></forward>
+      <forward><duration>28</duration><voice>7</voice><staff>2</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>28</duration>
+        <voice>7</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
+      <forward><duration>14</duration><voice>7</voice><staff>2</staff></forward>
+      <backup><duration>112</duration></backup>
+      <!-- Left hand, fourth voice: s4 \csrh bf2. Its rests stay on the left-hand staff, unprinted. -->
+      <note print-object="no">
+        <rest/>
+        <duration>28</duration>
+        <voice>8</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
+        <duration>56</duration>
+        <voice>8</voice>
+        <type>half</type>
+        <staff>1</staff>
+      </note>
+      <note print-object="no">
+        <rest/>
+        <duration>28</duration>
+        <voice>8</voice>
+        <type>quarter</type>
+        <staff>2</staff>
+      </note>
     </measure>
     <measure number="8">
       <note>
@@ -930,93 +949,89 @@
         <staff>1</staff>
       </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, sec1.ly first voice: \csrh notes on staff 1, \cslh notes on staff 2. -->
       <note>
         <pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <note>
         <pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch>
         <duration>14</duration>
-        <voice>2</voice>
+        <voice>5</voice>
         <type>eighth</type>
         <staff>1</staff>
       </note>
-      <forward><duration>14</duration><voice>2</voice><staff>1</staff></forward>
-      <forward><duration>56</duration><voice>2</voice><staff>1</staff></forward>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <chord/>
+        <pitch><step>F</step><octave>4</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <chord/>
+        <pitch><step>F</step><octave>4</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
+      <note>
+        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
+        <duration>14</duration>
+        <voice>5</voice>
+        <type>eighth</type>
+        <staff>2</staff>
+      </note>
       <backup><duration>112</duration></backup>
+      <!-- Left hand, second voice: \csrh c2. -->
       <note>
         <pitch><step>C</step><octave>4</octave></pitch>
         <duration>56</duration>
-        <voice>3</voice>
+        <voice>6</voice>
         <type>half</type>
         <staff>1</staff>
       </note>
-      <forward><duration>56</duration><voice>3</voice><staff>1</staff></forward>
-      <backup><duration>112</duration></backup>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <forward><duration>14</duration><voice>5</voice><staff>2</staff></forward>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <chord/>
-        <pitch><step>F</step><octave>4</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <chord/>
-        <pitch><step>F</step><octave>4</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
-      <note>
-        <pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch>
-        <duration>14</duration>
-        <voice>5</voice>
-        <type>eighth</type>
-        <staff>2</staff>
-      </note>
+      <forward><duration>56</duration><voice>6</voice><staff>2</staff></forward>
     </measure>
     <measure number="9">
       <note>

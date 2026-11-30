@@ -18,8 +18,21 @@
  * - Grace notes are skipped. They take no time and are ignored for reach.
  * - Rests, cue notes and unpitched notes take time but add no notes.
  *
- * A score with two staves maps staff 1 to the right hand and staff 2 to the
- * left. A one-staff score splits at middle C.
+ * Hands follow voices, not the staff a note is printed on. Notation programs
+ * print some notes of one hand on the other hand's staff (a cross-staff
+ * note): the note keeps its `<voice>` and gets a different `<staff>`. So each
+ * voice has a home staff, the staff where most of its notes and rests are
+ * (rests count because a voice keeps its rests on its own staff while its
+ * notes cross), and on a tie the staff where the voice starts. Every note of
+ * the voice belongs to the hand of that home staff: staff 1 right, staff 2
+ * left. The printed staff stays in `staff`, for drawing and export.
+ *
+ * Some files number voices per staff, so voice 1 on staff 1 and voice 1 on
+ * staff 2 are two different lines. When one voice number has notes or rests
+ * on both staves at overlapping times in a bar, it cannot be one line, and
+ * that voice number is read per staff (its notes go by their printed staff).
+ *
+ * A one-staff score splits at middle C.
  */
 
 import type { Hand, MidiPitch, Moment, ScoreTiming } from '../engine/types.ts';
@@ -35,9 +48,10 @@ export type SourceNote = {
   bar: number;
   /** Quarter notes from the start of the bar. */
   beatOffset: number;
-  /** Staff number in the document (1 when the note names none). */
+  /** Staff the note is printed on (1 when the note names none). */
   staff: number;
   voice: string;
+  /** From the home staff of the note's voice, not from the printed staff. */
   hand: Hand;
   pitch: MidiPitch;
   /** Quarter notes. A tied chain counts its full length. */
@@ -52,7 +66,21 @@ export type ScoreModel = {
   staves: number;
   /** True when the score has one staff and hands were assigned by pitch. */
   singleStaff: boolean;
+  /**
+   * The hand of every voice, keyed by `voiceHandKey(printed staff, voice)`.
+   * The score viewer uses it to colour a note printed on the other staff.
+   * Empty in a one-staff score.
+   */
+  voiceHands: VoiceHands;
 };
+
+/** Hand of each voice, keyed by `voiceHandKey(staff, voice)`. */
+export type VoiceHands = Record<string, Hand>;
+
+/** Key into VoiceHands for a note printed on `staff` in voice `voice`. */
+export function voiceHandKey(staff: number, voice: string | number): string {
+  return `${staff}|${voice}`;
+}
 
 /** Middle C. In a one-staff score, notes from here up are right hand. */
 export const SPLIT_PITCH: MidiPitch = 60;
@@ -112,6 +140,64 @@ function positiveNumber(text: string | null): number | null {
 
 type RawNote = Omit<SourceNote, 'hand'>;
 
+/** A note or rest of one voice that moves the time cursor (not a chord member). */
+type VoiceEvent = { voice: string; staff: number; start: number; end: number };
+
+/** Where each voice's notes and rests are printed, for finding its home staff. */
+class VoiceStaves {
+  private readonly counts = new Map<string, Map<number, number>>();
+  private readonly first = new Map<string, number>();
+  /** Voice numbers that are used for two lines at once, one per staff. */
+  private readonly perStaff = new Set<string>();
+  private readonly seen = new Set<string>();
+
+  /** Records one `<note>` (pitched or rest) of `voice` printed on `staff`. */
+  count(voice: string, staff: number): void {
+    this.seen.add(voiceHandKey(staff, voice));
+    if (!this.first.has(voice)) this.first.set(voice, staff);
+    const byStaff = this.counts.get(voice) ?? new Map<number, number>();
+    byStaff.set(staff, (byStaff.get(staff) ?? 0) + 1);
+    this.counts.set(voice, byStaff);
+  }
+
+  /** Marks voice numbers that sound on two staves at overlapping times in one bar. */
+  checkBar(events: VoiceEvent[]): void {
+    for (let i = 0; i < events.length; i++) {
+      const a = events[i]!;
+      for (let j = i + 1; j < events.length; j++) {
+        const b = events[j]!;
+        if (a.voice === b.voice && a.staff !== b.staff && a.start < b.end && b.start < a.end) this.perStaff.add(a.voice);
+      }
+    }
+  }
+
+  /** Home staff of the line a note printed on `staff` in `voice` belongs to. */
+  homeStaff(staff: number, voice: string): number {
+    if (this.perStaff.has(voice)) return staff;
+    const byStaff = this.counts.get(voice);
+    if (!byStaff) return staff;
+    let best = this.first.get(voice) ?? staff;
+    let bestCount = byStaff.get(best) ?? 0;
+    for (const [s, c] of byStaff) {
+      if (c > bestCount) {
+        best = s;
+        bestCount = c;
+      }
+    }
+    return best;
+  }
+
+  /** Hand of every (printed staff, voice) pair in the score. */
+  hands(): VoiceHands {
+    const out: VoiceHands = {};
+    for (const key of this.seen) {
+      const [staff, ...voice] = key.split('|');
+      out[key] = this.homeStaff(Number(staff), voice.join('|')) === 1 ? 'right' : 'left';
+    }
+    return out;
+  }
+}
+
 /** Reads a MusicXML document. Throws ParseError when it is not a usable piano score. */
 export function readScoreModel(doc: Document): ScoreModel {
   const root = doc.documentElement;
@@ -138,12 +224,14 @@ export function readScoreModel(doc: Document): ScoreModel {
   let divisions: number | null = null;
   let nominalBeats = 4;
   let declaredStaves = 1;
+  const voiceStaves = new VoiceStaves();
 
   measures.forEach((measure, measureIndex) => {
     const bar = bars[measureIndex]!;
     let cursor = 0;     // divisions from the start of the bar
     let lastStart = 0;  // where the previous non-chord note started
     let maxCursor = 0;  // furthest any voice has reached
+    const events: VoiceEvent[] = [];
 
     const rescale = (from: number, to: number) => {
       cursor = Math.round((cursor * to) / from);
@@ -191,11 +279,16 @@ export function readScoreModel(doc: Document): ScoreModel {
           const isChord = child(el, 'chord') !== null;
           const start = isChord ? lastStart : cursor;
           const pitchEl = child(el, 'pitch');
+          const staff = Number(childText(el, 'staff') ?? '1') || 1;
+          const voice = childText(el, 'voice') ?? '1';
+
+          if (!child(el, 'cue') && (pitchEl || child(el, 'rest'))) {
+            voiceStaves.count(voice, staff);
+            if (!isChord && duration > 0) events.push({ voice, staff, start, end: start + duration });
+          }
 
           if (pitchEl && !child(el, 'cue')) {
             const pitch = pitchToMidi(pitchEl, bar);
-            const staff = Number(childText(el, 'staff') ?? '1') || 1;
-            const voice = childText(el, 'voice') ?? '1';
             const durationBeats = roundBeat(duration / divisions);
             const key = `${staff}|${voice}|${pitch}`;
             const continued = hasTie(el, 'stop') ? openTies.get(key) : undefined;
@@ -231,6 +324,7 @@ export function readScoreModel(doc: Document): ScoreModel {
       }
     }
 
+    voiceStaves.checkBar(events);
     const lengthBeats = divisions !== null && maxCursor > 0 ? roundBeat(maxCursor / divisions) : nominalBeats;
     timingBars.push({ bar, beats: lengthBeats });
   });
@@ -243,9 +337,12 @@ export function readScoreModel(doc: Document): ScoreModel {
   }
   const singleStaff = usedStaves === 1;
 
+  const voiceHands: VoiceHands = singleStaff ? {} : voiceStaves.hands();
   const notes: SourceNote[] = raw.map(n => ({
     ...n,
-    hand: singleStaff ? (n.pitch >= SPLIT_PITCH ? 'right' : 'left') : n.staff === 1 ? 'right' : 'left',
+    hand: singleStaff
+      ? n.pitch >= SPLIT_PITCH ? 'right' : 'left'
+      : voiceHands[voiceHandKey(n.staff, n.voice)] ?? (n.staff === 1 ? 'right' : 'left'),
   }));
 
   const tempo = Array.from(doc.getElementsByTagName('sound'))
@@ -257,6 +354,7 @@ export function readScoreModel(doc: Document): ScoreModel {
     timing: { bars: timingBars, bpm: tempo ?? DEFAULT_BPM },
     staves: usedStaves,
     singleStaff,
+    voiceHands,
   };
 }
 

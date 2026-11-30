@@ -164,7 +164,11 @@ so that the App can analyse a piece I actually want to play.
    `Moment[]` array using the same `Chord`, `Note`, and `Moment` types defined
    in `src/engine/types.ts`.
 4. WHEN the uploaded file has two or more staves, THE MusicXmlParser SHALL
-   assign staff 1 to the right hand and staff 2 to the left hand.
+   assign each note to the hand of its voice's home staff (staff 1 right,
+   staff 2 left), where the home staff is the staff on which the voice has
+   most of its notes and rests, so that a note printed on the other staff
+   (a cross-staff note) keeps its hand. WHEN a MIDI file is opened, THE App
+   SHALL say that its hands come from its tracks.
 5. WHEN the uploaded file has exactly one staff, THE MusicXmlParser SHALL
    split notes at middle C (MIDI pitch 60): notes at or above C4 go to the
    right hand, notes below C4 go to the left hand, and THE App SHALL display

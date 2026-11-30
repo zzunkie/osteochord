@@ -195,6 +195,14 @@ describe('bars', () => {
     expect(timing.bars.every(b => b.beats === 3)).toBe(true);
   });
 
+  it('counts the same time signature written twice at one tick once, as LilyPond writes it', () => {
+    const { moments, timing } = place([0, 3 * PPQ], {
+      timeSignatures: [{ ticks: 0, timeSignature: [3, 4] }, { ticks: 0, timeSignature: [3, 4] }],
+    });
+    expect(moments.map(m => [m.bar, m.beatOffset])).toEqual([[1, 0], [2, 0]]);
+    expect(timing.bars).toEqual([{ bar: 1, beats: 3 }, { bar: 2, beats: 3 }]);
+  });
+
   it('counts a bar of 6/8 as three quarter notes', () => {
     const { moments, timing } = place([0, 3 * PPQ], { timeSignatures: [{ ticks: 0, timeSignature: [6, 8] }] });
     expect(moments.map(m => m.bar)).toEqual([1, 2]);
@@ -247,6 +255,7 @@ describe('error path', () => {
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 describe.each([
+  { file: 'brahms-op39-no15', name: 'Brahms waltz' },
   { file: 'chopin-op28-no20', name: 'Chopin' },
   { file: 'rachmaninoff-op3-no2', name: 'Rachmaninoff' },
   { file: 'brahms-op118-no2', name: 'Brahms' },
@@ -268,6 +277,10 @@ describe.each([
 
   it('has the same notes at the same positions as the MusicXML sample', () => {
     expect(notesByBeat(midi.moments, midiBeats, endBeat)).toEqual(notesByBeat(xml.moments, xmlBeats, endBeat));
+  });
+
+  it('splits the hands by track, as MIDI has no voices (Rachmaninoff has four tracks, so by pitch)', () => {
+    expect(midi.handsFrom).toBe(file.startsWith('rachmaninoff') ? 'pitch' : 'track');
   });
 
   it('reads the tempo and a bar length from the file', () => {

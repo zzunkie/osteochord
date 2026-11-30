@@ -27,7 +27,7 @@ Rewriting a chord so it fits a hand without losing the music takes musical train
 - Keyboard geometry: a conventional octave is 16.5 cm (7 white keys); reduced-size keyboards scale this.
 - The reach limits come from the study's calibration of span against intervals on the outer edge of the white keys (octave 17.0 cm, ninth 19.3 cm, tenth 21.6 cm), extended to every interval through the physical width of the keys involved. Two limits are computed per hand: "just reachable" and "comfortable".
 - Only simultaneous notes in one hand are checked in the first version. Leaps between chords and fast passages are out of scope.
-- Which notes belong to which hand comes from the score's staves. If the score has one staff, the app splits it at middle C and says so.
+- Which notes belong to which hand comes from the score's voices, so a left-hand note printed on the upper staff stays left hand. A MIDI file has no voices, so its first track is the right hand and its second the left, and the app says so. If the score has one staff, the app splits it at middle C and says so.
 
 ## Correctness properties
 

@@ -59,7 +59,11 @@ export type HandReach = {
 export type RewriteMove =
   | { kind: 'hand-off'; pitch: MidiPitch; toHand: Hand; reason: string }
   | { kind: 'drop-double'; pitch: MidiPitch; reason: string }
-  | { kind: 'roll'; reason: string }
+  /**
+   * Arpeggiate. With `bassFirst`, only that lowest note is taken just before
+   * the beat (held by the pedal) and the rest of the chord sounds together.
+   */
+  | { kind: 'roll'; reason: string; bassFirst?: MidiPitch }
   | { kind: 'octave-shift'; pitch: MidiPitch; semitones: number; reason: string }
   | { kind: 'omit'; pitch: MidiPitch; reason: string };
 

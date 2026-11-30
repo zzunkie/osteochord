@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests for the MusicXML parser: small scores that isolate each feature, and
- * the three built-in samples.
+ * the built-in samples.
  *
  * The samples are also checked against two independent sources: the notes read
  * by `sampleCheck.ts` (which the reference MIDI already validated) and the
@@ -13,7 +13,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Midi } from '@tonejs/midi';
-import { parseMusicXml, ParseError } from './musicXmlParser.ts';
+import { readScoreModel } from './musicXmlModel.ts';
+import { parseMusicXml, ParseError, readVoiceHands } from './musicXmlParser.ts';
+import { parseXml } from './xml.ts';
 import { matchNotes, readMusicXml, type SoundingNote } from './sampleCheck.ts';
 import { n, score } from './testScores.ts';
 import type { Moment } from '../engine/types.ts';
@@ -43,6 +45,88 @@ describe('two-staff score', () => {
     expect(pitches(moments[0]!.left)).toEqual([36]);
     expect(moments[0]!.right!.hand).toBe('right');
     expect(moments[0]!.left!.hand).toBe('left');
+  });
+});
+
+describe('hands follow voices, not the printed staff', () => {
+  // Bar 1 of each case is 4/4 with divisions 4: a quarter is 4, the bar is 16.
+  const back = (d: number) => `<backup><duration>${d}</duration></backup>`;
+  const fwd = (d: number) => `<forward><duration>${d}</duration></forward>`;
+
+  it('a left-hand note printed on the upper staff stays left hand and does not join the right-hand chord', () => {
+    // Right hand: E-flat 5 (voice 1). Left hand, voice 5: G-flat 4 printed on staff 1, then A-flat 3 on staff 2.
+    const xml = score(
+      [
+        n('E', 5, 16, { alter: -1, staff: 1, voice: 1 }) + back(16) +
+          n('G', 4, 4, { alter: -1, staff: 1, voice: 5 }) + n('A', 3, 4, { alter: -1, staff: 2, voice: 5 }) +
+          n('A', 3, 4, { alter: -1, staff: 2, voice: 5 }) + n('A', 3, 4, { alter: -1, staff: 2, voice: 5 }),
+      ],
+      { staves: 2 },
+    );
+    const { moments, handsFrom } = parseMusicXml(xml);
+    expect(handsFrom).toBe('voice');
+    expect(pitches(moments[0]!.right)).toEqual([75]);
+    expect(pitches(moments[0]!.left)).toEqual([66]);
+    expect(moments.slice(1).every(m => m.right === null)).toBe(true);
+  });
+
+  it('a right-hand voice that dips to the lower staff stays right hand', () => {
+    const xml = score(
+      [
+        n('D', 5, 4, { staff: 1, voice: 1 }) + n('A', 3, 4, { staff: 2, voice: 1 }) + n('F', 4, 8, { staff: 1, voice: 1 }) + back(16) +
+          n('A', 1, 16, { staff: 2, voice: 5 }),
+      ],
+      { staves: 2 },
+    );
+    const { moments } = parseMusicXml(xml);
+    expect(pitches(moments[1]!.right)).toEqual([57]);
+    expect(moments[1]!.left).toBeNull();
+    expect(pitches(moments[0]!.left)).toEqual([33]);
+  });
+
+  it('counts unprinted rests: a voice whose notes are all on the upper staff but whose rests are on the lower one is left hand', () => {
+    const xml = score(
+      [
+        n('C', 5, 16, { staff: 1, voice: 1 }) + back(16) +
+          n('C', 3, 16, { staff: 2, voice: 5 }) + back(16) +
+          n('', 0, 4, { rest: true, staff: 2, voice: 8 }) + n('B', 4, 8, { alter: -1, staff: 1, voice: 8 }) + n('', 0, 4, { rest: true, staff: 2, voice: 8 }),
+      ],
+      { staves: 2 },
+    );
+    const { moments } = parseMusicXml(xml);
+    const at1 = moments.find(m => m.beatOffset === 1)!;
+    expect(pitches(at1.left)).toEqual([70]);
+    expect(at1.right).toBeNull();
+  });
+
+  it('reads a voice number used on both staves at once as two lines, one per staff', () => {
+    // Voice 1 on staff 1 and voice 1 on staff 2 at the same time, as some programs write.
+    const xml = score(
+      [
+        n('C', 5, 8, { staff: 1, voice: 1 }) + n('D', 5, 8, { staff: 1, voice: 1 }) + back(16) +
+          n('C', 3, 8, { staff: 2, voice: 1 }) + n('G', 2, 8, { staff: 2, voice: 1 }),
+        n('E', 5, 8, { staff: 1, voice: 1 }) + back(8) + fwd(8) + n('F', 2, 8, { staff: 2, voice: 1 }),
+      ],
+      { staves: 2 },
+    );
+    const { moments } = parseMusicXml(xml);
+    expect(pitches(moments[0]!.right)).toEqual([72]);
+    expect(pitches(moments[0]!.left)).toEqual([48]);
+    expect(pitches(moments[1]!.right)).toEqual([74]);
+    expect(pitches(moments[1]!.left)).toEqual([43]);
+    // Bar 2 has no overlap of its own, but voice 1 is already known to be two lines.
+    expect(pitches(moments[3]!.left)).toEqual([41]);
+  });
+
+  it('lists the hand of every printed staff and voice for the score viewer', () => {
+    const xml = score(
+      [
+        n('E', 5, 16, { staff: 1, voice: 1 }) + back(16) +
+          n('G', 4, 4, { staff: 1, voice: 5 }) + n('A', 3, 4, { staff: 2, voice: 5 }) + n('A', 3, 8, { staff: 2, voice: 5 }),
+      ],
+      { staves: 2 },
+    );
+    expect(readVoiceHands(xml)).toEqual({ '1|1': 'right', '1|5': 'left', '2|5': 'left' });
   });
 });
 
@@ -287,7 +371,7 @@ describe('timing', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The three built-in samples
+// The built-in samples
 // ---------------------------------------------------------------------------
 
 // jsdom replaces the global URL, so build the paths from the file path as a string.
@@ -312,28 +396,57 @@ type SampleCase = {
   /** Reference MIDI tracks of the upper and lower staff. */
   upperTracks: number[];
   lowerTracks: number[];
+  /**
+   * Notes printed on the other hand's staff, from the LilyPond source, as
+   * `bar:beatOffset:midi:hand`. Every other note is played by the hand of the
+   * staff it is printed on.
+   */
+  crossStaff: string[];
 };
+
+// Raindrop, sec1.ly: the left-hand voice writes these on the upper staff with \csrh.
+const RAINDROP_BARS_3_7 = (bar: number) => [
+  `${bar}:0:60:left`, `${bar}:0:66:left`, `${bar}:0.75:68:left`, `${bar}:1:70:left`, `${bar}:3:61:left`, `${bar}:3:68:left`,
+];
+// Brahms Op. 118 No. 2: the upper staff's second voice goes down to the lower staff (\m) for A3 and F-sharp 3.
+const BRAHMS_118_DOWN = (bar: number) => [`${bar}:1:57:right`, `${bar}:1.5:54:right`];
 
 const SAMPLES: SampleCase[] = [
   {
+    file: 'brahms-op39-no15', name: 'Brahms, Op. 39 No. 15',
+    measures: 16, firstBar: 1, lastBar: 16, rightMoments: 66, leftMoments: 48, totalMoments: 78,
+    pickupBeats: 3, barBeats: 3, upperTracks: [0], lowerTracks: [1],
+    crossStaff: [],
+  },
+  {
     file: 'chopin-op28-no15', name: 'Chopin, Op. 28 No. 15',
-    measures: 12, firstBar: 1, lastBar: 12, rightMoments: 56, leftMoments: 84, totalMoments: 107,
+    measures: 12, firstBar: 1, lastBar: 12, rightMoments: 54, leftMoments: 98, totalMoments: 107,
     pickupBeats: 4, barBeats: 4, upperTracks: [0], lowerTracks: [1],
+    crossStaff: [
+      ...RAINDROP_BARS_3_7(3),
+      '4:0:60:left', '4:0:68:left', '4:1:66:left', '4:2:61:left', '4:2:65:left', '4:3:60:left', '4:3:66:left',
+      ...RAINDROP_BARS_3_7(7),
+      '8:0:60:left', '8:0:68:left', '8:1:63:left',
+    ],
   },
   {
     file: 'chopin-op28-no20', name: 'Chopin, Op. 28 No. 20',
     measures: 13, firstBar: 1, lastBar: 13, rightMoments: 61, leftMoments: 49, totalMoments: 61,
     pickupBeats: 4, barBeats: 4, upperTracks: [0], lowerTracks: [1],
+    crossStaff: [],
   },
   {
+    // The source changes staff 92 times, all from bar 36 on; bars 1-13 have none.
     file: 'rachmaninoff-op3-no2', name: 'Rachmaninoff, Op. 3 No. 2',
     measures: 13, firstBar: 1, lastBar: 13, rightMoments: 90, leftMoments: 88, totalMoments: 90,
     pickupBeats: 2, barBeats: 4, upperTracks: [0, 1], lowerTracks: [2, 3],
+    crossStaff: [],
   },
   {
     file: 'brahms-op118-no2', name: 'Brahms, Op. 118 No. 2',
-    measures: 17, firstBar: 0, lastBar: 16, rightMoments: 64, leftMoments: 85, totalMoments: 106,
+    measures: 17, firstBar: 0, lastBar: 16, rightMoments: 72, leftMoments: 77, totalMoments: 106,
     pickupBeats: 1, barBeats: 3, upperTracks: [0], lowerTracks: [1],
+    crossStaff: [...BRAHMS_118_DOWN(1), ...BRAHMS_118_DOWN(5), ...BRAHMS_118_DOWN(9), ...BRAHMS_118_DOWN(13)],
   },
 ];
 
@@ -419,7 +532,15 @@ describe.each(SAMPLES)('sample: $name', (sample) => {
     expect(parsed).toEqual(reference);
   });
 
-  it('gives each hand the notes of the matching staff in the reference MIDI', () => {
+  it('gives each note to the hand of its voice: the notes printed on the other staff are the ones in the source', () => {
+    const model = readScoreModel(parseXml(xml));
+    const crossing = model.notes
+      .filter(x => x.hand !== (x.staff === 1 ? 'right' : 'left'))
+      .map(x => `${x.bar}:${x.beatOffset}:${x.pitch}:${x.hand}`);
+    expect(crossing.sort()).toEqual([...sample.crossStaff].sort());
+  });
+
+  it('gives each hand the notes of its staff in the reference MIDI, with the notes printed on the other staff moved over', () => {
     // Onsets match within a tick (tuplets), and grace notes, which the parser
     // skips, are matched to the MIDI notes they play and set aside.
     const midi = new Midi(new Uint8Array(readFileSync(`${SOURCES_DIR}${sample.file}.mid`)));
@@ -429,10 +550,20 @@ describe.each(SAMPLES)('sample: $name', (sample) => {
       indexes.flatMap(i =>
         midi.tracks[i]!.notes.filter(x => x.ticks / ppq < endBeat).map(x => ({ onset: x.ticks / ppq, midi: x.midi })),
       );
+    const crossers = sample.crossStaff.map(c => {
+      const [bar, beat, pitch, hand] = c.split(':');
+      return { onset: barStart(Number(bar)) + Number(beat), midi: Number(pitch), hand: hand as 'right' | 'left' };
+    });
+    const same = (a: SoundingNote, b: SoundingNote) => a.midi === b.midi && Math.abs(a.onset - b.onset) < 0.01;
+    // A hand plays its staff's track, less its notes printed on the other staff, plus the other staff's notes it plays.
+    const reference = (hand: 'right' | 'left', own: number[], other: number[]): SoundingNote[] => [
+      ...fromTracks(own).filter(x => !crossers.some(c => c.hand !== hand && same(c, x))),
+      ...fromTracks(other).filter(x => crossers.some(c => c.hand === hand && same(c, x))),
+    ];
     const fromHand = (hand: 'right' | 'left'): SoundingNote[] =>
       moments.flatMap(m => (m[hand] ? m[hand]!.notes.map(x => ({ onset: barStart(m.bar) + m.beatOffset, midi: x.pitch })) : []));
-    const right = matchNotes(fromHand('right'), graces.filter(g => g.staff === 1), fromTracks(sample.upperTracks));
-    const left = matchNotes(fromHand('left'), graces.filter(g => g.staff !== 1), fromTracks(sample.lowerTracks));
+    const right = matchNotes(fromHand('right'), graces.filter(g => g.staff === 1), reference('right', sample.upperTracks, sample.lowerTracks));
+    const left = matchNotes(fromHand('left'), graces.filter(g => g.staff !== 1), reference('left', sample.lowerTracks, sample.upperTracks));
     for (const m of [right, left]) {
       expect(m.xmlOnly).toEqual([]);
       expect(m.referenceOnly).toEqual([]);

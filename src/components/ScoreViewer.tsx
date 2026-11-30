@@ -4,7 +4,7 @@ import type { Spelling } from '../engine/describe.ts';
 import { absoluteBeats } from '../engine/timing.ts';
 import type { Hand, Moment, ReachStatus, ScoreTiming } from '../engine/types.ts';
 import { chordId, type AssessedChord } from '../engine/xray.ts';
-import { roundBeat } from '../score/musicXmlModel.ts';
+import { roundBeat, voiceHandKey, type VoiceHands } from '../score/musicXmlModel.ts';
 import { chordAt, unionBox, type Box, type ChordBoxes } from './scoreLayout.ts';
 import StitchOverlay, { type StitchAnnotation } from './StitchOverlay.tsx';
 
@@ -14,6 +14,8 @@ export const SCORE_COLORS = {
   unreachable: '#ff4b4b',
   strain: '#ffb224',
 } as const;
+
+const NO_VOICE_HANDS: VoiceHands = {};
 
 const statusWords: Record<ReachStatus, string> = {
   unreachable: 'too wide',
@@ -93,10 +95,19 @@ function boxOf(el: Element, origin: DOMRect): Box | null {
 
 /**
  * Walks OSMD's graphical measures. Measure `i` of the drawing is bar
- * `barOrder[i]` of the parsed score; staff 1 is the right hand. In a one-staff
- * score the hand follows the parser's split at middle C.
+ * `barOrder[i]` of the parsed score. A note's hand is its voice's hand
+ * (`voiceHands`, from the parser), so a left-hand note printed on the upper
+ * staff is coloured with the left-hand chord; a staff and voice the parser did
+ * not list fall back to staff 1 = right hand. In a one-staff score the hand
+ * follows the parser's split at middle C.
  */
-function collectChords(osmd: OpenSheetMusicDisplay, host: HTMLElement, barOrder: number[], singleStaff: boolean): Rendered {
+function collectChords(
+  osmd: OpenSheetMusicDisplay,
+  host: HTMLElement,
+  barOrder: number[],
+  singleStaff: boolean,
+  voiceHands: VoiceHands,
+): Rendered {
   const origin = host.getBoundingClientRect();
   const heads = new Map<string, Element[]>();
   const rects = new Map<string, Box[]>();
@@ -127,7 +138,11 @@ function collectChords(osmd: OpenSheetMusicDisplay, host: HTMLElement, barOrder:
             const tie = note.NoteTie;
             if (tie && tie.StartNote !== note) continue; // a tie continues; the chord starts earlier
             // OSMD's halfTone is the MIDI number minus 12.
-            const hand: Hand = singleStaff ? (note.halfTone + 12 >= 60 ? 'right' : 'left') : staffIndex === 0 ? 'right' : 'left';
+            const voiceId = voiceEntry.parentVoiceEntry?.ParentVoice?.VoiceId;
+            const byVoice = voiceId === undefined ? undefined : voiceHands[voiceHandKey(staffIndex + 1, voiceId)];
+            const hand: Hand = singleStaff
+              ? note.halfTone + 12 >= 60 ? 'right' : 'left'
+              : byVoice ?? (staffIndex === 0 ? 'right' : 'left');
             const vf = graphical as VexFlowGraphicalNote;
             const noteheads = typeof vf.getNoteheadSVGs === 'function' ? vf.getNoteheadSVGs() : [];
             const els: Element[] = noteheads.length > 0 ? noteheads : [vf.getSVGGElement?.()].filter((e): e is SVGGElement => !!e);
@@ -226,6 +241,11 @@ type ScoreViewerProps = {
   /** Bar numbers in score order; measure i of the drawing is barOrder[i]. */
   barOrder: number[];
   singleStaff: boolean;
+  /**
+   * Hand of each printed staff and voice of `xmlString` (`readVoiceHands`).
+   * Without it, staff 1 is the right hand.
+   */
+  voiceHands?: VoiceHands;
   /** Reach status of every chord shown. */
   overlays: AssessedChord[];
   selectedId: string | null;
@@ -238,7 +258,7 @@ type ScoreViewerProps = {
 };
 
 export default function ScoreViewer(props: ScoreViewerProps) {
-  const { xmlString, moments, timing, barOrder, singleStaff, overlays, selectedId, playingIds, stitches, spelling, onSelect, onRenderError } = props;
+  const { xmlString, moments, timing, barOrder, singleStaff, voiceHands, overlays, selectedId, playingIds, stitches, spelling, onSelect, onRenderError } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -249,8 +269,8 @@ export default function ScoreViewer(props: ScoreViewerProps) {
   const [painted, setPainted] = useState(0);
   const errorRef = useRef(onRenderError);
   errorRef.current = onRenderError;
-  const layoutRef = useRef({ barOrder, singleStaff });
-  layoutRef.current = { barOrder, singleStaff };
+  const layoutRef = useRef({ barOrder, singleStaff, voiceHands: voiceHands ?? NO_VOICE_HANDS });
+  layoutRef.current = { barOrder, singleStaff, voiceHands: voiceHands ?? NO_VOICE_HANDS };
 
   const roll = useMemo(() => (xmlString === null ? pianoRollLayout(moments, timing) : null), [xmlString, moments, timing]);
   const boxes: ChordBoxes = roll ? roll.boxes : osmdBoxes;
@@ -259,7 +279,8 @@ export default function ScoreViewer(props: ScoreViewerProps) {
     const osmd = osmdRef.current;
     const host = hostRef.current;
     if (!osmd || !host) return;
-    const found = collectChords(osmd, host, layoutRef.current.barOrder, layoutRef.current.singleStaff);
+    const { barOrder: order, singleStaff: oneStaff, voiceHands: hands } = layoutRef.current;
+    const found = collectChords(osmd, host, order, oneStaff, hands);
     headsRef.current = found.heads;
     setOsmdBoxes(found.boxes);
     setPainted(n => n + 1);

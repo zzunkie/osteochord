@@ -3,7 +3,7 @@ import type { AssessedChord } from '../engine/xray.ts';
 import type { LoadedScore } from '../score/loadScore.ts';
 import { appReducer, defaultSelection, initialState } from './appState.ts';
 
-const score = { file: { name: 's', source: 'builtin' }, parsed: { moments: [], singleStaffWarning: false, timing: { bars: [], bpm: 80 } }, title: 's', composer: null, spelling: 'sharps' } as LoadedScore;
+const score = { file: { name: 's', source: 'builtin' }, parsed: { moments: [], singleStaffWarning: false, timing: { bars: [], bpm: 80 }, handsFrom: 'voice' }, title: 's', composer: null, spelling: 'sharps' } as LoadedScore;
 const start = initialState({ span15Cm: 18, keyboard: 'conventional' });
 
 describe('appReducer', () => {

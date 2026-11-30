@@ -25,6 +25,8 @@ import {
 } from '../engine/xray.ts';
 import { computeHandReach } from '../reach/reachModel.ts';
 import { exportMidi, exportMusicXml } from '../score/exporter.ts';
+import type { VoiceHands } from '../score/musicXmlModel.ts';
+import { readVoiceHands } from '../score/musicXmlParser.ts';
 import type { AppAction, AppState } from './appState.ts';
 import { SAMPLES, type Sample } from './samples.ts';
 import { usePlayback } from './usePlayback.ts';
@@ -98,8 +100,8 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
 
   const original = useMemo(() => assessScore(moments, reach, keyboard), [moments, reach, keyboard]);
   const rewrite = useMemo(
-    () => (stitched && moments.length > 0 ? rewriteScore(moments, reach.right, reach.left, keyboard) : null),
-    [stitched, moments, reach, keyboard],
+    () => (stitched && moments.length > 0 ? rewriteScore(moments, reach.right, reach.left, keyboard, timing) : null),
+    [stitched, moments, reach, keyboard, timing],
   );
   const effective = useMemo(() => (rewrite ? withUndone(rewrite, undone) : null), [rewrite, undone]);
   const played = useMemo(() => (effective ? resolveMoments(effective) : null), [effective]);
@@ -120,6 +122,15 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
       return { xml, error: `The stitched score could not be drawn, so the original is shown. ${err instanceof Error ? err.message : ''}` };
     }
   }, [xml, showing, effective]);
+  // Which hand each voice of the drawn score belongs to, so notes printed on the other staff are coloured with their own hand.
+  const voiceHands = useMemo((): VoiceHands => {
+    if (shown.xml === null) return {};
+    try {
+      return readVoiceHands(shown.xml);
+    } catch {
+      return {};
+    }
+  }, [shown.xml]);
 
   const annotations: StitchAnnotation[] = useMemo(
     () =>
@@ -307,6 +318,12 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
             {score?.parsed.singleStaffWarning && (
               <p className="notice">This score has one staff, so notes from middle C up go to the right hand and notes below it to the left.</p>
             )}
+            {score?.parsed.handsFrom === 'track' && (
+              <p className="notice">
+                MIDI files don’t say which hand plays a note, so the first track is read as the right hand and the second as the left. A left-hand note
+                on the first track counts as right hand here. Open the MusicXML version if you have it.
+              </p>
+            )}
             {shown.error && <p className="field-error">{shown.error}</p>}
           </div>
 
@@ -323,6 +340,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
                 timing={timing}
                 barOrder={timing?.bars.map(b => b.bar) ?? []}
                 singleStaff={score.parsed.singleStaffWarning}
+                voiceHands={voiceHands}
                 overlays={shownChords}
                 selectedId={selectedId}
                 playingIds={playingIds}

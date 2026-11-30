@@ -25,6 +25,13 @@ export default function SourcesDialog() {
         <p>The built-in excerpts are transcribed from LilyPond sources published by the Mutopia Project.</p>
         <ul>
           <li>
+            Brahms, Waltz in A-flat major, Op. 39 No. 15. Edited by R. Joseffy, typeset by Brian D. Rude.{' '}
+            <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794" target="_blank" rel="noreferrer">
+              Mutopia 794
+            </a>
+            , public domain.
+          </li>
+          <li>
             Chopin, Prelude in D-flat major, Op. 28 No. 15 (“Raindrop”). Edition Peters, typeset by Magnus Lewis-Smith.{' '}
             <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471" target="_blank" rel="noreferrer">
               Mutopia 471

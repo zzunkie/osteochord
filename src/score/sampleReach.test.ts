@@ -29,33 +29,68 @@ function assess(file: string, span: number): AssessedChord[] {
 const ids = (chords: AssessedChord[], status: AssessedChord['status']) =>
   chords.filter(c => c.status === status).map(c => c.id);
 
+describe('Brahms, Waltz Op. 39 No. 15, bars 1–16 (the default sample)', () => {
+  const file = 'brahms-op39-no15.xml';
+
+  it('at 20.1 cm has six left-hand tenths too wide, on beat 3 of bars 5, 6, 7, 13, 14 and 15', () => {
+    const chords = assess(file, AVERAGE_SPAN_CM.woman);
+    expect(ids(chords, 'unreachable')).toEqual([
+      '5:2:left', // A-flat 2, E-flat 3, C4
+      '6:2:left',
+      '7:2:left', // G2, F3, B3
+      '13:2:left',
+      '14:2:left',
+      '15:2:left',
+    ]);
+    expect(ids(chords, 'strain')).toEqual([]);
+    const byId = new Map(chords.map(c => [c.id, c]));
+    expect(byId.get('5:2:left')!.shortfallCm.toFixed(2)).toBe('2.65');
+    expect(byId.get('7:2:left')!.shortfallCm.toFixed(2)).toBe('1.50');
+    const { moments } = parseMusicXml(readFileSync(`${SAMPLES_DIR}${file}`, 'utf8'));
+    const notesAt = (bar: number, beat: number) =>
+      moments.find(m => m.bar === bar && m.beatOffset === beat)!.left!.notes.map(n => n.pitch).sort((a, b) => a - b);
+    expect(notesAt(5, 2)).toEqual([44, 51, 60]);
+    expect(notesAt(7, 2)).toEqual([43, 53, 59]);
+  });
+
+  it('at 18.0 cm the same six are too wide and eight chords are a stretch', () => {
+    const chords = assess(file, 18);
+    expect(ids(chords, 'unreachable')).toEqual(['5:2:left', '6:2:left', '7:2:left', '13:2:left', '14:2:left', '15:2:left']);
+    expect(ids(chords, 'strain')).toEqual(['3:1:left', '5:1:left', '6:1:left', '7:0:right', '11:1:left', '13:1:left', '14:1:left', '15:0:right']);
+  });
+
+  it('at 22.6 cm the A-flat 2 to C4 tenths are still too wide and the G2 to B3 tenths are a stretch', () => {
+    const chords = assess(file, AVERAGE_SPAN_CM.man);
+    expect(ids(chords, 'unreachable')).toEqual(['5:2:left', '6:2:left', '13:2:left', '14:2:left']);
+    expect(ids(chords, 'strain')).toEqual(['7:2:left', '15:2:left']);
+  });
+});
+
 describe('Chopin, Op. 28 No. 15 ("Raindrop"), bars 1–12', () => {
   const file = 'chopin-op28-no15.xml';
 
-  it('at 20.1 cm has eight chords too wide: seven right-hand tenths and wider, and one left-hand tenth', () => {
-    const chords = assess(file, AVERAGE_SPAN_CM.woman);
-    expect(ids(chords, 'unreachable')).toEqual([
-      '3:0:right', // C4 G-flat 4 E-flat 5, a tenth
-      '3:3:right', // D-flat 4 A-flat 4 F5, a tenth
-      '4:0:right', // C4 A-flat 4 F5, an eleventh
-      '4:3:right', // C4 G-flat 4 and the E-flat 5 that starts the run
-      '7:0:right',
-      '7:3:right',
-      '8:0:right',
-      '9:3:left', // D-flat 3 C-flat 4 F4, a tenth
-    ]);
-    expect(ids(chords, 'strain')).toEqual([]);
-    const short = Object.fromEntries(chords.filter(c => c.status === 'unreachable').map(c => [c.id, c.shortfallCm.toFixed(2)]));
-    expect(short['3:0:right']).toBe('0.35');
-    expect(short['3:3:right']).toBe('2.65');
-    expect(short['4:0:right']).toBe('3.80');
-    expect(short['9:3:left']).toBe('2.65');
+  it('reads the left-hand notes printed on the upper staff in bars 3, 4, 7 and 8 as left hand', () => {
+    const { moments } = parseMusicXml(readFileSync(`${SAMPLES_DIR}${file}`, 'utf8'));
+    const at = (bar: number, beat: number) => moments.find(m => m.bar === bar && m.beatOffset === beat)!;
+    const sorted = (c: { notes: { pitch: number }[] } | null) => (c ? c.notes.map(n => n.pitch).sort((a, b) => a - b) : []);
+    // Bar 3, beat 1: the right hand plays E-flat 5; the left hand plays G-flat 4 and holds C4.
+    expect(sorted(at(3, 0).right)).toEqual([75]);
+    expect(sorted(at(3, 0).left)).toEqual([60, 66]);
+    // Bar 3, beat 4: the right hand plays F5; the left hand plays D-flat 4 and A-flat 4.
+    expect(sorted(at(3, 3).right)).toEqual([77]);
+    expect(sorted(at(3, 3).left)).toEqual([61, 68]);
+    // Bar 4, beat 1: right F5; left A-flat 4 and C4.
+    expect(sorted(at(4, 0).right)).toEqual([77]);
+    expect(sorted(at(4, 0).left)).toEqual([60, 68]);
   });
 
-  it('at 22.6 cm still has five chords too wide and three a stretch', () => {
-    const chords = assess(file, AVERAGE_SPAN_CM.man);
-    expect(ids(chords, 'unreachable')).toEqual(['3:3:right', '4:0:right', '7:3:right', '8:0:right', '9:3:left']);
-    expect(ids(chords, 'strain')).toEqual(['3:0:right', '4:3:right', '7:0:right']);
+  it('has one chord too wide at every span from 17.0 to 22.6 cm: the left-hand tenth in bar 9', () => {
+    for (const span of [17, 18, AVERAGE_SPAN_CM.woman, AVERAGE_SPAN_CM.man]) {
+      const chords = assess(file, span);
+      expect(ids(chords, 'unreachable')).toEqual(['9:3:left']); // D-flat 3, C-flat 4, F4
+      expect(ids(chords, 'strain')).toEqual([]);
+    }
+    expect(assess(file, AVERAGE_SPAN_CM.woman).find(c => c.id === '9:3:left')!.shortfallCm.toFixed(2)).toBe('2.65');
   });
 });
 
@@ -83,7 +118,7 @@ describe('the other samples', () => {
   });
 });
 
-describe.each(['chopin-op28-no15.xml', 'chopin-op28-no20.xml', 'rachmaninoff-op3-no2.xml', 'brahms-op118-no2.xml'])(
+describe.each(['brahms-op39-no15.xml', 'chopin-op28-no15.xml', 'chopin-op28-no20.xml', 'rachmaninoff-op3-no2.xml', 'brahms-op118-no2.xml'])(
   '%s',
   file => {
     it('is read as two staves, with no middle-C split', () => {

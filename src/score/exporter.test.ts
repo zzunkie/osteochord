@@ -135,10 +135,11 @@ describe('exportMusicXml: patches the original', () => {
   const result: RewriteResult = rewriteScore(parsed.moments, computeHandReach(15), computeHandReach(15), 'conventional');
   const exported = exportMusicXml(result, rich);
 
-  it('hands a note to the other staff by changing its staff number', () => {
+  it('hands a note to the other staff in a voice of its own, keeping its slur', () => {
     expect(result.moments[0]!.right!.moves.map(m => m.kind)).toEqual(['hand-off']);
     const moved = exported.match(/<note>(?:(?!<\/note>).)*<step>C<\/step><octave>3<\/octave>(?:(?!<\/note>).)*<\/note>/s)![0];
     expect(moved).toContain('<staff>2</staff>');
+    expect(moved).not.toContain('<chord/>');
     expect(moved).toContain('<slur type="start" number="1"/>');
   });
 
@@ -286,12 +287,13 @@ describe('exportMusicXml: moves', () => {
     expect(normalize(again.moments)).toEqual(normalize(resolveMoments(result)));
   });
 
-  it('hand-off from the left hand goes to staff 1', () => {
+  it('hand-off from the left hand goes to staff 1, in a new voice', () => {
     const lowChords = score([n('C', 2, 16, { staff: 2 }) + n('G', 3, 16, { staff: 2, chord: true })], { staves: 2 });
     const original = chordOf('left', 0, [36, 55], 4);
     const rewritten = chordOf('left', 0, [36], 4);
     const out = exportMusicXml(oneRewrite(1, 0, 'left', original, rewritten, [{ kind: 'hand-off', pitch: 55, toHand: 'right', reason: 'x' }]), lowChords);
-    expect(out).toMatch(/<step>G<\/step><octave>3<\/octave><\/pitch><duration>16<\/duration><voice>1<\/voice><staff>1<\/staff>/);
+    // Voice 1 is the only voice, so notes handed to the right hand get voice 2.
+    expect(out).toMatch(/<step>G<\/step><octave>3<\/octave><\/pitch><duration>16<\/duration><voice>2<\/voice><staff>1<\/staff><\/note><backup><duration>16<\/duration><\/backup>/);
     expect(out).toContain('<direction placement="below">');
     expect(parseMusicXml(out).moments[0]!.right!.notes.map(x => x.pitch)).toEqual([55]);
   });
@@ -418,7 +420,7 @@ describe('exportMusicXml: a rewrite that does not belong to the score', () => {
 // MusicXML: whole samples
 // ---------------------------------------------------------------------------
 
-describe.each(['chopin-op28-no15', 'chopin-op28-no20', 'rachmaninoff-op3-no2', 'brahms-op118-no2'])('sample %s', name => {
+describe.each(['brahms-op39-no15', 'chopin-op28-no15', 'chopin-op28-no20', 'rachmaninoff-op3-no2', 'brahms-op118-no2'])('sample %s', name => {
   const xml = sample(name);
 
   it.each([14, 16, 18, 20])('reads back as the rewritten moments at %s cm, with the same notes in the file', span => {
@@ -431,7 +433,8 @@ describe.each(['chopin-op28-no15', 'chopin-op28-no20', 'rachmaninoff-op3-no2', '
   it('puts what it adds on its own line when the file is laid out one element per line', () => {
     const { exported, result } = rewriteXml(xml, 14);
     // Only sustained chords are rolled, so not every sample has a roll.
-    const rolls = result.moments.flatMap(m => [m.right, m.left]).some(c => c?.moves.some(mv => mv.kind === 'roll'));
+    // A bass-first spread (take the lowest note early) has no arpeggio sign.
+    const rolls = result.moments.flatMap(m => [m.right, m.left]).some(c => c?.moves.some(mv => mv.kind === 'roll' && mv.bassFirst === undefined));
     if (rolls) {
       expect(exported).toContain('<arpeggiate/>');
       expect(exported).toMatch(/<staff>\d<\/staff>\n\s+<notations><arpeggiate\/><\/notations>\n/);

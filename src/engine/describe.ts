@@ -36,7 +36,9 @@ export function moveReason(move: RewriteMove, spelling: Spelling = 'sharps'): st
     case 'drop-double':
       return `Left out ${noteName(move.pitch, spelling)}, which doubles another note an octave away. That note still sounds.`;
     case 'roll':
-      return 'Roll the chord from the bottom up, so the hand can move across it instead of stretching.';
+      return move.bassFirst !== undefined
+        ? `Take ${noteName(move.bassFirst, spelling)} just before the beat and hold it with the pedal, then play the rest of the chord on the beat.`
+        : 'Roll the chord from the bottom up, so the hand can move across it instead of stretching.';
     case 'octave-shift': {
       const to = move.pitch + move.semitones;
       const dir = move.semitones > 0 ? 'up' : 'down';
@@ -55,7 +57,7 @@ export function moveLabel(move: RewriteMove, spelling: Spelling = 'sharps'): str
     case 'drop-double':
       return `drop ${noteName(move.pitch, spelling)}`;
     case 'roll':
-      return 'roll';
+      return move.bassFirst !== undefined ? `${noteName(move.bassFirst, spelling)} early` : 'roll';
     case 'octave-shift':
       return `${noteName(move.pitch, spelling)} octave ${move.semitones > 0 ? 'up' : 'down'}`;
     case 'omit':

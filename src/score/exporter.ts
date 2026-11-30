@@ -8,13 +8,20 @@
  * ("roll", "L.H. takes E4"); the full reasons stay in the app.
  *
  * What each move does to the XML:
- * - hand-off: the note's <staff> changes to the other staff (a cross-staff
- *   note). In a one-staff score there is no other staff, so the note stays.
+ * - hand-off: hands follow voices (see musicXmlModel.ts), so the note moves
+ *   into a voice of its own on the other hand's staff. That voice is a new
+ *   voice number used only for handed-off notes, so its home staff is the
+ *   receiving hand's. The new note is written just before the chord it left,
+ *   followed by a <backup> of its length, so it sounds at the same time. Its
+ *   old place becomes a hidden rest when it was alone there. In a one-staff
+ *   score there is no other staff, so the note stays.
  * - drop-double, omit: the note is removed. A note that is alone at its place
  *   in a voice becomes a rest of the same length so the voice keeps its timing.
  *   If it led a chord, the next chord note takes over.
  * - octave-shift: the <octave> of the note changes.
  * - roll: every note left in the chord gets <arpeggiate/> inside <notations>.
+ *   A bass-first spread (take the lowest note early) gets no sign, only its
+ *   direction.
  *
  * A tied note is edited along its whole tie.
  *
@@ -111,6 +118,56 @@ function setStaff(note: Element, staff: number): void {
   const existing = child(note, 'staff');
   if (existing) existing.textContent = String(staff);
   else addNoteChild(note, createElement(note.ownerDocument!, 'staff', String(staff)), NOTE_CHILDREN_AFTER_STAFF);
+}
+
+/** Children a handed-off note leaves behind: they belong to the line it came from. */
+const HANDED_OFF_DROPS = ['chord', 'beam', 'stem', 'lyric'];
+
+/**
+ * Moves one `<note>` into `voice` on `staff` at the same time position.
+ * A copy goes right before the chord the note belongs to, followed by a
+ * <backup> of its length; the original leaves its chord, or becomes a hidden
+ * rest when it was alone.
+ */
+function moveToVoice(note: Element, voice: string, staff: number): void {
+  const doc = note.ownerDocument!;
+  const copy = note.cloneNode(true) as Element;
+  for (const c of elementChildren(copy)) {
+    if (HANDED_OFF_DROPS.includes(c.tagName)) removeWithIndent(c);
+  }
+  // A tuplet bracket belongs to the old line; ties and slurs can join voices.
+  const notations = child(copy, 'notations');
+  if (notations) {
+    for (const c of elementChildren(notations)) if (c.tagName === 'tuplet') removeWithIndent(c);
+    if (elementChildren(notations).length === 0) removeWithIndent(notations);
+  }
+  const voiceEl = child(copy, 'voice');
+  if (voiceEl) voiceEl.textContent = voice;
+  else addNoteChild(copy, createElement(doc, 'voice', voice), ['type', 'dot', 'accidental', 'time-modification', 'stem', 'notehead', 'staff', ...NOTE_CHILDREN_AFTER_STAFF]);
+  setStaff(copy, staff);
+
+  const duration = child(note, 'duration')?.textContent?.trim() ?? '0';
+  const backup = createElement(doc, 'backup');
+  backup.appendChild(createElement(doc, 'duration', duration));
+  const lead = chordLead(note);
+  insertBeforeKeepingIndent(copy, lead);
+  insertBeforeKeepingIndent(backup, lead);
+
+  const following = nextElement(note);
+  const alone = child(note, 'chord') === null && !(following && following.tagName === 'note' && child(following, 'chord'));
+  if (alone) {
+    toRest(note);
+    note.setAttribute('print-object', 'no');
+  } else {
+    removeNote(note);
+  }
+}
+
+/** Voice numbers for notes handed to each hand: numbers the score does not use yet. */
+function handOffVoices(doc: Document): Record<Hand, string> {
+  const used = Array.from(doc.getElementsByTagName('voice')).map(v => Number(v.textContent?.trim()));
+  const top = Math.max(0, ...used.filter(v => Number.isInteger(v)));
+  return { right: String(top + 1), left: String(top + 2) };
 }
 
 function shiftOctave(note: Element, semitones: number): void {
@@ -273,7 +330,8 @@ export function exportMusicXml(
     }
   }
 
-  for (const plan of plans) applyMoves(plan, model.staves >= 2);
+  const voices = handOffVoices(doc);
+  for (const plan of plans) applyMoves(plan, model.staves >= 2 ? voices : null);
 
   // Chrome's XMLSerializer writes the document's XML declaration and jsdom's does not; drop it so there is exactly one.
   const serialized = new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^?]*\?>\s*/, '');
@@ -281,7 +339,8 @@ export function exportMusicXml(
   return `${declaration}\n${serialized.replace(/^(<!DOCTYPE[^>]*>)\s*/, '$1\n')}`;
 }
 
-function applyMoves(plan: ChordPlan, hasTwoStaves: boolean): void {
+/** `handOffVoices` is null in a one-staff score, where a hand-off leaves the note in place. */
+function applyMoves(plan: ChordPlan, handOffVoices: Record<Hand, string> | null): void {
   const { members, chord } = plan;
   const first = (pitch: MidiPitch, move: RewriteMove): number => {
     const index = members.findIndex(m => m.pitch === pitch);
@@ -294,7 +353,9 @@ function applyMoves(plan: ChordPlan, hasTwoStaves: boolean): void {
     switch (move.kind) {
       case 'hand-off': {
         const [member] = members.splice(first(move.pitch, move), 1);
-        if (hasTwoStaves) for (const piece of member!.source.pieces) setStaff(piece, staffOf(move.toHand));
+        if (handOffVoices) {
+          for (const piece of member!.source.pieces) moveToVoice(piece, handOffVoices[move.toHand], staffOf(move.toHand));
+        }
         break;
       }
       case 'drop-double':
@@ -310,7 +371,8 @@ function applyMoves(plan: ChordPlan, hasTwoStaves: boolean): void {
         break;
       }
       case 'roll':
-        rolled = true;
+        // A bass-first spread has no arpeggio sign; its direction ("Ab3 early") says what to do.
+        if (move.bassFirst === undefined) rolled = true;
         break;
     }
   }

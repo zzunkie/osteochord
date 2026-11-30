@@ -1,6 +1,6 @@
 /**
  * Change report: every chord the rewrite engine changes in the built-in
- * samples, for three hand spans on the conventional keyboard.
+ * samples, for four hand spans on the conventional keyboard.
  *
  * Run with `npm run report` (vite-node, so the score modules and their
  * CommonJS dependencies load the way they do in the tests). Writes docs/review/change-report.md, which the
@@ -30,7 +30,7 @@ const SAMPLES_DIR = join(ROOT, 'public', 'samples');
 const OUT_FILE = join(ROOT, 'docs', 'review', 'change-report.md');
 
 /** Spans in cm (1-5, thumb to little finger), conventional keyboard. */
-const SPANS_CM = [15.0, 18.0, 20.3] as const;
+const SPANS_CM = [15.0, 18.0, 20.1, 22.6] as const;
 const KEYBOARD = 'conventional' as const;
 
 const MOVE_NAMES: Record<RewriteMove['kind'], string> = {
@@ -102,7 +102,7 @@ function reportSample(file: string): string {
         const otherOriginal: Chord | null = moments[i]![otherHand];
         const otherPlayed: Chord | null = played[i]![otherHand];
         const held = heldNotes(moments, beats, i, otherHand);
-        const moves = chord.moves.map(mv => MOVE_NAMES[mv.kind]).join(', ');
+        const moves = chord.moves.map(mv => (mv.kind === 'roll' && mv.bassFirst !== undefined ? 'lowest note early' : MOVE_NAMES[mv.kind])).join(', ');
         const reasons = chord.moves.map(mv => `${moveLabel(mv, spelling)}: ${moveReason(mv, spelling)}`).join(' ');
         rows.push(
           `| ${m.bar} | ${beatLabel(m.beatOffset)} | ${hand} | ${names(chord.original.notes, spelling)} | ${names(played[i]![hand]?.notes, spelling)} | ${names(otherOriginal?.notes, spelling)} | ${names(held, spelling)} | ${names(otherPlayed?.notes, spelling)} | ${moves} | ${cell(reasons)} |`,
@@ -143,6 +143,7 @@ const report = [
   '- **Rewritten notes** are what this hand plays at that moment after the rewrite, including any notes the other hand handed to it.',
   '- **Other hand** columns show the other hand at the same moment: the notes it starts in the original, the notes it is still holding from an earlier beat, and what it plays after the rewrite (handed-off notes included).',
   '- A rolled chord keeps all its notes; the roll is listed under Moves.',
+  '- **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign.',
   '',
   ...files.map(reportSample),
 ].join('\n');

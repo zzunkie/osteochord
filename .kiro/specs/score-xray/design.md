@@ -161,7 +161,12 @@ export function parseMusicXml(xml: string): ParseResult;
    note at its first onset with the total duration. The length of a bar is
    what its voices fill, so a pickup measure is short.
 3. `Moment.bar` is the printed measure number (a pickup may be 0 or 1).
-4. If the document has 2 staves, staff 1 → `right`, staff 2 → `left`.
+4. If the document has 2 staves, each note goes to the hand of its voice's home
+   staff (staff 1 → `right`, staff 2 → `left`). The home staff is where the
+   voice has most of its notes and rests, the staff it starts on when tied. A
+   cross-staff note keeps its voice and so its hand; its printed `<staff>` is
+   kept for drawing and export. A voice number that sounds on both staves at
+   overlapping times in a bar is two lines, and is read per staff.
 5. If it has 1 staff, split at MIDI 60 (C4): pitch ≥ 60 → `right`, pitch < 60 →
    `left`; set `singleStaffWarning = true`.
 6. Group simultaneous notes (same bar + beatOffset) into `Chord` objects, one
@@ -210,8 +215,11 @@ export function exportMidi(result: RewriteResult): ArrayBuffer;
 The exporter patches the original document. It reads `originalXml` with the same
 reader as the parser (`musicXmlModel.ts`), so it finds each `<note>` by bar,
 beat offset and hand, then applies each recorded `RewriteMove` in order:
-- `hand-off`: change the note's `<staff>` to the other staff (a cross-staff
-  note). In a one-staff score the note stays.
+- `hand-off`: move the note into a new voice, used only for notes handed to
+  that hand, on the other hand's staff. The copy is written before the chord
+  it left, followed by a `<backup>` of its length; the original leaves its
+  chord, or becomes an unprinted rest when it was alone. In a one-staff score
+  the note stays.
 - `drop-double`, `omit`: remove the `<note>`. If it led a chord, the next chord
   note takes over. If it is alone at its place in a voice, it becomes a rest of
   the same length so the voice keeps its timing.
@@ -357,8 +365,9 @@ type ScoreViewerProps = {
 
 OSMD is imported on demand and given a parsed `Document`. After rendering, the
 viewer walks `GraphicSheet.MeasureList`, maps each staff entry to a chord id
-(bar from `barOrder`, beat from `relInMeasureTimestamp`, hand from the staff,
-or from middle C in a one-staff score; grace notes, rests and tie
+(bar from `barOrder`, beat from `relInMeasureTimestamp`, hand from the note's
+staff and voice through the parser's `readVoiceHands`, or from middle C in a
+one-staff score; grace notes, rests and tie
 continuations skipped) and keeps the notehead elements and their boxes. It
 colours the notehead paths of problem chords directly in the SVG. A layer
 over the notation has a solid (too wide) or dashed (a stretch) mark under each

@@ -159,6 +159,71 @@ describe('regression — the third is the third of the harmony, not of one hand'
   });
 });
 
+// ---------------------------------------------------------------------------
+// Regressions from the round-3 review (docs/review/voicing-review-round-3.md)
+// ---------------------------------------------------------------------------
+
+// C minor prelude, bar 2 beat 3: R.H. Db3 Eb3 G3 C4 Eb4 (quarter) over L.H. Eb1 Eb2. The melody
+// goes C4 Eb4 dotted eighth, then Bb3 Db4 on the 16th at beat 3.75. Round 3 moved Db3 up to Db4,
+// which the 16th strikes again while the shifted note still sounds.
+const bar2 = (): Moment[] => [
+  moment(2, 2, {
+    hand: 'right',
+    beatOffset: 2,
+    notes: [
+      { pitch: 49, durationBeats: 1 },
+      { pitch: 51, durationBeats: 1 },
+      { pitch: 55, durationBeats: 1 },
+      { pitch: 60, durationBeats: 0.75 },
+      { pitch: 63, durationBeats: 0.75 },
+    ],
+  }, chord('left', [27, 39], 1)),
+  moment(2, 2.75, chord('right', [58, 61], 0.25), null),
+  moment(2, 3, chord('right', [48, 51, 56, 60], 1), chord('left', [32, 44], 1)),
+];
+
+describe('regression — an octave shift does not land on a key struck again while the note is held', () => {
+  it('C minor prelude bar 2 beat 3, 15 and 18 cm: Db3 stays where it is', () => {
+    for (const span of [15, 18]) {
+      const reach = computeHandReach(span, CONVENTIONAL);
+      const right = rewriteScore(bar2(), reach, reach, CONVENTIONAL).moments[0]!.right!;
+      expect(right.moves.filter(m => m.kind === 'octave-shift')).toEqual([]);
+      expect(pitchesOf(right.rewritten)).toContain(49);
+      expect(pitchesOf(right.rewritten)).not.toContain(61);
+    }
+  });
+});
+
+describe('regression — a short chord that nothing else fits takes its lowest note early instead of rolling', () => {
+  // C minor prelude, bar 3 beat 3, 15 cm: quarter-note chord Ab3 C4 G4 over L.H. F1 F2, in the
+  // Largo march. Round 3 rejected a full roll; a teacher has the student take Ab3 just before the
+  // beat with the pedal and play C4 G4 on the beat.
+  it('C minor prelude bar 3 beat 3, 15 cm: Ab3 early, C4 and G4 on the beat, every note kept', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteChord(chord('right', [56, 60, 67], 1), reach, chord('left', [29, 41], 1), reach, CONVENTIONAL);
+    expect(r.moves).toEqual([expect.objectContaining({ kind: 'roll', bassFirst: 56 })]);
+    expect(pitchesOf(r.rewritten)).toEqual([56, 60, 67]);
+    expect(chordFits(chord('right', [60, 67]), reach, CONVENTIONAL)).toBe(true);
+  });
+
+  it('C minor prelude bar 2 beat 3, 15 cm: drops the doubled Eb3, then Db3 early', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteScore(bar2(), reach, reach, CONVENTIONAL).moments[0]!.right!;
+    expect(r.moves).toEqual([
+      expect.objectContaining({ kind: 'drop-double', pitch: 51 }),
+      expect.objectContaining({ kind: 'roll', bassFirst: 49 }),
+    ]);
+    expect([...pitchesOf(r.rewritten)].sort((a, b) => a - b)).toEqual([49, 55, 60, 63]);
+  });
+
+  it('a sustained chord is still rolled in full', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteChord(chord('right', [56, 60, 67], 2), reach, chord('left', [29, 41], 2), reach, CONVENTIONAL);
+    expect(r.moves).toEqual([expect.objectContaining({ kind: 'roll' })]);
+    expect(r.moves[0]).not.toHaveProperty('bassFirst');
+  });
+});
+
 describe('regression — an octave shift stays below the melody and above the bass', () => {
   // C minor prelude bar 3 beat 3: shifting Ab3 up to Ab4 would put it above the melody G4.
   it('does not move an inner note above the right-hand melody', () => {

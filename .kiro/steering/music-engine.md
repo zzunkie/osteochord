@@ -56,7 +56,7 @@ The paper notes flat measures "do not equate to comfortable playing". Use the in
   - **comfortable**: the widest interval reachable without tension.
 - Scale thresholds proportionally when the user selects a reduced-size keyboard.
 - Only simultaneous notes within one hand are checked in v1. Leaps between chords and fast passages are out of scope.
-- Hand assignment comes from the score's staves. A single-staff score splits at middle C; the app tells the user.
+- Hand assignment comes from the score's voices: in MusicXML each note belongs to the hand of its voice's home staff (the staff where the voice has most of its notes and rests), so a cross-staff note keeps its hand. A voice number used on both staves at once is read per staff. MIDI has no voices: track 0 is the right hand and track 1 the left, and the app says so. A single-staff score splits at middle C; the app tells the user.
 
 ## Rewrite engine (`src/engine/`)
 

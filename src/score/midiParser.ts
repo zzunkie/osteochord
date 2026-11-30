@@ -73,10 +73,15 @@ function assignHands(midi: Midi): { notes: TickNote[]; splitByPitch: boolean } {
   return { notes, splitByPitch };
 }
 
-/** Bar regions from the time-signature events; 4/4 from tick 0 when the file has none. */
+/**
+ * Bar regions from the time-signature events; 4/4 from tick 0 when the file
+ * has none. Several events at the same tick (LilyPond writes the time
+ * signature once per track) count once, the last one winning.
+ */
 function barRegions(midi: Midi, lastTick: number): BarRegion[] {
   const ppq = midi.header.ppq;
-  const events = [...midi.header.timeSignatures].sort((a, b) => a.ticks - b.ticks);
+  const sorted = [...midi.header.timeSignatures].sort((a, b) => a.ticks - b.ticks);
+  const events = sorted.filter((e, i) => sorted[i + 1]?.ticks !== e.ticks);
   const signatures = events.length > 0 && events[0]!.ticks === 0
     ? events
     : [{ ticks: 0, timeSignature: [4, 4] }, ...events];
@@ -152,6 +157,7 @@ export function parseMidiScore(buffer: ArrayBuffer): ParseResult {
   return {
     moments,
     singleStaffWarning: splitByPitch,
+    handsFrom: splitByPitch ? 'pitch' : 'track',
     timing: { bars, bpm: bpm !== undefined && bpm > 0 ? bpm : MIDI_DEFAULT_BPM },
   };
 }
