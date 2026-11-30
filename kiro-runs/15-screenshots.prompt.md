@@ -1,0 +1,3 @@
+The screenshots in docs/screenshots/ show the old default (Raindrop at 20.1 cm, with chords that were later found to be left-hand notes printed on the upper staff). Retake them with the current app using the Playwright MCP browser.
+
+A dev server is already running at http://localhost:5174; use it and do not start another. At 1440x900, 1024x768 and 390x844, open the page fresh, wait for the score and the skeleton hand, read the console, and save desktop.png, tablet.png and phone.png over the old files. Then at 1440x900 press Stitch, select the first change in the change list, and save after-stitch.png. Do not change any code. Report the console messages you saw and anything that looked wrong on screen.
