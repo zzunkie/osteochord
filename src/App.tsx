@@ -1,8 +1,28 @@
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { DEFAULT_PROFILE } from './components/HandInput.tsx';
+import { appReducer, initialState } from './views/appState.ts';
+import { DEFAULT_SAMPLE } from './views/samples.ts';
+import { useScoreLoader } from './views/useScoreLoader.ts';
+import XrayView from './views/XrayView.tsx';
+
+/**
+ * Holds the app state and opens the Rachmaninoff sample on first load, so a
+ * visitor sees the problem chords and the hand at 18.0 cm without doing
+ * anything. One screen, no routing. No analytics or tracking scripts.
+ */
 export default function App() {
-  return (
-    <main>
-      <h1>OsteoChord</h1>
-      <p>Coming soon.</p>
-    </main>
-  );
+  const [state, dispatch] = useReducer(appReducer, DEFAULT_PROFILE, initialState);
+  const profile = useRef(state.profile);
+  profile.current = state.profile;
+  const getProfile = useCallback(() => profile.current, []);
+  const { loadSample, openFile } = useScoreLoader(dispatch, getProfile);
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void loadSample(DEFAULT_SAMPLE);
+  }, [loadSample]);
+
+  return <XrayView state={state} dispatch={dispatch} onPickSample={s => void loadSample(s)} onOpenFile={f => void openFile(f)} />;
 }

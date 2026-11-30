@@ -53,3 +53,11 @@ npm run dev    # Vite dev server
 npm run build  # production build to dist/
 npm run preview # serve dist/ locally
 ```
+
+## Checking the page in a browser
+
+Other programs on this computer run their own browsers and dev servers.
+
+- Never connect to an existing browser or to a remote-debugging port you did not start, and never open or reload pages on a server you did not start.
+- Run the dev server on port 5174: `npm run dev -- --port 5174 --strictPort`. If the port is taken, stop and say so; do not pick another port.
+- If you need a browser, start your own headless instance with a fresh temporary profile (`--user-data-dir` in a new temporary folder) on a debugging port you have checked is free, and shut it down afterwards, together with the dev server.

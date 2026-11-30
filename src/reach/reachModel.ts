@@ -214,6 +214,54 @@ export function chordWidthCm(chord: Chord, keyboard: KeyboardSize = 'conventiona
 }
 
 // ---------------------------------------------------------------------------
+// Stretch measures for the skeleton hand
+// ---------------------------------------------------------------------------
+
+/**
+ * Widest key-centre to key-centre distance (cm) the hand can just cover.
+ * This inverts the just-reachable formula above:
+ *   span = c2c + INTERCEPT + SLOPE * c2c  ⇒  c2c = (span − INTERCEPT) / (1 + SLOPE).
+ * The allowances are in physical cm, so the result holds on every keyboard size.
+ */
+export function maxCenterToCenterCm(reach: HandReach): number {
+  return Math.max(0, (reach.justReachableCm - JUST_ALLOWANCE_INTERCEPT) / (1 + JUST_ALLOWANCE_SLOPE));
+}
+
+/**
+ * How many cm of 1-5 span the chord needs beyond the hand's just-reachable
+ * limit. 0 when the chord can be reached (or has one note).
+ */
+export function shortfallCm(pitches: MidiPitch[], reach: HandReach, keyboard: KeyboardSize = 'conventional'): number {
+  if (pitches.length <= 1) return 0;
+  const { low, high } = spanPitches(pitches);
+  return Math.max(0, justReachableSpanCm(low, high, keyboard) - reach.justReachableCm);
+}
+
+/**
+ * The span the chord asks for, as a fraction of the hand's just-reachable
+ * limit: 0 for one note, 1 at the limit, above 1 when it is out of reach.
+ */
+export function stretchFraction(pitches: MidiPitch[], reach: HandReach, keyboard: KeyboardSize = 'conventional'): number {
+  if (pitches.length <= 1 || reach.justReachableCm <= 0) return 0;
+  const { low, high } = spanPitches(pitches);
+  return justReachableSpanCm(low, high, keyboard) / reach.justReachableCm;
+}
+
+/**
+ * The 1-5 span needed to just reach an octave, a ninth and a tenth on the
+ * given keyboard (white-key intervals from C). On the conventional keyboard
+ * these are the paper's 17.0, 19.3 and 21.6 cm (Boyle et al. 2015, 7.2.2); on
+ * a reduced-size keyboard the key positions shrink, so less span is needed.
+ */
+export function intervalSpansCm(keyboard: KeyboardSize = 'conventional'): { octave: number; ninth: number; tenth: number } {
+  return {
+    octave: justReachableSpanCm(60, 72, keyboard),
+    ninth: justReachableSpanCm(60, 74, keyboard),
+    tenth: justReachableSpanCm(60, 76, keyboard),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Re-export calibration constants for use in tests and UI copy
 // ---------------------------------------------------------------------------
 export {

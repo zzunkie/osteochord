@@ -4,7 +4,8 @@
  * MusicXML export patches the original document instead of writing a new one.
  * Only the notes a rewrite touched change, so the clefs, key and time
  * signatures, slurs, dynamics, beams and layout of the original survive. Each
- * rewritten chord also gets a short <words> direction with the reason.
+ * rewritten chord also gets a <words> direction with a few words per move
+ * ("roll", "L.H. takes E4"); the full reasons stay in the app.
  *
  * What each move does to the XML:
  * - hand-off: the note's <staff> changes to the other staff (a cross-staff
@@ -33,6 +34,7 @@ import type {
   RewriteResult,
   ScoreTiming,
 } from '../engine/types.ts';
+import { moveLabel, spellingForFifths } from '../engine/describe.ts';
 import { LEFT_HAND_TRACK_NAME, RIGHT_HAND_TRACK_NAME } from './midiParser.ts';
 import { momentKey, readScoreModel, type SourceNote } from './musicXmlModel.ts';
 import { child, elementChildren, nextElement, parseXml, previousElement } from './xml.ts';
@@ -200,6 +202,21 @@ type ChordPlan = {
   chord: RewrittenChord;
 };
 
+export type MusicXmlExportOptions = {
+  /**
+   * Add a <words> direction before each rewritten chord. Default true. The app
+   * turns it off for the score it shows, which marks changes itself.
+   */
+  directions?: boolean;
+};
+
+/** The first key signature in the document, as MusicXML `<fifths>`. */
+function keyFifths(doc: Document): number | null {
+  const text = doc.getElementsByTagName('fifths')[0]?.textContent?.trim();
+  const value = text ? Number(text) : NaN;
+  return Number.isFinite(value) ? value : null;
+}
+
 /**
  * Applies a rewrite to the original MusicXML and returns the patched document
  * as text. Returns `originalXml` unchanged when the rewrite changed nothing.
@@ -207,7 +224,11 @@ type ChordPlan = {
  * Throws ExportError when the rewrite does not belong to this score (a chord
  * that is not in the file, or notes that differ).
  */
-export function exportMusicXml(result: RewriteResult, originalXml: string): string {
+export function exportMusicXml(
+  result: RewriteResult,
+  originalXml: string,
+  options: MusicXmlExportOptions = {},
+): string {
   const touched = result.moments.flatMap(m =>
     (['right', 'left'] as const).flatMap(hand => {
       const chord = m[hand];
@@ -243,15 +264,19 @@ export function exportMusicXml(result: RewriteResult, originalXml: string): stri
   });
 
   // Directions first, so each is placed before a note that still has its place in the file.
-  for (const plan of plans) {
-    const first = plan.members[0]!.source.pieces[0]!;
-    const reasons = plan.chord.moves.map(m => m.reason);
-    addDirection(first, `OsteoChord: ${reasons.join('; ')}`, model.staves >= 2 ? staffOf(plan.hand) : null, plan.hand);
+  if (options.directions ?? true) {
+    const spelling = spellingForFifths(keyFifths(doc));
+    for (const plan of plans) {
+      const first = plan.members[0]!.source.pieces[0]!;
+      const labels = plan.chord.moves.map(m => moveLabel(m, spelling));
+      addDirection(first, labels.join(', '), model.staves >= 2 ? staffOf(plan.hand) : null, plan.hand);
+    }
   }
 
   for (const plan of plans) applyMoves(plan, model.staves >= 2);
 
-  const serialized = new XMLSerializer().serializeToString(doc);
+  // Chrome's XMLSerializer writes the document's XML declaration and jsdom's does not; drop it so there is exactly one.
+  const serialized = new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^?]*\?>\s*/, '');
   const declaration = originalXml.match(/^\s*(<\?xml[^?]*\?>)/)?.[1] ?? '<?xml version="1.0" encoding="UTF-8"?>';
   return `${declaration}\n${serialized.replace(/^(<!DOCTYPE[^>]*>)\s*/, '$1\n')}`;
 }

@@ -239,173 +239,239 @@ and is testable in isolation before the next layer depends on it.
     `stop()` cancels), not in the test suite.
   - _Requirements: 6.3, 10.1, 10.6, 21.3_
 
-- [ ] 10. Implement `src/components/HandInput.tsx`
-  - Accept props `{ onSubmit: (profile: UserProfile) => void; initialProfile?: UserProfile }`.
-  - Numeric `<input>` for span in cm, `step="0.1"`, range 10.0–30.0. Display
-    an inline validation message and block submission when the value is outside
-    this range.
+- [x] 10. Implement `src/components/HandInput.tsx`
+  - Changed for the one-screen layout: props are
+    `{ onChange: (profile: UserProfile) => void; initialProfile?: UserProfile }`.
+    There is no submit step: every valid change calls `onChange`, so the
+    X-ray updates as the person types (Requirement 7.7). Default 18.0 cm,
+    conventional keyboard (`DEFAULT_PROFILE`).
+  - Numeric `<input>` for span in cm, `step="0.1"`, range 10.0–30.0. Outside the
+    range (or empty, or not a number) an inline message appears
+    (`role="alert"`, `aria-invalid`) and `onChange` is not called. The rule is
+    the pure `validateSpan(text)`.
   - Radio group for keyboard size: `Conventional (6.5 in)`, `DS6.0 (6.0 in)`,
     `DS5.5 (5.5 in)`, each with a text description of octave width.
-  - Measurement guide: a ruler SVG at 1:1 scale labelled in cm illustrating
-    the thumb-tip to little-finger-tip measurement.
-  - Boyle, Boyle & Booker 2015 citation alongside every threshold number
-    shown to the user.
-  - On valid submission, call `onSubmit({ span15Cm, keyboard })`. Do not call
-    `computeHandReach` here — that is the view's responsibility.
-  - Meets WCAG 2.1 AA: all labels associated with inputs; keyboard-operable.
-  - Create `src/components/HandInput.test.tsx` with example tests for the
-    validation message and the submit callback.
+  - Measurement guide: a one-line "how to measure" and a small drawing of a
+    flat hand with the thumb-tip to little-finger-tip span marked (labelled
+    SVG). The earlier "ruler at 1:1 scale" was dropped: CSS centimetres are
+    not physical centimetres on most screens.
+  - The octave, ninth and tenth spans for the chosen keyboard
+    (`intervalSpansCm` in `reachModel.ts`; 17.0 / 19.3 / 21.6 cm on the
+    conventional keyboard) are shown with the Boyle, Boyle & Booker 2015
+    citation beside them.
+  - Does not call `computeHandReach`.
+  - `src/components/HandInput.test.tsx`: default value, valid change, error
+    message, keyboard change with the last valid span, keyboard descriptions,
+    citation, labelled drawing.
   - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 20.1, 20.3_
 
-- [ ]* 10.1 Write property test for input validation range.
+- [x]* 10.1 Write property test for input validation range.
     - **Property 12: Input validation covers all out-of-range spans**
     - **Validates: Requirements 3.1, 3.5**
-    - Minimum 300 runs in `src/components/HandInput.test.tsx`.
+    - 300 runs in `src/components/HandInput.test.tsx` through the rendered
+      input, plus 300 runs that every in-range value is accepted.
     - Comment: `// Feature: score-xray, Property 12: Input validation covers all out-of-range spans`
 
-- [ ] 11. Implement `src/components/ScoreViewer.tsx`
-  - Accept props `{ xmlString, overlays, playbackPosition, onRenderError }` as
-    specified in the design.
-  - Create one OSMD instance per mount. `useEffect` calls `osmd.load(xmlString)`
-    then `osmd.render()` when `xmlString` changes.
-  - Position overlay `<div>` elements absolutely over the OSMD canvas using
-    `osmd.GraphicSheet` coordinates. Colour: `unreachable` → `#e53e3e`,
-    `strain` → `#d69e2e`. Each overlay carries an `aria-label` text
-    description (e.g. "unreachable chord, bar 3").
-  - Advance a vertical cursor line on each `onBeat` callback.
-  - Catch OSMD render failures and call `onRenderError` with the error.
-  - Create `src/components/ScoreViewer.test.tsx` with example tests for
-    overlay rendering given a known `ChordOverlay[]` and for ARIA label
-    presence.
+- [x] 11. Implement `src/components/ScoreViewer.tsx`
+  - Props: `{ xmlString, moments, timing, barOrder, singleStaff, overlays,
+    selectedId, playingIds, stitches, spelling, onSelect, onRenderError }`.
+    `overlays` is `AssessedChord[]` (a `ChordOverlay` with `id`,
+    `shortfallCm` and `rolled`, from `src/engine/xray.ts`).
+  - One OSMD instance per mount, imported on demand. OSMD gets a parsed
+    `Document`, never a string (OSMD fetches strings that look like URLs).
+    Notation is drawn in the off-white of the dark theme; title and credits are
+    off (the app shows them).
+  - Instead of coloured `<div>`s over the canvas, the viewer colours the
+    noteheads themselves: after rendering it walks `GraphicSheet.MeasureList`
+    (measure i = `barOrder[i]`, staff 1 = right hand; one-staff scores split at
+    middle C), matches each staff entry to a chord id by bar, beat and hand
+    (grace notes, rests and tie continuations skipped) and paints the
+    notehead paths red (`#ff4b4b`) or amber (`#ffb224`).
+  - Over the notation: a mark under each problem chord (solid for too wide,
+    dashed for a stretch, so colour is not the only cue) with an
+    `aria-label`/`title` such as "too wide, bar 3, right hand"; a ring round
+    the selected chord; a glow on the chord that is playing (instead of a
+    cursor line); the stitch marks (task 14).
+  - Clicking a chord selects it. The score is one tab stop: arrow keys move
+    from chord to chord (left/right in the same hand, up/down between hands),
+    Home/End go to the first/last chord. The selected chord scrolls into view.
+  - The score is drawn again when the width changes (ResizeObserver), so
+    systems wrap to the space there is.
+  - For a MIDI file (no notation) it draws a piano roll with the same marks.
+  - Render failures call `onRenderError`.
+  - `src/components/ScoreViewer.test.tsx` (OSMD mocked): marks and labels,
+    notehead colouring, render error, piano roll, arrow keys.
   - _Requirements: 6.1, 6.2, 6.4, 6.5, 7.2, 7.3, 7.4, 7.5, 20.2, 20.5_
 
-- [ ] 12. Implement `src/components/SkeletonHand.tsx`
-  - Accept props `{ chord, reach, keyboard, reducedMotion }` as specified in
-    the design.
-  - SVG component: keyboard diagram (white and black key rectangles scaled to
-    `KeyboardSize`) plus a layered hand skeleton (metacarpals + phalanges for
-    all five fingers) with named joints.
-  - Compute finger positions from chord pitches using `flatSpanCm` from
-    `src/reach/geometry.ts`.
-  - Strain states: `strain` → amber (`#d69e2e`) stroke; `unreachable` → red
-    (`#e53e3e`) stroke with a subtle distortion transform on stretch segments;
-    neither → neutral (`#e2e8f0`).
-  - When `reducedMotion` is true, or when
-    `window.matchMedia('(prefers-reduced-motion: reduce)').matches`, render a
-    static frame with no CSS transitions or keyframe animations.
+- [x] 12. Implement `src/components/SkeletonHand.tsx`
+  - Props: `{ pitches, hand, reach, keyboard, status, rolled, shortfallCm,
+    caption, reducedMotion? }`. Status and shortfall come from the reach model
+    through the view; the component only draws.
+  - SVG, seen from above: 88 keys at the real key positions of
+    `keyCenterPositionCm` for the chosen keyboard; a hand with eight carpals,
+    radius and ulna, five metacarpals and the phalanges of each finger with
+    joint spaces, over a faint soft-tissue outline. The view pans to the chord
+    at a fixed cm-to-pixel scale.
+  - The bone layout is the pure `src/components/handPose.ts`: fingertips on
+    the key centres, fingering by chord width (`assignFingers`), a left hand
+    mirrored. The little finger keeps the melody (right hand) or the bass
+    (left hand), so the thumb is what falls short.
+  - A tendon line between thumb and little finger is slack at rest and pulls
+    taut as the stretch nears `maxCenterToCenterCm(reach)`; amber at strain.
+  - Too wide: the thumb stops at the limit, the missed keys turn red, hairline
+    cracks appear on the bones at the widest gap between fingers, and a dashed
+    gap is labelled "1.4 cm short" (`shortfallCm` in `reachModel.ts`).
+  - A rolled chord shows the hand relaxed with a roll sign; a stitched chord
+    that fits shows no cracks.
+  - Animates between chords (240 ms); with `reducedMotion` or
+    `prefers-reduced-motion: reduce` it jumps to each pose with no animation.
+  - The text equivalent is the `<figcaption>` (also the SVG's `aria-label`),
+    e.g. "Right hand, bar 2, beat 3: Db3, Eb3, G3, C4, Eb4. This chord is too
+    wide. Your span of 18.0 cm is 1.3 cm short."
+  - Tests: `handPose.test.ts` (fingering, key positions, reach limit, gap,
+    cracks, rolled, finite coordinates for any input, blending) and
+    `SkeletonHand.test.tsx`.
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 20.4_
 
-- [ ] 13. Implement `src/components/ProblemList.tsx`
-  - Accept props `{ problems: ProblemBar[] }` where `ProblemBar` is defined
-    locally as `{ bar: number; hand: Hand; worstStatus: 'strain' | 'unreachable' }`.
-  - Render a `<ul>` list; each `<li>` reads: "Bar {n} — {hand} hand —
-    {status label}".
-  - Empty state: "No problem chords — this score fits your span."
-  - Text-only indicators — no colour-only marks.
-  - Create `src/components/ProblemList.test.tsx` with example tests for
-    populated and empty states.
+- [x] 13. Implement `src/components/ProblemList.tsx`
+  - `ProblemBar` is local: `{ bar, hand, worstStatus, chordId, chordCount,
+    shortfallCm }`; `problemBars(chords)` groups by bar and hand. A chord that
+    the rewrite rolls is not a problem.
+  - Each `<li>` holds a button: "Bar 3, right hand / too wide, 1.4 cm short,
+    2 chords" or "a stretch, reachable with strain". Choosing it selects the
+    worst chord of the bar, which moves the hand there.
+  - Empty state: "No problem chords. This score fits your span."
+  - Status is in words; the coloured dot is decorative.
+  - `src/components/ProblemList.test.tsx`: grouping, populated and empty list,
+    selection.
   - _Requirements: 7.6, 20.2, 20.5_
 
-- [ ]* 13.1 Write property test for problem list completeness.
+- [x]* 13.1 Write property test for problem list completeness.
     - **Property 13: Problem list completeness**
     - **Validates: Requirements 7.6**
-    - Minimum 300 runs in `src/components/ProblemList.test.tsx`.
+    - 300 runs on `problemBars` and 300 on the rendered list in
+      `src/components/ProblemList.test.tsx`.
     - Comment: `// Feature: score-xray, Property 13: Problem list completeness`
 
-- [ ] 14. Implement `src/components/StitchOverlay.tsx`
-  - Define `StitchAnnotation` locally:
-    `{ id: string; bar: number; beatOffset: number; hand: Hand; moves: RewriteMove[]; undone: boolean }`.
-  - Accept props `{ annotations: StitchAnnotation[]; onUndo: (id: string) => void }`.
-  - For each annotation with `undone === false`, render a stitch marker (SVG
-    thread icon) positioned over the chord plus a tooltip/popover listing each
-    move's `reason` text and an "Undo" button.
-  - The "Undo" button calls `onUndo(id)`.
-  - Create `src/components/StitchOverlay.test.tsx` with example tests: annotations
-    appear, undo callback fires, undone annotations are hidden.
+- [x] 14. Implement `src/components/StitchOverlay.tsx`
+  - `StitchAnnotation` is local:
+    `{ id, bar, beatOffset, hand, moves: RewriteMove[], undone }`.
+  - Props: `{ annotations, boxes, spelling, selectedId, onSelect }`. For each
+    annotation not undone, a stitch glyph above the chord (below it for the
+    left hand), with an `aria-label` and the reasons on hover.
+  - Undo moved to `src/components/ChangeList.tsx` (the list of changes on the
+    right, as the one-screen layout asks): each change shows where it is, a
+    short label, one sentence per move and an "Undo" button; an undone change
+    stays in the list with "Stitch again".
+  - Reasons: `src/engine/describe.ts` turns each move into a sentence for the
+    app ("The left hand takes E4, since it is free here and can reach it.")
+    and a short label for the score ("L.H. takes E4", "roll", "omit Ab2"),
+    with note names spelled for the key. The engine's `reason` strings are
+    unchanged.
+  - `src/components/StitchOverlay.test.tsx`: marks appear, undone marks are
+    hidden, click selects, change list undo and redo callbacks.
   - _Requirements: 9.3, 9.4, 9.5, 9.6_
 
-- [ ] 15. Checkpoint — engine and components
-  - Ensure all tests pass with `npm run test:run`, ask the user if questions arise.
+- [x] 15. Checkpoint — engine and components
+  - All tests pass with `npm run test:run`.
 
-- [ ] 16. Implement `src/views/XrayView.tsx`
-  - Mounted when both `userProfile` and `moments` are present in `AppState`.
-  - On mount and when `userProfile` changes: call `assessChord` for every chord
-    in `moments`; derive `ChordOverlay[]` and `ProblemBar[]` without re-parsing
-    the score.
-  - Render `ScoreViewer` (with overlays and playback position), `SkeletonHand`
-    (driven by cursor), `ProblemList`, and the "Stitch" button.
-  - "Stitch" button disabled and labelled "No rewrites needed" when no chord
-    has `ReachStatus` `unreachable` — _Requirements: 9.8_
-  - Stitch button handler: calls `rewriteScore(moments, rightReach, leftReach,
-    keyboard)` and stores `RewriteResult` in `AppState` — _Requirements: 9.1, 9.2_
-  - When `rewriteResult` is present, render `StitchOverlay` — _Requirements: 9.3_
-  - Undo handler: adds chord ID to `undoneChords` in `AppState`; re-derives
-    the stitched `Moment[]` skipping undone IDs — _Requirements: 9.5, 9.6, 9.7_
-  - Overlays and `ProblemList` update immediately when span or keyboard
-    changes; score is not discarded — _Requirements: 7.7, 7.8_
-  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 9.1, 9.2, 9.3,
-    9.5, 9.6, 9.7, 9.8_
+The one-screen layout replaces the four views and the step bar the first
+version of tasks 16–20 described (Measure → Score → X-ray → Export). The
+tasks below say what was built instead.
 
-- [ ] 17. Implement `src/views/ScoreView.tsx`
-  - Score-selection panel: three built-in excerpt cards (title + composer,
-    per requirements 2.3) plus a file-upload `<input>` accepting `.xml`,
-    `.mxl`, `.mid`, `.midi`.
-  - Built-in card click: fetch `public/samples/{filename}` by relative URL and
-    pass the text to `parseMusicXml`; store `moments` in `AppState` —
-    _Requirements: 4.1, 4.2, 4.4_
-  - File upload: read the file entirely in-browser with the File API; dispatch
-    to `parseMusicXml` or `parseMidi` based on extension; store `moments` —
-    _Requirements: 5.1, 5.7_
-  - On fetch failure: inline error naming the file; offer retry or choose
-    another excerpt — _Requirements: 4.3_
-  - On parse failure: catch `ParseError`; display descriptive inline message;
-    do not navigate away — _Requirements: 5.6_
-  - Display one-time notice when `singleStaffWarning` is true — _Requirements: 5.5_
-  - Render `ScoreViewer` (no overlays) when score is loaded — _Requirements: 6.1_
-  - Playback controls (play/stop) drive the Player; on `AudioContextSuspendedError`
-    show "tap to enable audio" prompt — _Requirements: 6.3, 10.6_
-  - `ScoreLoader` must not transmit file contents to any network endpoint —
-    _Requirements: 4.4, 5.7, 22.1_
+- [x] 16. Implement `src/views/XrayView.tsx` (the one screen)
+  - Left: `HandInput` and `ScorePicker`. Centre: score title, Stitch,
+    version toggle, playback, a status line, a key, `ScoreViewer`, and the
+    skeleton hand below. Right: problem list, change list, export.
+  - Derives everything from `AppState` with `useMemo`, without re-parsing:
+    `assessScore` on the original, `rewriteScore` once Stitch has been
+    pressed (again whenever the span or keyboard changes), `withUndone` for
+    undone changes, `resolveMoments` and `assessRewrite` for the stitched
+    version, `summarizeRewrite` for the summary. These are pure functions in
+    `src/engine/xray.ts`.
+  - Stitch is disabled and reads "No rewrites needed" when no chord is
+    unreachable — _Requirements: 9.8_
+  - After Stitch the score shows the stitched version (the original MusicXML
+    patched by `exportMusicXml(..., { directions: false })`), with stitch
+    marks, and the summary reads e.g. "9 chords rewritten, melody and bass
+    kept." — _Requirements: 9.1, 9.2, 9.3_
+  - Undo and "Stitch again" per change; the chord's colour and the hand go
+    back to the original state — _Requirements: 9.5, 9.6, 9.7_
+  - Overlays and lists update as the span or keyboard changes; the score is
+    kept — _Requirements: 7.7, 7.8_
+  - The hand shows the selected chord in the version on screen; a Right
+    hand / Left hand toggle switches to the other hand at the same moment.
+  - _Requirements: 7.1–7.8, 8.2, 8.5, 9.1–9.8_
 
-- [ ] 18. Implement `src/views/ExportView.tsx`
-  - Enabled only when `rewriteResult` is present in `AppState`.
-  - MusicXML download button: call `exportMusicXml(rewriteResult,
-    scoreFile.xmlString!)`, wrap in a `Blob` with MIME `application/xml`,
-    trigger download via `URL.createObjectURL` — _Requirements: 11.2_
-  - MIDI download button: call `exportMidi(rewriteResult)`, wrap in a `Blob`
-    with MIME `audio/midi`, trigger download — _Requirements: 11.3_
-  - Both buttons disabled with tooltip "Run Stitch first" when `rewriteResult`
-    is null — _Requirements: 11.6_
-  - Filenames: `{scoreFile.name}.xml` and `{scoreFile.name}.mid` —
-    _Requirements: 11.5_
-  - No network calls; all serialisation uses `Blob` and `URL` APIs —
-    _Requirements: 11.4, 22.1_
-  - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+- [x] 17. Score loading: `src/components/ScorePicker.tsx`,
+  `src/views/useScoreLoader.ts`, `src/score/loadScore.ts`
+  - Three built-in pieces (title, composer, bars) and "Open MusicXML or
+    MIDI". Samples are fetched by path from `public/samples/`.
+  - Files are read with the File API; `.xml`, `.musicxml`, `.mxl`, `.mid` and
+    `.midi` are accepted. `.mxl` is supported: `fflate` unpacks it and the
+    score named in `META-INF/container.xml` is read (else the first MusicXML
+    file in the zip) — _Requirements: 5.1, 5.7_
+  - Fetch failures and parse failures show an inline message that names the
+    file; pressing the piece again retries; the current score stays —
+    _Requirements: 4.3, 5.6_
+  - One-staff scores show the middle-C notice — _Requirements: 5.5_
+  - Playback (`src/views/usePlayback.ts`): Play original, Play stitched, Play
+    both (original, then stitched, without a click between), Stop. The
+    playing chord glows in the score, the hand follows its own hand's chords,
+    and "Playing the original version: bar 3, beat 2" is shown. A suspended
+    audio context shows "Your browser has kept sound off. Press play again to
+    allow it." — _Requirements: 6.3, 6.4, 10.1–10.6_
+  - Nothing is sent anywhere — _Requirements: 4.4, 5.7, 22.1_
+  - Tests: `src/score/loadScore.test.ts`.
 
-- [ ] 19. Implement `src/views/MeasureView.tsx`
-  - Render `HandInput`. On submit, call `computeHandReach(span15Cm, keyboard)`
-    from `src/reach/reachModel.ts` and update `AppState` via context. Navigate
-    to `ScoreView` on success.
-  - _Requirements: 3.4_
+- [x] 18. Export: `src/components/ExportControls.tsx`
+  - Download MusicXML (`exportMusicXml`, `application/xml`) and Download MIDI
+    (`exportMidi` with the score's timing, `audio/midi`), plus Print.
+  - Before Stitch both downloads are `aria-disabled` with the title "Run
+    Stitch first" and a line saying so — _Requirements: 11.6_
+  - A score opened from MIDI can only be saved as MIDI.
+  - File names: `{name}-stitched.musicxml` and `{name}-stitched.mid`, where
+    `name` is the file name without its extension — _Requirements: 11.5_
+  - The MusicXML direction above each changed chord is the short label
+    ("roll", "L.H. takes E4", "G#4 octave up"); the full reason stays in the
+    app.
+  - Files are made with `Blob` and `URL.createObjectURL` —
+    _Requirements: 11.2, 11.3, 11.4, 22.1_
 
-- [ ] 20. Wire `src/App.tsx` — global `AppState` context and view routing
-  - Define and provide `AppState` via React context:
-    `{ userProfile, scoreFile, moments, rewriteResult, undoneChords }`.
-  - Render a step bar: Measure → Score → X-ray → Export. Each step becomes
-    active only when its prerequisites are met (X-ray tab requires both
-    `userProfile` and `moments`; Export tab requires `rewriteResult`).
-  - Navigation is a `currentView: ViewName` string in state — no external
-    router.
-  - Retain the original `Moment[]` in `AppState` throughout the session so
-    individual stitch undos do not require re-parsing — _Requirements: 9.7_
-  - No third-party analytics, tracking, or advertising scripts —
-    _Requirements: 22.3_
+- [x] 19. Measure step folded into the left panel
+  - There is no `MeasureView`: `HandInput` sits in the left panel and the view
+    calls `computeHandReach` for both hands from the current profile —
+    _Requirements: 3.4_
+
+- [x] 20. Wire `src/App.tsx`
+  - `AppState` is a reducer in `src/views/appState.ts`: `{ profile, score,
+    loading, loadError, renderError, stitched, undone, view, selectedId }`.
+    `score` holds the parsed original moments for the whole session, so undos
+    never re-parse — _Requirements: 9.7_
+  - With one view there is no context and no routing; `App` passes state and
+    dispatch to `XrayView`.
+  - On first load the Rachmaninoff sample opens at 18.0 cm on a conventional
+    keyboard, and the chord that misses by most (else the first stretch) is
+    selected.
+  - "Sources" dialog in the header: Boyle, Boyle & Booker 2015; the Mutopia
+    sources and licenses (Rachmaninoff CC BY-SA 4.0, Chopin and Brahms public
+    domain); "Piano sounds: Salamander Grand Piano by Alexander Holm, CC BY
+    3.0."
+  - No analytics, tracking or advertising scripts — _Requirements: 22.3_
+  - Tests: `src/views/appState.test.ts`, `src/App.test.tsx` (default load at
+    18.0 cm with only a same-site fetch; span change, Stitch, summary, undo,
+    export enabled).
   - _Requirements: 9.7, 20.3, 22.3_
 
-- [ ] 21. Checkpoint — views and integration
-  - Ensure all tests pass with `npm run test:run`, ask the user if questions arise.
+- [x] 21. Checkpoint — views and integration
+  - All tests pass with `npm run test:run`; `npm run build` succeeds.
 
 - [ ] 22. Integration test: load each sample excerpt, assess reach, verify overlay counts
+  - Note from the UI session: the Rachmaninoff excerpt (bars 1–13) has no
+    tenth. Its widest chords are octaves (17.0 cm needed), so at 17 cm none is
+    unreachable and the first assertion below fails as written. At 18.0 cm the
+    excerpt has 142 chords that are a stretch and none too wide. Chopin has
+    three ninths (19.3 cm) and Brahms two chords needing 20.4 cm.
   - In `src/score/musicXmlParser.test.ts` (or a new integration test file),
     load each of the three `public/samples/` files via `parseMusicXml`.
   - For a 17 cm span on a conventional keyboard, call `assessChord` on every

@@ -21,6 +21,10 @@ import {
   JUST_ALLOWANCE_INTERCEPT,
   JUST_ALLOWANCE_SLOPE,
   COMFORT_ALLOWANCE,
+  maxCenterToCenterCm,
+  shortfallCm,
+  stretchFraction,
+  intervalSpansCm,
 } from './reachModel.ts';
 import { centerToCenterCm } from './geometry.ts';
 import type { KeyboardSize } from '../engine/types.ts';
@@ -264,5 +268,67 @@ describe('assessChord', () => {
       ),
       { numRuns: 300 },
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Stretch measures used by the skeleton hand
+// ---------------------------------------------------------------------------
+
+describe('maxCenterToCenterCm, shortfallCm and stretchFraction', () => {
+  it('a 17.0 cm span just covers an octave on the conventional keyboard', () => {
+    const reach = computeHandReach(17.0);
+    expect(maxCenterToCenterCm(reach)).toBeCloseTo(centerToCenterCm(60, 72, 'conventional'), 9);
+    expect(shortfallCm([60, 72], reach)).toBeCloseTo(0, 9);
+    expect(stretchFraction([60, 72], reach)).toBeCloseTo(1, 9);
+  });
+
+  it('an 18.0 cm span is 1.3 cm short of a tenth (21.6 cm, Boyle et al. 2015)', () => {
+    const reach = computeHandReach(18.0);
+    expect(shortfallCm([60, 76], reach)).toBeCloseTo(CONVENTIONAL_JUST_REACHABLE_CM.tenth - 18.0, 9);
+  });
+
+  it('a single note asks for nothing', () => {
+    const reach = computeHandReach(18.0);
+    expect(shortfallCm([60], reach)).toBe(0);
+    expect(stretchFraction([60], reach)).toBe(0);
+  });
+
+  it('shortfall is positive exactly when the chord is unreachable', () => {
+    fc.assert(
+      fc.property(arbSpan, arbKeyboard, fc.integer({ min: 21, max: 96 }), fc.integer({ min: 1, max: 24 }), (span, kb, low, width) => {
+        const reach = computeHandReach(span, kb);
+        const pitches = [low, low + width];
+        const unreachable = assessChord(pitches, reach, kb) === 'unreachable';
+        expect(shortfallCm(pitches, reach, kb) > 1e-9).toBe(unreachable);
+        expect(stretchFraction(pitches, reach, kb) > 1 + 1e-9).toBe(unreachable);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('the widest reachable distance is reachable and anything wider is not', () => {
+    fc.assert(
+      fc.property(arbSpan, arbKeyboard, fc.integer({ min: 21, max: 96 }), fc.integer({ min: 1, max: 24 }), (span, kb, low, width) => {
+        const reach = computeHandReach(span, kb);
+        const fits = centerToCenterCm(low, low + width, kb) <= maxCenterToCenterCm(reach) + 1e-9;
+        expect(fits).toBe(assessChord([low, low + width], reach, kb) !== 'unreachable');
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
+
+describe('intervalSpansCm', () => {
+  it('gives the paper thresholds on the conventional keyboard', () => {
+    const spans = intervalSpansCm('conventional');
+    expect(spans.octave).toBeCloseTo(CONVENTIONAL_JUST_REACHABLE_CM.octave, 6);
+    expect(spans.ninth).toBeCloseTo(CONVENTIONAL_JUST_REACHABLE_CM.ninth, 6);
+    expect(spans.tenth).toBeCloseTo(CONVENTIONAL_JUST_REACHABLE_CM.tenth, 6);
+  });
+
+  it('needs less span on a reduced-size keyboard', () => {
+    expect(intervalSpansCm('DS5.5').tenth).toBeLessThan(intervalSpansCm('DS6.0').tenth);
+    expect(intervalSpansCm('DS6.0').tenth).toBeLessThan(intervalSpansCm('conventional').tenth);
   });
 });

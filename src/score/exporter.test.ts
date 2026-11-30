@@ -27,6 +27,7 @@ import type {
   ScoreTiming,
 } from '../engine/types.ts';
 import { exportMidi, exportMusicXml, ExportError } from './exporter.ts';
+import { moveLabel } from '../engine/describe.ts';
 import { LEFT_HAND_TRACK_NAME, parseMidiScore, RIGHT_HAND_TRACK_NAME } from './midiParser.ts';
 import { parseMusicXml } from './musicXmlParser.ts';
 import { barsToMoments, barsToMusicXml, n, score, type BarSpec, type HandBar } from './testScores.ts';
@@ -151,15 +152,19 @@ describe('exportMusicXml: patches the original', () => {
     expect(exported).toContain(untouched);
   });
 
+  it('writes the XML declaration once, whatever the serializer does', () => {
+    expect(exported.match(/<\?xml/g)).toHaveLength(1);
+  });
+
   it('keeps the XML declaration and the document type', () => {
     expect(exported.startsWith('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise')).toBe(true);
     expect(exported).toContain('"http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1">');
   });
 
-  it('adds one <words> direction with the reason, before the chord it explains', () => {
+  it('adds one short <words> direction, before the chord it explains', () => {
     expect(count(exported, '<words')).toBe(1);
-    const reasonText = result.moments[0]!.right!.moves[0]!.reason;
-    expect(exported).toContain(`<words font-style="italic">OsteoChord: ${reasonText}</words>`);
+    const label = moveLabel(result.moments[0]!.right!.moves[0]!);
+    expect(exported).toContain(`<words font-style="italic">${label}</words>`);
     const direction = exported.match(/<direction placement="above"><direction-type><words[^>]*>[^<]*<\/words><\/direction-type><staff>1<\/staff><\/direction>/);
     expect(direction).not.toBeNull();
     expect(exported.indexOf(direction![0])).toBeLessThan(exported.indexOf('<step>C</step><octave>3</octave>'));
@@ -309,7 +314,7 @@ describe('exportMusicXml: moves', () => {
       oneStaff,
     );
     expect(count(out, '<staff>')).toBe(0);
-    expect(out).toContain('OsteoChord: Moved it');
+    expect(out).toContain('<words font-style="italic">L.H. takes C4</words>');
     expect(count(out, '<note>')).toBe(2);
   });
 
@@ -353,8 +358,30 @@ describe('exportMusicXml: moves', () => {
       ]),
       chordScore,
     );
-    expect(two).toContain('OsteoChord: First; Second</words>');
+    expect(two).toContain('>roll, omit C4</words>');
     expect(count(two, '<words')).toBe(1);
+  });
+
+  it('spells the label with flats in a flat key', () => {
+    const flatKey = chordScore.replace('</divisions>', '</divisions><key><fifths>-3</fifths></key>');
+    const original = chordOf('right', 0, [60, 63, 67], 4);
+    const withEb = flatKey.replace('<step>E</step>', '<step>E</step><alter>-1</alter>');
+    const out = exportMusicXml(
+      oneRewrite(1, 0, 'right', original, chordOf('right', 0, [60, 67], 4), [{ kind: 'omit', pitch: 63, reason: 'x' }]),
+      withEb,
+    );
+    expect(out).toContain('>omit Eb4</words>');
+  });
+
+  it('leaves the directions out when asked', () => {
+    const original = chordOf('right', 0, [60, 64, 67], 4);
+    const out = exportMusicXml(
+      oneRewrite(1, 0, 'right', original, chordOf('right', 0, [64, 67], 4), [{ kind: 'omit', pitch: 60, reason: 'x' }]),
+      chordScore,
+      { directions: false },
+    );
+    expect(count(out, '<words')).toBe(0);
+    expect(count(out, '<note>')).toBe(2);
   });
 });
 
