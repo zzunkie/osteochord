@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check MusicXML samples against reference MIDI on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in public/samples/ is saved, runs the sample test that compares each MusicXML excerpt with the reference MIDI in docs/sources/. A wrong transcription fails the test right away.",
+      "matcher": "(^|/)public/samples/[^/]+$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run src/score/samples.test.ts",
+        "timeout": 120
+      }
+    }
+  ]
+}

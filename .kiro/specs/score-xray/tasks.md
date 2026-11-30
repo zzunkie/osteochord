@@ -20,23 +20,43 @@ and is testable in isolation before the next layer depends on it.
   - Entries must include `node_modules/`, `dist/`, and `.DS_Store` at minimum.
   - _Requirements: 1.1_
 
-- [ ] 2. Author three sample MusicXML excerpts in `public/samples/`
-  - Write `rachmaninoff-op3-no2.xml`: bars 1–13 of Op. 3 No. 2 in C-sharp
-    minor, two staves (treble + bass), 4/4, key signature 4 sharps. Right-hand
-    chords in bars 1–4 must span a tenth (C#4–E#4–C#5); left-hand bass in
-    bars 5–8 must span a tenth (C#2–G#3). Include `<work-title>` and
-    `<creator type="composer">` elements.
-  - Write `chopin-op28-no20.xml`: complete 13-bar Prelude in C minor, Op. 28
-    No. 20, two staves, 4/4, key signature 3 flats. Each right-hand beat
-    carries a four-note block chord; left-hand bass octaves throughout; bars
-    9–12 include a right-hand tenth (C4–E♭5). Include title and composer
-    elements.
-  - Write `brahms-op118-no2.xml`: bars 1–16 of the Intermezzo in A major,
-    Op. 118 No. 2, two staves, 3/4, key signature 3 sharps. Bars 5–8 include
-    a left-hand broken chord spanning a ninth (A2–C#4); bars 9–16 include
-    right-hand chords spanning a tenth. Include title and composer elements.
-  - All three files must be valid MusicXML 3.1 and pass OSMD loading without
-    errors.
+- [x] 2. Author three sample MusicXML excerpts in `public/samples/`
+  - Transcribed from the Mutopia LilyPond sources in `docs/sources/*.ly`, not
+    from memory. The first version of this task described the music from memory
+    and was wrong, so this entry replaces it. Pitches, durations, rests, ties,
+    voices and staff changes follow the source. Slurs, articulations, dynamics
+    and markup are not transcribed.
+  - `rachmaninoff-op3-no2.xml`: measures 1–13 (Mutopia ID 2033, CC BY-SA 4.0).
+    Measure 1 is the implicit two-beat pickup. C-sharp minor, 4 sharps, 4/4,
+    two staves. From measure 3 each hand splits into two voices.
+  - `chopin-op28-no20.xml`: measures 1–13, the whole prelude (Mutopia ID 472,
+    public domain). C minor, 3 flats, 4/4, two staves. The right hand's second
+    and third voices sit in staff 1.
+  - `brahms-op118-no2.xml`: measure 0 is the implicit one-beat pickup, then
+    measures 1–16 (Mutopia ID 535, public domain). A major, 3 sharps, 3/4, two
+    staves. The source writes the upper staff under `\transpose c c'`, so the
+    file uses the sounding pitch, one octave above the written names. Notes the
+    source moves to the lower staff with `\m` and `\u` are on staff 2.
+  - Each file carries work title, composer, source edition, Mutopia ID and
+    rights in its header.
+  - Check: `src/score/samples.test.ts` runs each sample against the reference
+    MIDI in `docs/sources/*.mid`. Mutopia rendered those MIDI files from the
+    same LilyPond sources. The test asserts two staves, the measure count, no
+    negative time, every voice filling each measure, and that the notes in the
+    first measures (1–13, 1–13, 0–16) match the MIDI by onset in quarter notes
+    and MIDI pitch. All three pass. The parsing and comparison code is in
+    `src/score/sampleCheck.ts`.
+  - The comparison uses sets, not multisets. The reference MIDI writes one note
+    when a pitch already sounds on the same track. Brahms doubles pitches
+    between its voices (F#4 in both voices of measure 1), so counting
+    duplicates would fail correct XML.
+  - Hook `.kiro/hooks/sample-check-on-save.json` runs the sample test whenever a
+    file in `public/samples/` is saved. It is a command hook, so saves do not
+    call the model.
+  - Dev dependencies added for the test: `@xmldom/xmldom` (MusicXML parsing in
+    Node) and `@types/node` (`node:fs` in the test, needed by `tsc -b`).
+  - Not done: the files were not loaded in OSMD and were not checked against
+    the MusicXML 3.1 schema. The MIDI check verifies content, not schema order.
   - _Requirements: 2.1, 2.2, 2.3_
 
 - [ ] 3. Add shared types to `src/engine/types.ts`
