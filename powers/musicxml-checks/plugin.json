@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "musicxml-checks",
+  "version": "1.0.0",
+  "description": "Write MusicXML by hand and check it: compare an excerpt with a reference MIDI, find bar-length and backup/forward mistakes, and test whether a chord is within a hand span.",
+  "author": {
+    "name": "zzunkie"
+  },
+  "keywords": ["musicxml", "sheet music", "midi", "notation", "score", "transcription", "piano", "hand span", "chord reach"],
+  "license": "MIT"
+}
