@@ -146,7 +146,7 @@ const FINGER_BONES: [number, number, number][] = [
   [0.2, 0.16, 0.13],
 ];
 
-function Keyboard({ keyboard, marks, status, from, to }: { keyboard: KeyboardSize; marks: HandPose['keys']; status: ReachStatus; from: number; to: number }) {
+function Keyboard({ keyboard, marks, status, from, to, labelCm }: { keyboard: KeyboardSize; marks: HandPose['keys']; status: ReachStatus; from: number; to: number; labelCm: number }) {
   const wk = whiteKeyWidthCm(keyboard);
   const markOf = new Map(marks.map(m => [m.pitch, m.state]));
   const whites: MidiPitch[] = [];
@@ -190,7 +190,7 @@ function Keyboard({ keyboard, marks, status, from, to }: { keyboard: KeyboardSiz
       {whites
         .filter(p => p % 12 === 0)
         .map(p => (
-          <text key={p} x={keyCenterPositionCm(p, keyboard)} y={WHITE_KEY_LENGTH_CM - 0.6} className="key-name" textAnchor="middle">
+          <text key={p} x={keyCenterPositionCm(p, keyboard)} y={WHITE_KEY_LENGTH_CM - 0.6} className="key-name" fontSize={labelCm} textAnchor="middle">
             {`C${p / 12 - 1}`}
           </text>
         ))}
@@ -271,7 +271,7 @@ export default function SkeletonHand(props: SkeletonHandProps) {
             </mask>
           </defs>
 
-          <Keyboard keyboard={keyboard} marks={arrived ? pose.keys : target.keys} status={status} from={view.x} to={view.x + view.width} />
+          <Keyboard keyboard={keyboard} marks={arrived ? pose.keys : target.keys} status={status} from={view.x} to={view.x + view.width} labelCm={px(14)} />
 
           {pitches && (
             <g className={`hand${tense ? ` hand-${status}` : ''}`}>
@@ -363,7 +363,7 @@ export default function SkeletonHand(props: SkeletonHandProps) {
             <line x1={scaleX} y1={scaleY} x2={scaleX + SCALE_BAR_CM} y2={scaleY} strokeWidth={px(2)} />
             <line x1={scaleX} y1={scaleY - px(4)} x2={scaleX} y2={scaleY + px(4)} strokeWidth={px(2)} />
             <line x1={scaleX + SCALE_BAR_CM} y1={scaleY - px(4)} x2={scaleX + SCALE_BAR_CM} y2={scaleY + px(4)} strokeWidth={px(2)} />
-            <text x={scaleX + SCALE_BAR_CM + px(6)} y={scaleY + px(4)} fontSize={px(12)}>
+            <text x={scaleX + SCALE_BAR_CM + px(6)} y={scaleY + px(4)} fontSize={px(14)}>
               {SCALE_BAR_CM} cm
             </text>
           </g>

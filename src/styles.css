@@ -175,6 +175,7 @@ button {
 .stage {
   display: grid;
   /* The hand gets about 40 percent of the column; the score keeps the rest after a compact header. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) minmax(240px, 40%);
   min-width: 0;
   min-height: 0;
@@ -260,7 +261,7 @@ button {
   margin: 0;
   padding: 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .legend li {
@@ -443,7 +444,7 @@ button {
   align-self: auto;
   min-height: 30px;
   padding: 3px 10px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .span-presets .preset[aria-pressed='true'] {
@@ -454,7 +455,7 @@ button {
 .preset-source {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .preset-source cite {
@@ -595,6 +596,9 @@ button {
   flex: 1;
   min-height: 0;
   display: flex;
+  /* chord marks, stitch marks and their tips never paint outside the score area */
+  overflow: hidden;
+  contain: paint;
 }
 
 .score-scroll {
@@ -797,7 +801,7 @@ button {
 .hand-toggle button {
   min-height: 30px;
   padding: 3px 10px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .skeleton-caption {
@@ -817,7 +821,7 @@ button {
 .skeleton-note {
   margin-top: auto;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .key-white {
@@ -834,7 +838,6 @@ button {
 
 .key-name {
   fill: rgba(214, 230, 250, 0.55);
-  font-size: 0.85px;
 }
 
 .key-pressed {
@@ -1253,18 +1256,24 @@ summary.problem-heading:focus-visible {
     overflow: visible;
   }
   .score-area {
-    height: 52vh;
-    min-height: 320px;
+    /* Leaves the keyboard and the hand inside the first screen on a 4:3 tablet. */
+    height: 44vh;
+    min-height: 280px;
   }
 }
 
 @media (max-width: 700px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
+    /* The score and the hand come first so the first screen shows the result; the span form follows. */
     grid-template-areas:
-      'left'
       'stage'
+      'left'
       'right';
+  }
+  .stage {
+    grid-template-rows: auto auto 300px;
+    border-bottom: 1px solid var(--line);
   }
   .panel-left {
     border-right: 0;
@@ -1276,11 +1285,19 @@ summary.problem-heading:focus-visible {
   .stage-head {
     padding: 12px 14px 10px;
   }
+  .score-title {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .score-title h2 {
+    white-space: normal;
+  }
   .score-scroll {
     padding: 8px;
   }
   .score-area {
-    height: 60vh;
+    height: 36vh;
+    min-height: 260px;
   }
   .hand-panel {
     height: 300px;
@@ -1330,6 +1347,7 @@ summary.problem-heading:focus-visible {
     display: block;
     height: auto;
     overflow: visible;
+    contain: none;
   }
   .osmd-host svg * {
     fill: #000 !important;
