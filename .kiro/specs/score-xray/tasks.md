@@ -57,19 +57,30 @@ and is testable in isolation before the next layer depends on it.
     Node) and `@types/node` (`node:fs` in the test, needed by `tsc -b`).
   - Not done: the files were not loaded in OSMD and were not checked against
     the MusicXML 3.1 schema. The MIDI check verifies content, not schema order.
+  - Fixed in the data-layer session: `rachmaninoff-op3-no2.xml` had a bare `&`
+    in `<source>` ("Bosworth & Co."), so it was not well-formed XML. The
+    test-only reader (xmldom) accepted it; a browser's `DOMParser` and OSMD
+    would not. It is now `&amp;`. All three files pass `xmllint --noout`, and
+    `musicXmlParser.test.ts` parses them with jsdom's strict `DOMParser`.
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 3. Add shared types to `src/engine/types.ts`
+- [x] 3. Add shared types to `src/engine/types.ts`
   - Add `ChordOverlay`, `UserProfile`, and `ScoreFile` types exactly as
     specified in the design's Data Models section. These are pure data shapes
     with no React or browser dependency.
   - Confirm that `StitchAnnotation` and `ProblemBar` will be defined locally
     in their component files (they are UI-layer types and do not go here).
   - Run `tsc --noEmit` to confirm no type errors are introduced.
+  - Also added `BarTiming` and `ScoreTiming` (bar lengths in quarter notes and
+    the tempo). A `Moment[]` cannot say how long a bar is, and playback and
+    MIDI export need that. `src/engine/timing.ts` holds the helpers
+    (`barStartBeats`, `absoluteBeats`). `src/engine/resolve.ts` adds
+    `resolveMoments(result)`, which puts a handed-off note into the receiving
+    hand: `RewrittenChord.rewritten` holds only the notes that stay.
   - _Requirements: 3.4, 7.1, 9.3_
 
-- [ ] 4. Extend property-based tests in `src/engine/rewriter.test.ts`
-  - [ ] 4.1 Verify Properties 1–9 are all present and passing at the required
+- [x] 4. Extend property-based tests in `src/engine/rewriter.test.ts`
+  - [x] 4.1 Verify Properties 1–9 are all present and passing at the required
     minimum run counts; add any missing test cases.
     - Property 1 (reach): 500 runs — _Requirements: 13.1, 13.2_
     - Property 2 (melody): 500 runs — _Requirements: 14.1, 14.3_
@@ -83,94 +94,149 @@ and is testable in isolation before the next layer depends on it.
   - Each test must carry the comment:
     `// Feature: score-xray, Property N: <property title>`
   - Run `npm run test:run` and confirm all pass.
+  - Done: the numbers now follow the design (the steering file lists the same
+    invariants as seven). Properties 1–4 and 7–9 also run on whole random
+    scores through `rewriteScore` and `resolveMoments`, so hand-offs are
+    covered. Property 5 checks every omit against the notes of the chord it
+    left, not only a minor triad. Property 8 also asserts that the second pass
+    makes no moves. All pass at 30,000 runs each.
 
-- [ ]* 4.2 Write property test for the `samePitchClasses` helper used in
+- [x]* 4.2 Write property test for the `samePitchClasses` helper used in
     Property 4.
     - **Property 4: Pitch-class conservation (helper coverage)**
     - **Validates: Requirements 15.1**
 
-- [ ] 5. Extend property-based tests in `src/reach/reachModel.test.ts`
-  - [ ] 5.1 Confirm existing monotonicity and `assessChord` properties are
+- [x] 5. Extend property-based tests in `src/reach/reachModel.test.ts`
+  - [x] 5.1 Confirm existing monotonicity and `assessChord` properties are
     present and passing; add `arbKeyboard` coverage if any are keyboard-agnostic.
     - Monotonicity property: `justReachableCm` is monotone in span across all
       three `KeyboardSize` values — _Requirements: 17.2_
     - Single-note property: a single note is always `comfortable` — no requirement
       number, but defends the degenerate-chord guard used in Properties 1–3.
-  - [ ]* 5.2 Write property test: `computeHandReach` returns `comfortableCm ≤
+  - [x]* 5.2 Write property test: `computeHandReach` returns `comfortableCm ≤
     justReachableCm` for all spans in [10, 30] and all keyboard sizes.
     - **Property 7: Monotonicity (reach model)**
     - **Validates: Requirements 17.2, 17.3**
 
-- [ ] 6. Implement `src/score/musicXmlParser.ts`
+- [x] 6. Implement `src/score/musicXmlParser.ts`
   - Export `parseMusicXml(xml: string): ParseResult` where `ParseResult =
-    { moments: Moment[]; singleStaffWarning: boolean }`.
-  - Use OSMD instantiated into an off-screen `div` (not attached to `document`)
-    to walk note data.
-  - Two-staff documents: staff 1 → `right`, staff 2 → `left`.
-  - One-staff documents: pitch ≥ MIDI 60 → `right`, pitch < 60 → `left`;
-    set `singleStaffWarning = true`.
+    { moments: Moment[]; singleStaffWarning: boolean; timing: ScoreTiming }`.
+  - Read the XML directly with the DOM (`DOMParser`), not through OSMD. The
+    exporter has to find the same `<note>` elements again, and OSMD cannot be
+    loaded in Node tests. The shared reader is `src/score/musicXmlModel.ts`.
+    OSMD stays the renderer in `ScoreViewer`.
+  - Handles what the three samples contain: several voices per staff with
+    `<backup>` / `<forward>`, chords, ties (a tied chain is one note at its
+    first onset with the total duration), a pickup measure (its length is what
+    its voices fill), and grace notes (skipped, ignored for reach).
+  - `Moment.bar` is the printed measure number (Brahms pickup = 0, Rachmaninoff
+    pickup = 1). When the numbers are not distinct whole numbers, measures are
+    numbered 1, 2, 3.
+  - Two-staff documents: staff 1 → `right`, staff 2 → `left`. One-staff
+    documents: pitch ≥ MIDI 60 → `right`, pitch < 60 → `left`; set
+    `singleStaffWarning = true`.
   - Group simultaneous notes (same bar + beatOffset) into one `Chord` per
     hand per `Moment`.
-  - On malformed XML or OSMD error, throw `ParseError` (a subclass of `Error`)
-    with a descriptive message naming the problem.
-  - Every note in the source document appears exactly once as a `Note` in a
-    `Chord`.
-  - Create `src/score/musicXmlParser.test.ts` with example tests covering the
-    two-staff case, single-staff split, and error path.
+  - Throw `ParseError` (a subclass of `Error`) with a message naming the
+    problem for: text that is not XML, XML that is not MusicXML, a timewise
+    score, more than one part, more than two staves, no notes, a backup past
+    the start of a bar, an unreadable pitch.
+  - Every sounded note in the source document appears exactly once as a
+    `Note` in a `Chord`.
+  - `src/score/musicXmlParser.test.ts` covers the two-staff case, single-staff
+    split, the error path, each feature above on small scores, and the three
+    samples: measure counts, moments per hand, the same (onset, pitch) notes
+    as `sampleCheck.ts`, and each hand matching the matching staff of the
+    reference MIDI.
+  - Tests that use `DOMParser` run in jsdom (`// @vitest-environment jsdom` in
+    the file); `jsdom` is a dev dependency.
   - _Requirements: 5.2, 5.4, 5.5, 5.6, 12.1_
 
-- [ ]* 6.1 Write property test for MusicXML round-trip fidelity.
+- [x]* 6.1 Write property test for MusicXML round-trip fidelity.
     - **Property 10: MusicXML round-trip fidelity**
     - **Validates: Requirements 12.2, 12.3**
     - Minimum 200 runs in `src/score/exporter.test.ts` (depends on Task 8).
     - Comment: `// Feature: score-xray, Property 10: MusicXML round-trip fidelity`
 
-- [ ] 7. Implement `src/score/midiParser.ts`
-  - Export `parseMidi(buffer: ArrayBuffer): Moment[]`.
+- [x] 7. Implement `src/score/midiParser.ts`
+  - Export `parseMidi(buffer: ArrayBuffer): Moment[]`, and
+    `parseMidiScore(buffer): ParseResult` which also returns the bar lengths,
+    tempo and single-staff warning. `parseMidi` returns its `moments`.
   - Use `@tonejs/midi` (`Midi` class). Track 0 → `right`, track 1 → `left`.
-    If only one track, split at MIDI 60 as in the XML parser.
+    Tracks without notes (a tempo track) and percussion tracks are not counted.
+    With one track, or more than two, split at MIDI 60 as in the XML parser and
+    set the warning. Tracks named "Right hand" / "Left hand" (what
+    `exportMidi` writes) decide the hands by name.
   - Notes starting within ±1 tick are grouped into one `Chord`. Duration:
     `note.durationTicks / ppq` beats.
   - Bar boundaries from time-signature events; default to 4/4 when absent.
+    Tempo is the first tempo event, 120 when the file has none.
   - On parse failure, throw `ParseError` with a descriptive message.
-  - Create `src/score/midiParser.test.ts` with example tests (two-track,
-    single-track split, 4/4 default quantisation).
+  - `src/score/midiParser.test.ts` has example tests (two-track, single-track
+    split, 4/4 default quantisation, time-signature changes, errors) and
+    compares the reference MIDI of each sample with the MusicXML parse.
   - _Requirements: 5.1, 5.3, 5.6, 5.7_
 
-- [ ]* 7.1 Write property test for MIDI round-trip fidelity.
+- [x]* 7.1 Write property test for MIDI round-trip fidelity.
     - **Property 11: MIDI round-trip fidelity**
     - **Validates: Requirements 12.4**
     - Minimum 200 runs in `src/score/exporter.test.ts` (depends on Task 8).
     - Comment: `// Feature: score-xray, Property 11: MIDI round-trip fidelity`
 
-- [ ] 8. Implement `src/score/exporter.ts`
+- [x] 8. Implement `src/score/exporter.ts`
   - Export `exportMusicXml(result: RewriteResult, originalXml: string): string`.
-    - Parse `originalXml` with browser `DOMParser`.
-    - For each `RewrittenMoment`, locate corresponding `<note>` elements by
-      bar and beat offset. Apply each `RewriteMove` to mutate the DOM:
-      `hand-off` moves the `<note>` to the other staff; `drop-double` / `omit`
-      remove the `<note>`; `octave-shift` updates `<pitch>` children; `roll`
-      adds `<arpeggiate>` to the chord parent.
-    - Serialise with `XMLSerializer` and return the string.
-  - Export `exportMidi(result: RewriteResult): ArrayBuffer`.
-    - Construct a new `Midi` from scratch; emit `rewritten.right` notes to
-      track 0 and `rewritten.left` notes to track 1; use `durationBeats`
-      unchanged. Return `toArray()` as `ArrayBuffer`.
-  - No network calls; all serialisation uses `Blob` and `URL` APIs.
-  - Create `src/score/exporter.test.ts` with example tests (round-trip note
-    count for MusicXML; correct pitch and duration for MIDI).
+    - Patch the original document: parse `originalXml` with `DOMParser`, change
+      only the notes the rewrite touched, add one short `<words>` direction
+      with the reasons before each rewritten chord, and serialise with
+      `XMLSerializer`. Clefs, key and time signatures, slurs, dynamics and
+      untouched bars survive. A rewrite with no moves returns `originalXml`
+      unchanged.
+    - Locate notes with the same reader the parser uses (`musicXmlModel.ts`),
+      by bar, beat offset and hand. A tied note is edited along its whole tie.
+    - `hand-off`: change the note's `<staff>` (a cross-staff note). In a
+      one-staff score the note stays where it is.
+    - `drop-double` / `omit`: remove the `<note>`. If it led a chord, the next
+      chord note takes over. If it is alone at its place in a voice, it
+      becomes a rest of the same length so the voice keeps its timing.
+    - `octave-shift`: update `<octave>`.
+    - `roll`: add `<arpeggiate/>` inside `<notations>` of each note left in the
+      chord (MusicXML puts it there, not on a chord parent).
+    - Throw `ExportError` when the rewrite does not belong to the score.
+  - Export `exportMidi(result: RewriteResult, timing?: ScoreTiming): ArrayBuffer`.
+    - Construct a new `Midi`; emit the resolved right-hand notes (handed-off
+      notes included) to track 0 and left-hand notes to track 1, named "Right
+      hand" and "Left hand"; use `durationBeats` unchanged. Write the tempo
+      and one time-signature event per change of bar length, so a pickup bar
+      survives. Without `timing`, bars are 4/4.
+    - A MIDI track cannot hold one pitch twice at once. Two copies that start
+      together become one note (the longer); a copy struck again while it
+      still sounds ends where the new one begins.
+  - No network calls; all serialisation uses `Blob` and `URL` APIs (in the
+    view).
+  - Create `src/score/exporter.test.ts` with example tests for each move,
+    the three samples at several spans, and MIDI pitch, duration, tracks and
+    bars.
   - _Requirements: 11.2, 11.3, 11.4, 12.2, 12.3, 12.4_
 
-- [ ] 9. Implement `src/audio/player.ts`
-  - Export `createPlayer(): PlayerAPI` where `PlayerAPI` matches the interface
-    in the design: `setScore`, `play`, `stop`, `isReady`.
-  - Lazy-load piano samples from `/samples/audio/` as `AudioBuffer` objects
-    on first `play()`. Cache in `Map<MidiPitch, AudioBuffer>`.
-  - Schedule notes with `AudioContext.createBufferSource()` and
-    `source.start(audioCtx.currentTime + offsetSecs)`.
-  - Fire the `onBeat` callback via `setTimeout` timed to `audioCtx.currentTime`.
-  - If `AudioContext` stays suspended after `resume()`, throw
+- [x] 9. Implement `src/audio/player.ts`
+  - Export `createPlayer(options?): PlayerAPI` where `PlayerAPI` is an
+    interface with `setScore(moments, timing?)`, `play(onBeat?): Promise<void>`,
+    `stop()` and `isReady`. Views and tests depend on the interface;
+    `src/audio/fakePlayer.ts` has `createFakePlayer()` for tests.
+  - Play with Tone.js and the Salamander Grand Piano samples (Alexander Holm,
+    CC BY 3.0; credit in `docs/sources/README.md`). The 30 MP3 files are in
+    `public/samples/audio/salamander/` and are fetched from there by
+    `Tone.Sampler` on the first `play()`. Tone.js is imported on demand.
+  - Schedule notes on Tone's Transport with `Part`s, so `stop()` can cancel
+    notes that have not sounded. Fire `onBeat(bar, beatOffset)` through
+    `Tone.Draw` at the time each moment sounds.
+  - `schedulePlayback(moments, timing)` is pure and holds the timing maths.
+  - If the `AudioContext` is still suspended after `start()`, reject with
     `AudioContextSuspendedError` (a subclass of `Error`).
+  - `src/audio/player.test.ts` tests the schedule, the sample list against the
+    files in `public/`, and the fake. The Tone.js player itself was checked
+    once in headless Chrome (samples load, beats fire at the right times,
+    `stop()` cancels), not in the test suite.
   - _Requirements: 6.3, 10.1, 10.6, 21.3_
 
 - [ ] 10. Implement `src/components/HandInput.tsx`

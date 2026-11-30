@@ -140,6 +140,7 @@ type ScoreFile = {
 export type ParseResult = {
   moments: Moment[];
   singleStaffWarning: boolean;
+  timing: ScoreTiming;
 };
 
 export function parseMusicXml(xml: string): ParseResult;
@@ -147,30 +148,40 @@ export function parseMusicXml(xml: string): ParseResult;
 
 **Design:**
 
-1. Instantiate OSMD into an off-screen `div` (created transiently, never
-   attached to the document) and call `osmd.load(xml)`.
-2. Walk OSMD's cursor note data to build `Note[]` per beat per staff.
-3. If the document has ≥ 2 staves, staff 1 → `right`, staff 2 → `left`.
-4. If the document has exactly 1 staff, split at MIDI 60 (C4): pitch ≥ 60 →
-   `right`, pitch < 60 → `left`; set `singleStaffWarning = true`.
-5. Group simultaneous notes (same bar + beatOffset) into `Chord` objects, one
+1. Parse the text with `DOMParser` and read the notes with the shared reader in
+   `musicXmlModel.ts`. OSMD is not used here: the exporter must find the same
+   `<note>` elements again, and OSMD cannot be loaded in Node tests. OSMD stays
+   the renderer in `ScoreViewer`.
+2. Each measure is walked with a time cursor that `<backup>` and `<forward>`
+   move, so several voices per staff line up. A `<chord/>` note starts where
+   the note before it started. Grace notes are skipped. A tied chain is one
+   note at its first onset with the total duration. The length of a bar is
+   what its voices fill, so a pickup measure is short.
+3. `Moment.bar` is the printed measure number (a pickup may be 0 or 1).
+4. If the document has 2 staves, staff 1 → `right`, staff 2 → `left`.
+5. If it has 1 staff, split at MIDI 60 (C4): pitch ≥ 60 → `right`, pitch < 60 →
+   `left`; set `singleStaffWarning = true`.
+6. Group simultaneous notes (same bar + beatOffset) into `Chord` objects, one
    per hand per moment.
-6. Return `{ moments, singleStaffWarning }`.
+7. `timing` lists each bar's length and the tempo (first `<sound tempo>`, else 80).
 
 Error path: throws a `ParseError` (custom subclass of `Error`) with a message
-naming the problem. Caller catches and surfaces in the UI.
+naming the problem. Caller catches and surfaces in the UI. Scores with more
+than one part or more than two staves are rejected with a message.
 
 ### `src/score/midiParser.ts`
 
 ```typescript
 export function parseMidi(buffer: ArrayBuffer): Moment[];
+export function parseMidiScore(buffer: ArrayBuffer): ParseResult;  // + timing, warning
 ```
 
 **Design:**
 
 Uses `@tonejs/midi`. Construct a `Midi` object from the buffer. Each MIDI
-track maps to a hand: track 0 → right, track 1 → left. If only one track is
-present, split at MIDI 60 as above.
+track with notes maps to a hand: track 0 → right, track 1 → left. If only one
+track is present (or more than two), split at MIDI 60 as above. Tracks named
+"Right hand" / "Left hand", which `exportMidi` writes, are assigned by name.
 
 Convert `@tonejs/midi` note objects: `pitch = note.midi`, `durationBeats =
 note.durationTicks / ppq`. Group notes that start at the same tick (within a
@@ -193,59 +204,77 @@ export function exportMidi(result: RewriteResult): ArrayBuffer;
 
 **MusicXML export design:**
 
-Parse `originalXml` with the DOM parser (browser `DOMParser`). For each
-`RewrittenMoment`, locate the corresponding `<note>` elements in the DOM by bar
-and beat offset, then apply the recorded `RewriteMove` list to mutate the DOM:
-- `hand-off`: move the `<note>` element from one `<staff>` to the other.
-- `drop-double`, `omit`: remove the `<note>` element.
-- `octave-shift`: update the `<pitch>` child elements (step, octave, alter).
-- `roll`: add an `<arpeggiate>` child to the `<chord>` parent.
+The exporter patches the original document. It reads `originalXml` with the same
+reader as the parser (`musicXmlModel.ts`), so it finds each `<note>` by bar,
+beat offset and hand, then applies each recorded `RewriteMove` in order:
+- `hand-off`: change the note's `<staff>` to the other staff (a cross-staff
+  note). In a one-staff score the note stays.
+- `drop-double`, `omit`: remove the `<note>`. If it led a chord, the next chord
+  note takes over. If it is alone at its place in a voice, it becomes a rest of
+  the same length so the voice keeps its timing.
+- `octave-shift`: update `<octave>` in `<pitch>`.
+- `roll`: add `<arpeggiate/>` inside `<notations>` of each note left in the chord.
 
-Serialise the mutated DOM with `XMLSerializer` and return the string.
+A tied note is edited along its whole tie. Each rewritten chord also gets one
+`<direction><words>` before it with the reasons. Everything else in the file is
+left as it was. The patched DOM is serialised with `XMLSerializer`. A rewrite
+with no moves returns the original text. A rewrite that does not belong to the
+score throws `ExportError`.
 
 **MIDI export design:**
 
-Construct a new `Midi` object from scratch. For each `RewrittenMoment`, emit
-the notes in `rewritten.right` and `rewritten.left` to track 0 and track 1
-respectively, using the `durationBeats` values unchanged. Serialise with
-`@tonejs/midi`'s `toArray()` → `ArrayBuffer`.
+```typescript
+export function exportMidi(result: RewriteResult, timing?: ScoreTiming): ArrayBuffer;
+```
+
+Construct a new `Midi` object from scratch. Resolve the rewrite with
+`resolveMoments` (this puts handed-off notes in the receiving hand), emit the
+right-hand notes to track 0 and the left-hand notes to track 1 using the
+`durationBeats` values unchanged, write the tempo and one time-signature event
+per change of bar length, and serialise with `toArray()` → `ArrayBuffer`. A
+pitch that is struck again while it still sounds in the same hand is cut short
+at the new onset, because a MIDI track cannot hold one pitch twice at once.
 
 ### `src/audio/player.ts`
 
 ```typescript
 export interface PlayerAPI {
-  /** Load a Moment[] into the player. Must be called before play(). */
-  setScore(moments: Moment[], bpm?: number): void;
+  /** Load a score. Must be called before play(). */
+  setScore(moments: Moment[], timing?: ScoreTiming): void;
 
-  /** Start playback from the beginning (or from beatPosition if given). */
-  play(onBeat?: (bar: number, beat: number) => void): void;
+  /** Start playback from the beginning. Resolves once playback has started. */
+  play(onBeat?: (bar: number, beat: number) => void): Promise<void>;
 
   /** Stop playback. */
   stop(): void;
 
-  /** True when the AudioContext is running. */
+  /** True when the AudioContext is running and the piano sounds are loaded. */
   readonly isReady: boolean;
 }
 
-export function createPlayer(): PlayerAPI;
+export function createPlayer(options?: PlayerOptions): PlayerAPI;
+export function schedulePlayback(moments: Moment[], timing?: ScoreTiming): PlaybackSchedule;
+export class AudioContextSuspendedError extends Error {}
 ```
 
 **Design:**
 
-Lazy-loads piano samples from `/samples/audio/` as `AudioBuffer` objects via
-`fetch` on first `play()` call. Samples are cached in a `Map<MidiPitch, AudioBuffer>`.
+Views use the `PlayerAPI` interface. `src/audio/fakePlayer.ts` has
+`createFakePlayer()` (no sound, moved by hand with `advance()`) for tests.
 
-Playback loop: for each chord in the scheduled `Moment[]`, call
-`AudioContext.createBufferSource()` per note and schedule with
-`source.start(audioCtx.currentTime + offsetSecs)`.
+The real player uses Tone.js with the Salamander Grand Piano samples (CC BY 3.0,
+credit in `docs/sources/README.md`). The 30 MP3 files are served from
+`/samples/audio/salamander/`. Tone.js is imported on demand when a score is set,
+and `Tone.Sampler` fetches the samples on the first `play()`.
 
-The `onBeat` callback is fired via `setTimeout` timed against `audioCtx.currentTime`
-so the UI cursor stays synchronised.
+`schedulePlayback` turns moments into positions in quarter notes (pure, tested
+in Node). The player puts them on Tone's Transport as `Part`s, so `stop()` can
+cancel notes that have not sounded. `onBeat` is fired through `Tone.Draw` at the
+time each moment sounds, which keeps the UI cursor in step.
 
-Handles the browser policy requiring a user gesture before the `AudioContext`
-can start by calling `audioCtx.resume()` inside the first user-triggered
-`play()` call and surfacing an `AudioContextSuspendedError` if it stays
-suspended.
+`play()` must run inside the click that asked for it: it calls `Tone.start()`
+before it waits for anything else. If the context is still suspended after that,
+`play()` rejects with `AudioContextSuspendedError`.
 
 ### `src/components/HandInput.tsx`
 
@@ -465,6 +494,13 @@ export type ScoreFile = {
   midiBuffer?: ArrayBuffer;
 };
 
+// Bar lengths and tempo. A Moment[] cannot say how long a bar is, and
+// playback and MIDI export need that. Returned by both parsers.
+export type ScoreTiming = {
+  bars: { bar: number; beats: number }[];  // in score order; beats = quarter notes
+  bpm: number;
+};
+
 // Internal to StitchOverlay
 export type StitchAnnotation = {
   id: string;             // `${bar}:${beatOffset}:${hand}`
@@ -631,6 +667,13 @@ Each pure module has a companion test file:
 | `src/score/musicXmlParser.ts` | `src/score/musicXmlParser.test.ts` |
 | `src/score/midiParser.ts` | `src/score/midiParser.test.ts` |
 | `src/score/exporter.ts` | `src/score/exporter.test.ts` |
+| `src/audio/player.ts` | `src/audio/player.test.ts` |
+| `src/engine/resolve.ts`, `timing.ts` | `resolve.test.ts`, `timing.test.ts` |
+
+Tests of `src/score/` that need `DOMParser` and `XMLSerializer` run in jsdom
+(`// @vitest-environment jsdom` at the top of the file). `src/reach/` and
+`src/engine/` tests run in Node. The Tone.js player is not run in the test suite;
+its schedule and a fake player are.
 
 Component tests use `@testing-library/react` for example-based assertions
 (form validation messages, correct ARIA attributes, overlay rendering for

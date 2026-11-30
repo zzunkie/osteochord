@@ -25,6 +25,9 @@ import {
 import { centerToCenterCm } from './geometry.ts';
 import type { KeyboardSize } from '../engine/types.ts';
 
+const arbKeyboard = fc.constantFrom<KeyboardSize>('conventional', 'DS6.0', 'DS5.5');
+const arbSpan = fc.float({ min: 10, max: 30, noNaN: true });
+
 // ---------------------------------------------------------------------------
 // Allowance-formula calibration pin tests
 //
@@ -162,33 +165,41 @@ describe('computeHandReach — keyboard scaling', () => {
 // ---------------------------------------------------------------------------
 
 describe('computeHandReach — monotonicity', () => {
-  it('a larger span always gives a larger or equal justReachableCm', () => {
+  // Feature: score-xray, Property 7: Monotonicity
+  it('a larger span always gives a larger or equal justReachableCm, on every keyboard size', () => {
     fc.assert(
-      fc.property(
-        fc.float({ min: 10, max: 30, noNaN: true }),
-        fc.float({ min: 10, max: 30, noNaN: true }),
-        (spanA, spanB) => {
-          const a = computeHandReach(spanA, 'conventional');
-          const b = computeHandReach(spanB, 'conventional');
-          if (spanA <= spanB) {
-            return a.justReachableCm <= b.justReachableCm + 1e-9;
-          }
-          return a.justReachableCm >= b.justReachableCm - 1e-9;
-        },
-      ),
+      fc.property(arbSpan, arbSpan, arbKeyboard, (spanA, spanB, keyboard) => {
+        const a = computeHandReach(spanA, keyboard);
+        const b = computeHandReach(spanB, keyboard);
+        if (spanA <= spanB) {
+          return a.justReachableCm <= b.justReachableCm + 1e-9;
+        }
+        return a.justReachableCm >= b.justReachableCm - 1e-9;
+      }),
+      { numRuns: 300 },
     );
   });
 
-  it('comfortableCm is never greater than justReachableCm', () => {
+  // Feature: score-xray, Property 7: Monotonicity
+  it('a larger span always gives a larger or equal comfortableCm, on every keyboard size', () => {
     fc.assert(
-      fc.property(
-        fc.float({ min: 10, max: 30, noNaN: true }),
-        fc.constantFrom<KeyboardSize>('conventional', 'DS6.0', 'DS5.5'),
-        (span, keyboard) => {
-          const reach = computeHandReach(span, keyboard);
-          return reach.comfortableCm <= reach.justReachableCm + 1e-9;
-        },
-      ),
+      fc.property(arbSpan, arbSpan, arbKeyboard, (spanA, spanB, keyboard) => {
+        const small = computeHandReach(Math.min(spanA, spanB), keyboard);
+        const large = computeHandReach(Math.max(spanA, spanB), keyboard);
+        return small.comfortableCm <= large.comfortableCm + 1e-9;
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  // Feature: score-xray, Property 7: Monotonicity
+  it('comfortableCm is never greater than justReachableCm, for all spans in [10, 30] and all keyboard sizes', () => {
+    fc.assert(
+      fc.property(arbSpan, arbKeyboard, (span, keyboard) => {
+        const reach = computeHandReach(span, keyboard);
+        return reach.comfortableCm <= reach.justReachableCm + 1e-9;
+      }),
+      { numRuns: 300 },
     );
   });
 });
@@ -198,16 +209,19 @@ describe('computeHandReach — monotonicity', () => {
 // ---------------------------------------------------------------------------
 
 describe('assessChord', () => {
-  it('a single note is always comfortable', () => {
+  // Guards the single-note case that Properties 1-3 in rewriter.test.ts rely on.
+  it('a single note is always comfortable, on every keyboard size', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 21, max: 108 }),
-        fc.float({ min: 10, max: 30, noNaN: true }),
-        (pitch, span) => {
-          const reach = computeHandReach(span, 'conventional');
-          return assessChord([pitch], reach, 'conventional') === 'comfortable';
+        arbSpan,
+        arbKeyboard,
+        (pitch, span, keyboard) => {
+          const reach = computeHandReach(span, keyboard);
+          return assessChord([pitch], reach, keyboard) === 'comfortable';
         },
       ),
+      { numRuns: 300 },
     );
   });
 
@@ -222,7 +236,7 @@ describe('assessChord', () => {
     fc.assert(
       fc.property(
         fc.float({ min: 14, max: 25, noNaN: true }),
-        fc.constantFrom<KeyboardSize>('conventional', 'DS6.0', 'DS5.5'),
+        arbKeyboard,
         (span, keyboard) => {
           const reach     = computeHandReach(span, keyboard);
           const statusOct = assessChord([60, 72], reach, keyboard); // octave
@@ -231,6 +245,24 @@ describe('assessChord', () => {
           return rank[statusOct] >= rank[statusSev];
         },
       ),
+    );
+  });
+
+  it('a larger span never makes the same chord harder to reach', () => {
+    const rank = { comfortable: 0, strain: 1, unreachable: 2 };
+    fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.integer({ min: 21, max: 108 }), { minLength: 1, maxLength: 6 }),
+        arbSpan,
+        arbSpan,
+        arbKeyboard,
+        (pitches, spanA, spanB, keyboard) => {
+          const small = assessChord(pitches, computeHandReach(Math.min(spanA, spanB), keyboard), keyboard);
+          const large = assessChord(pitches, computeHandReach(Math.max(spanA, spanB), keyboard), keyboard);
+          return rank[large] <= rank[small];
+        },
+      ),
+      { numRuns: 300 },
     );
   });
 });

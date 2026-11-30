@@ -14,7 +14,8 @@
     "@tonejs/midi": "^2.0.28",
     "opensheetmusicdisplay": "^1.9.6",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tone": "^15.1.22"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -23,6 +24,7 @@
     "@vitejs/plugin-react": "^4.5.2",
     "@xmldom/xmldom": "^0.9.12",
     "fast-check": "^3.23.2",
+    "jsdom": "^31.0.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"

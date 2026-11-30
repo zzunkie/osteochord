@@ -11,3 +11,12 @@ LilyPond sources from the Mutopia Project, used as the ground truth for the samp
 Mutopia pages: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=472 , ?id=535 , ?id=2033. The Rachmaninoff sample excerpt is an adaptation of a CC BY-SA 4.0 work and is shared under the same license.
 
 The `.mid` files are the MIDI renderings Mutopia publishes from the same LilyPond sources (same licenses). They are the reference for checking that a transcribed sample has the right pitches and timing.
+
+## Piano sounds
+
+`public/samples/audio/salamander/` holds the piano sounds the player uses (`src/audio/player.ts`, through Tone.js): 30 MP3 files, A, C, D# and F# in octaves 1 to 7 plus A0 and C8. Tone.js stretches them to the keys between.
+
+- Instrument: Salamander Grand Piano V3 (Yamaha C5), recorded by Alexander Holm. License: Creative Commons Attribution 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+- Instrument page: https://sfzinstruments.github.io/pianos/salamander/
+- The MP3 files are the set Tone.js publishes for its own examples, https://tonejs.github.io/audio/salamander/ , copied unchanged.
+- Attribution to show in the app: "Piano sounds: Salamander Grand Piano by Alexander Holm, CC BY 3.0."

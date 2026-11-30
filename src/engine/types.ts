@@ -30,7 +30,10 @@ export type Chord = {
 
 /** A moment in a score: simultaneous left and right hand chords. */
 export type Moment = {
-  /** Bar number (1-indexed). */
+  /**
+   * Bar number as the score prints it. Usually 1-indexed. A pickup bar keeps
+   * its printed number, so it may be 0 (Brahms sample) or 1 (Rachmaninoff).
+   */
   bar: number;
   beatOffset: number;
   right: Chord | null;
@@ -78,4 +81,55 @@ export type RewrittenMoment = {
   beatOffset: number;
   right: RewrittenChord | null;
   left: RewrittenChord | null;
+};
+
+// ---------------------------------------------------------------------------
+// UI-facing data shapes (no React or browser dependency)
+// ---------------------------------------------------------------------------
+
+/** Tells the score viewer which chord to colour. Carries no reach logic. */
+export type ChordOverlay = {
+  bar: number;
+  beatOffset: number;
+  hand: Hand;
+  status: ReachStatus;
+};
+
+/** What the user entered on the measure step. */
+export type UserProfile = {
+  /** Thumb-tip to little-finger-tip span in cm, validated to [10.0, 30.0]. */
+  span15Cm: number;
+  keyboard: KeyboardSize;
+};
+
+/** A loaded score, whatever its source or format. */
+export type ScoreFile = {
+  name: string;
+  source: 'builtin' | 'upload';
+  /** Present for MusicXML files. */
+  xmlString?: string;
+  /** Present for MIDI files. */
+  midiBuffer?: ArrayBuffer;
+};
+
+// ---------------------------------------------------------------------------
+// Score timing
+// ---------------------------------------------------------------------------
+
+/** Length of one bar in quarter-note beats. A pickup bar is shorter than the rest. */
+export type BarTiming = {
+  bar: number;
+  beats: number;
+};
+
+/**
+ * What a `Moment[]` cannot say by itself: how long each bar is and how fast to
+ * play. Needed to turn (bar, beatOffset) into a position in time for playback
+ * and MIDI export.
+ */
+export type ScoreTiming = {
+  /** Bars in score order. */
+  bars: BarTiming[];
+  /** Quarter notes per minute. */
+  bpm: number;
 };
