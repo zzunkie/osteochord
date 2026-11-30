@@ -507,13 +507,16 @@ tasks below say what was built instead.
     kept.
   - _Requirements: 5.4, 7.1, 7.6_
 
-- [ ]* 22.1 Write property test: for any `Moment[]` with known reach statuses,
+- [x]* 22.1 Write property test: for any `Moment[]` with known reach statuses,
     the derived `ProblemBar[]` contains exactly the bars that have at least one
     strain or unreachable chord.
     - **Property 13: Problem list completeness (integration)**
     - **Validates: Requirements 7.6**
+    - Done in `src/score/problemBarsProperty.test.ts`: generated `Moment[]`
+      go through `assessScore` and `problemBars`, and the listed bars are
+      compared with bars worked out directly from `assessChord`.
 
-- [ ] 23. Integration test: load → rewrite → export → re-parse → verify invariants
+- [x] 23. Integration test: load → rewrite → export → re-parse → verify invariants
   - Load `chopin-op28-no20.xml` via `parseMusicXml`. Run `rewriteScore` for
     a 16 cm span, conventional keyboard.
   - Assert Property 1: every chord in the `RewriteResult` fits within
@@ -527,8 +530,12 @@ tasks below say what was built instead.
     `parseMidi`. Assert every note has the same pitch, within 1 tick of
     duration — _Requirements: 12.4_
   - _Requirements: 12.2, 12.3, 12.4, 13.1_
+  - Done in `src/score/roundTrip.test.ts`, for all five samples at 18.0,
+    20.1 and 22.6 cm, and Chopin Op. 28 No. 20 also at 16 cm. A rolled chord
+    is the one exception to Property 1: it is played as an arpeggio, not held.
+    The MIDI check allows for MIDI holding one pitch once per hand at a time.
 
-- [ ] 24. Final checkpoint — all tests pass
+- [x] 24. Final checkpoint — all tests pass
   - Run `npm run test:run` and confirm the full suite passes. Ask the user if
     questions arise.
 
