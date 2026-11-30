@@ -8,7 +8,7 @@ import ScoreViewer from '../components/ScoreViewer.tsx';
 import SkeletonHand from '../components/SkeletonHand.tsx';
 import SourcesDialog from '../components/SourcesDialog.tsx';
 import { StitchGlyph, type StitchAnnotation } from '../components/StitchOverlay.tsx';
-import { noteName } from '../engine/describe.ts';
+import { earlyNoteCaption, noteName } from '../engine/describe.ts';
 import { resolveMoments } from '../engine/resolve.ts';
 import { rewriteScore } from '../engine/rewriter.ts';
 import type { Hand, Moment } from '../engine/types.ts';
@@ -163,7 +163,8 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
     const notes = sortedPitches.map(p => noteName(p, spelling)).join(', ');
     const span = `${profile.span15Cm.toFixed(1)} cm`;
     let what: string;
-    if (selected?.rolled) what = 'Rolled: play the notes from the bottom up, and the hand moves across without stretching.';
+    if (selected?.rolled && selected.earlyNote !== undefined) what = earlyNoteCaption(selected.earlyNote, spelling);
+    else if (selected?.rolled) what = 'Rolled: play the notes from the bottom up, and the hand moves across without stretching.';
     else if (selected?.status === 'unreachable') what = `This chord is too wide. Your span of ${span} is ${selected.shortfallCm.toFixed(1)} cm short.`;
     else if (selected?.status === 'strain') what = `Reachable at full stretch with your ${span} span, but not comfortably.`;
     else what = `Fits your ${span} span comfortably.`;

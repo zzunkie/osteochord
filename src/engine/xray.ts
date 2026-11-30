@@ -13,6 +13,7 @@ import type {
   Hand,
   HandReach,
   KeyboardSize,
+  MidiPitch,
   Moment,
   RewriteResult,
   RewrittenChord,
@@ -35,6 +36,11 @@ export type AssessedChord = ChordOverlay & {
   shortfallCm: number;
   /** The rewrite rolls this chord, so the hand moves across it instead of holding it. */
   rolled: boolean;
+  /**
+   * The rewrite has the lowest note taken just before the beat, with the rest
+   * on the beat (not a roll). This is that note.
+   */
+  earlyNote?: MidiPitch;
 };
 
 /** Reach status of every chord with at least one note, in score order, right hand first. */
@@ -156,8 +162,14 @@ export function assessRewrite(result: RewriteResult, reach: HandsReach, keyboard
       .filter(c => c.chord.moves.some(move => move.kind === 'roll'))
       .map(c => c.id),
   );
+  const early = new Map<string, MidiPitch>();
+  for (const c of changedChords(result)) {
+    for (const move of c.chord.moves) if (move.kind === 'roll' && move.bassFirst !== undefined) early.set(c.id, move.bassFirst);
+  }
   // A roll only matters for a chord still too wide to hold; when later moves made it fit, it is held.
-  return assessScore(resolveMoments(result), reach, keyboard).map(c =>
-    rolled.has(c.id) && c.status === 'unreachable' ? { ...c, rolled: true } : c,
-  );
+  return assessScore(resolveMoments(result), reach, keyboard).map(c => {
+    if (!rolled.has(c.id) || c.status !== 'unreachable') return c;
+    const earlyNote = early.get(c.id);
+    return earlyNote === undefined ? { ...c, rolled: true } : { ...c, rolled: true, earlyNote };
+  });
 }

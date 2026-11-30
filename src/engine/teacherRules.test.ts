@@ -182,6 +182,44 @@ const bar2 = (): Moment[] => [
   moment(2, 3, chord('right', [48, 51, 56, 60], 1), chord('left', [32, 44], 1)),
 ];
 
+describe('regression — a third or seventh may be dropped when the other hand plays a copy of it', () => {
+  // Brahms Waltz Op. 39 No. 15, bars 7 and 15 beat 3 (round 4): L.H. G2 F3 B3 (G7, B is the third)
+  // while the R.H. plays F4 B4 D5. Round 4 moved B3 down to B2, which is muddy next to G2.
+  // B4 doubles B3, so a teacher leaves B3 out.
+  it('Waltz bar 7 beat 3, 15, 18 and 20.1 cm: B3 is dropped as a doubled octave, no octave shift', () => {
+    for (const span of [15, 18, 20.1]) {
+      const reach = computeHandReach(span, CONVENTIONAL);
+      const r = rewriteChord(chord('left', [43, 53, 59]), reach, chord('right', [65, 71, 74]), reach, CONVENTIONAL);
+      expect(r.moves).toEqual([expect.objectContaining({ kind: 'drop-double', pitch: 59 })]);
+      expect(pitchesOf(r.rewritten)).toEqual([43, 53]);
+    }
+  });
+
+  it('a third with no other copy is never left out: without the R.H. B4, B3 is not dropped', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteChord(chord('left', [43, 53, 59]), reach, chord('right', [65, 74]), reach, CONVENTIONAL);
+    expect(r.moves.map(m => m.kind)).not.toContain('omit');
+    expect(r.moves).not.toContainEqual(expect.objectContaining({ kind: 'drop-double', pitch: 59 }));
+    expect(pitchesOf(r.rewritten).map(pcOf)).toContain(pcOf(59));
+  });
+
+  it('a copy in a hand whose chord is itself rewritten does not count unless it is that hand\'s melody or bass', () => {
+    // R.H. B4 .. D6 is too wide at 15 cm and may lose B4 itself, so the L.H. may not lean on it.
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteChord(chord('left', [43, 53, 59]), reach, chord('right', [71, 86]), reach, CONVENTIONAL);
+    expect(r.moves).not.toContainEqual(expect.objectContaining({ kind: 'drop-double', pitch: 59 }));
+    expect(pitchesOf(r.rewritten).map(pcOf)).toContain(pcOf(59));
+  });
+
+  it('the Waltz bar 7 chord with both hands in a score: B still sounds in the R.H. after the rewrite', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const result = rewriteScore([moment(7, 2, chord('right', [65, 71, 74]), chord('left', [43, 53, 59]))], reach, reach, CONVENTIONAL);
+    const played = resolveMoments(result);
+    expect(pitchesOf(played[0]!.left)).toEqual([43, 53]);
+    expect(pitchesOf(played[0]!.right).map(pcOf)).toContain(pcOf(59));
+  });
+});
+
 describe('regression — an octave shift does not land on a key struck again while the note is held', () => {
   it('C minor prelude bar 2 beat 3, 15 and 18 cm: Db3 stays where it is', () => {
     for (const span of [15, 18]) {

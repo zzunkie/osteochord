@@ -22,9 +22,11 @@ Needs Node 20 or later.
 npm install
 npm run dev          # Vite dev server
 npm run build        # type-check and build to dist/
-npm run preview      # serve dist/
+npm run preview      # serve dist/ at http://localhost:4173/osteochord/
 npm run test:run     # all tests, single pass (npm test for watch mode)
 ```
+
+The build is made for GitHub Pages at `https://zzunkie.github.io/osteochord/`, so `dist/` and `npm run preview` use the `/osteochord/` base path; the dev server and the tests use `/`. Every sample, piano sound and the favicon is requested through Vite's `import.meta.env.BASE_URL`. `.github/workflows/pages.yml` runs the tests, builds and deploys to Pages on every push to `main` (set Settings > Pages > Source to "GitHub Actions" once).
 
 Tests use Vitest. The 13 correctness properties in [`.kiro/specs/score-xray/design.md`](.kiro/specs/score-xray/design.md) are property-based tests with fast-check: reach after rewriting, melody kept, bass kept, pitch classes kept, third and seventh never omitted, no change to a score that fits, monotonicity in span, idempotence, durations unchanged, MusicXML and MIDI round trips, span input validation, and a complete problem list. `src/score/samples.test.ts` compares each sample with a reference MIDI, staff by staff, and `src/score/musicXmlParser.test.ts` checks that each sample's notes go to the hands the LilyPond source gives them.
 

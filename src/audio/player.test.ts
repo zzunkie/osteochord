@@ -9,7 +9,7 @@ import { readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFakePlayer } from './fakePlayer.ts';
-import { AudioContextSuspendedError, SALAMANDER_BASE_URL, SALAMANDER_SAMPLES, schedulePlayback } from './player.ts';
+import { AudioContextSuspendedError, SALAMANDER_PATH, SALAMANDER_SAMPLES, salamanderBaseUrl, schedulePlayback } from './player.ts';
 import type { PlayerAPI } from './player.ts';
 import type { Chord, Hand, Moment, ScoreTiming } from '../engine/types.ts';
 
@@ -111,7 +111,13 @@ describe('schedulePlayback', () => {
 // ---------------------------------------------------------------------------
 
 describe('Salamander samples', () => {
-  const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../public', `.${SALAMANDER_BASE_URL}`);
+  it('are found under the base path the site is served from', () => {
+    expect(salamanderBaseUrl('/')).toBe('/samples/audio/salamander/');
+    expect(salamanderBaseUrl('/osteochord/')).toBe('/osteochord/samples/audio/salamander/');
+    expect(salamanderBaseUrl('/osteochord')).toBe('/osteochord/samples/audio/salamander/');
+  });
+
+  const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../public', SALAMANDER_PATH);
   const files = new Set(readdirSync(dir));
 
   it('lists 30 samples, from A0 to C8', () => {

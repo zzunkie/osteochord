@@ -10,7 +10,9 @@
  * - A note is handed off only to a hand that is free at that moment: it
  *   starts no note there and holds none from earlier.
  * - A doubled note is dropped only when another copy of it still sounds at
- *   that moment, and only when dropping it narrows the chord.
+ *   that moment, in this hand or in the other hand's chord starting there,
+ *   and only when dropping it narrows the chord. That includes a third or
+ *   seventh: it is left out only when its pitch class still sounds elsewhere.
  * - A chord is rolled only when it is sustained (every note at least a half
  *   note). A roll ends the rewrite: the rolled chord keeps all its notes.
  *   When no move fits a short chord, its lowest note is taken just before the
@@ -197,10 +199,16 @@ function otherHandFree(s: Situation): boolean {
 
 /**
  * Pitch classes that stay sounding at this moment whatever the other hand's
- * rewrite does: its melody or bass note, which the engine never moves.
+ * rewrite does. When the other hand's chord already fits its reach, the
+ * engine leaves it as written, so every one of its notes stays. Otherwise
+ * only its melody or bass note is certain, since the engine never moves that.
+ * (A copy in the other hand counts only when it is certain to stay, so two
+ * hands can never each drop their copy because of the other.)
  */
 function oppositeKeeps(s: Situation): Set<number> {
-  const kept = s.opposite ? protectedPitch(s.opposite) : null;
+  if (!s.opposite || s.opposite.notes.length === 0) return new Set();
+  if (chordFits(s.opposite, s.oppositeReach, s.keyboard)) return new Set(chordPitches(s.opposite).map(pcOf));
+  const kept = protectedPitch(s.opposite);
   return new Set(kept === null ? [] : [pcOf(kept)]);
 }
 

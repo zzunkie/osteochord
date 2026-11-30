@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { computeHandReach } from '../reach/reachModel.ts';
-import { moveLabel, moveReason, noteName, spellingForFifths } from './describe.ts';
+import { earlyNoteCaption, moveLabel, moveReason, noteName, spellingForFifths } from './describe.ts';
 import { resolveMoments } from './resolve.ts';
 import { rewriteScore } from './rewriter.ts';
 import type { Chord, Hand, KeyboardSize, Moment } from './types.ts';
@@ -145,5 +145,40 @@ describe('assessRewrite', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('assessRewrite — a lowest note taken early', () => {
+  // C minor prelude, bar 3 beat 3, 15 cm: quarter-note Ab3 C4 G4 over F1 F2. The lowest note is taken
+  // just before the beat; the caption must say so and not describe a roll.
+  const early = (durations: number): Moment[] => [
+    {
+      bar: 3,
+      beatOffset: 2,
+      right: { hand: 'right', beatOffset: 2, notes: [56, 60, 67].map(pitch => ({ pitch, durationBeats: durations })) },
+      left: { hand: 'left', beatOffset: 2, notes: [29, 41].map(pitch => ({ pitch, durationBeats: durations })) },
+    },
+  ];
+
+  it('names the early note, and gives it its own caption', () => {
+    const r = reachOf(15);
+    const chordOut = assessRewrite(rewriteScore(early(1), r.right, r.left, 'conventional'), r, 'conventional').find(c => c.id === '3:2:right')!;
+    expect(chordOut.rolled).toBe(true);
+    expect(chordOut.earlyNote).toBe(56);
+    const text = earlyNoteCaption(chordOut.earlyNote!);
+    expect(text).toContain('take G#3 just before the beat');
+    expect(text).toContain('just before the beat');
+    expect(text).not.toContain('bottom up');
+  });
+
+  it('a sustained chord is rolled in full and has no early note', () => {
+    const r = reachOf(15);
+    const chordOut = assessRewrite(rewriteScore(early(2), r.right, r.left, 'conventional'), r, 'conventional').find(c => c.id === '3:2:right')!;
+    expect(chordOut.rolled).toBe(true);
+    expect(chordOut.earlyNote).toBeUndefined();
+  });
+
+  it('spells the note with flats in a flat key', () => {
+    expect(earlyNoteCaption(56, 'flats')).toContain('take Ab3 just before the beat');
   });
 });

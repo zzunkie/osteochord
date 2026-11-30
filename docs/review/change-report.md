@@ -77,14 +77,14 @@ File: `public/samples/brahms-op39-no15.xml`. Bars 1–16. Note names use flats.
 | 6 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 | 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 7 | 1 | right | G4 C5 G5 | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 | 11 | 2 | left | Db3 F3 Db4 | Db3 F3 | Eb4 Ab4 C5 | — | Eb4 Ab4 C5 | drop doubled octave | drop Db4: Left out Db4, which doubles another note an octave away. That note still sounds. |
 | 13 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 | 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 14 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 | 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 15 | 1 | right | G4 C5 G5 | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 18.0 cm span
 
@@ -94,10 +94,10 @@ File: `public/samples/brahms-op39-no15.xml`. Bars 1–16. Note names use flats.
 |---|---|---|---|---|---|---|---|---|---|
 | 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 | 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 20.1 cm span
 
@@ -107,10 +107,10 @@ File: `public/samples/brahms-op39-no15.xml`. Bars 1–16. Note names use flats.
 |---|---|---|---|---|---|---|---|---|---|
 | 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 | 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 | 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 B2 F3 | F4 B4 D5 | — | F4 B4 D5 | octave shift | B3 octave down: Moved B3 down an octave to B2 to narrow the chord. |
+| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 22.6 cm span
 

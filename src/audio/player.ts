@@ -7,7 +7,7 @@
  *
  * Tone.js is imported on demand. It is loaded when a score is set, and the
  * piano samples are fetched the first time `play()` is called. Everything is
- * served from this site (`/samples/audio/salamander/`); nothing is sent
+ * served from this site (`samples/audio/salamander/` under the base path); nothing is sent
  * anywhere.
  */
 
@@ -113,8 +113,13 @@ export function schedulePlayback(moments: Moment[], timing?: ScoreTiming): Playb
 // Salamander samples
 // ---------------------------------------------------------------------------
 
-/** Where the sample files are served from, relative to the site root. */
-export const SALAMANDER_BASE_URL = '/samples/audio/salamander/';
+/** Where the sample files are, relative to the folder the site is served from (`public/`). */
+export const SALAMANDER_PATH = 'samples/audio/salamander/';
+
+/** URL of the sample folder when the site is served from `base` (Vite's `import.meta.env.BASE_URL`). */
+export function salamanderBaseUrl(base: string): string {
+  return `${base.endsWith('/') ? base : `${base}/`}${SALAMANDER_PATH}`;
+}
 
 /**
  * The 30 samples Tone.js uses for its piano example: A, C, D# and F# in each
@@ -138,7 +143,7 @@ export const SALAMANDER_SAMPLES: Readonly<Record<string, string>> = (() => {
 type Tone = typeof ToneModule;
 
 export type PlayerOptions = {
-  /** Folder with the sample files. Default: `SALAMANDER_BASE_URL`. */
+  /** Folder with the sample files. Default: the Salamander folder under `import.meta.env.BASE_URL`. */
   sampleBaseUrl?: string;
   /** How long `play()` waits for the browser to start audio. Default: 1500 ms. */
   resumeTimeoutMs?: number;
@@ -157,7 +162,7 @@ const wait = (ms: number): Promise<void> => new Promise(resolve => setTimeout(re
  * not sounded yet.
  */
 export function createPlayer(options: PlayerOptions = {}): PlayerAPI {
-  const baseUrl = options.sampleBaseUrl ?? SALAMANDER_BASE_URL;
+  const baseUrl = options.sampleBaseUrl ?? salamanderBaseUrl(import.meta.env.BASE_URL);
   const resumeTimeoutMs = options.resumeTimeoutMs ?? 1500;
 
   let schedule: PlaybackSchedule | null = null;

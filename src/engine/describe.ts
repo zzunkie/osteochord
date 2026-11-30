@@ -49,6 +49,11 @@ export function moveReason(move: RewriteMove, spelling: Spelling = 'sharps'): st
   }
 }
 
+/** The caption under the hand for a chord whose lowest note is taken just before the beat. */
+export function earlyNoteCaption(pitch: MidiPitch, spelling: Spelling = 'sharps'): string {
+  return `Lowest note early: take ${noteName(pitch, spelling)} just before the beat and hold it with the pedal, then play the rest of the chord together on the beat.`;
+}
+
 /** A few words for the score, such as "roll" or "L.H. takes E4". */
 export function moveLabel(move: RewriteMove, spelling: Spelling = 'sharps'): string {
   switch (move.kind) {

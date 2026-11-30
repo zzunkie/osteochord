@@ -1,0 +1,9 @@
+Polish after review round 4, and prepare the build for GitHub Pages.
+
+1. Engine, from the teacher's comments in docs/review/voicing-review.md: in the waltz, bars 7 and 15 beat 3, the left hand G2 F3 B3 is narrowed by moving B3 down to B2, which sounds muddy. The right hand plays B4 at the same moment, so B3 is a doubled octave and a teacher would simply leave it out. Allow "drop doubled octave" to remove a third or seventh when another copy of that pitch class sounds at that moment in either hand (the chord keeps its third or seventh), and keep the rule that a third or seventh with no other copy is never left out. Add a regression test and make sure the property tests still hold. Regenerate the report and run the voicing-reviewer agent once more; save its review as the current voicing-review.md and keep round 4 as voicing-review-round-4.md.
+
+2. The caption under the hand says "Rolled: play the notes from the bottom up" for a chord whose lowest note is taken just before the beat. Give that move its own caption that says exactly what to do.
+
+3. GitHub Pages: the site will be served from https://zzunkie.github.io/osteochord/. Make the build work under that sub-path (Vite `base`, and every fetch of samples, audio and the favicon through `import.meta.env.BASE_URL`). Check with `npm run build` and `npx vite preview --base /osteochord/ --port 5175 --strictPort` in the Playwright MCP browser that the page, a sample switch, Stitch and playback work with no console errors, then stop the preview. Add a GitHub Actions workflow `.github/workflows/pages.yml` that builds and deploys to Pages on push to `main` (official actions/configure-pages, upload-pages-artifact and deploy-pages), but do not push anything.
+
+Run the full test suite after each step. Follow the browser rule in .kiro/steering/tech.md. Commit nothing. Report what changed and anything left.
