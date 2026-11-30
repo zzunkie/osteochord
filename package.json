@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "build:power": "node powers/musicxml-checks/server/build.mjs"
+    "build:power": "node powers/musicxml-checks/server/build.mjs",
+    "report": "vite-node scripts/change-report.ts"
   },
   "dependencies": {
     "@tonejs/midi": "^2.0.28",
