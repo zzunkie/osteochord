@@ -7,7 +7,7 @@ description: Verify a hand-written or transcribed MusicXML excerpt against a ref
 
 A hand-written MusicXML file can look right and sound wrong. In OsteoChord, two excerpts written without a check had a left hand that started a beat early (negative time after a `<backup>`) and a pickup written as a full bar. Both were found only by comparing with a reference MIDI. Do the checks below before relying on an excerpt, and again after every edit.
 
-All paths given to the tools must be absolute. The tools read local files only and make no network calls.
+All paths given to the tools must be absolute.
 
 ## Steps
 

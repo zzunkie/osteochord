@@ -8,7 +8,18 @@
  * No React, no browser APIs.
  */
 
-import type { Moment, ScoreTiming } from './types.ts';
+import type { Hand, MidiPitch, Moment, Note, ScoreTiming } from './types.ts';
+
+/** Tolerance when comparing beat positions. */
+const BEAT_EPSILON = 1e-6;
+
+/**
+ * Quarter notes a hand keeps its finger on a note: the written duration, or
+ * half of it when the score marks the note staccato.
+ */
+export function fingerBeats(note: Pick<Note, 'durationBeats' | 'staccato'>): number {
+  return note.staccato ? note.durationBeats / 2 : note.durationBeats;
+}
 
 /** Tempo used when the score does not say one. */
 export const DEFAULT_BPM = 80;
@@ -53,4 +64,32 @@ export function barStartBeats(timing: ScoreTiming | undefined, bars: number[]): 
 export function absoluteBeats(moments: Moment[], timing?: ScoreTiming): number[] {
   const starts = barStartBeats(timing, moments.map(m => m.bar));
   return moments.map(m => starts.get(m.bar)! + m.beatOffset);
+}
+
+/**
+ * For every moment, the notes each hand struck at an earlier moment and still
+ * holds with its fingers when this moment starts (as the moments give them:
+ * a note counts until its start plus its duration, half of it for a staccato
+ * note). Notes struck at this
+ * moment are not included. The result lines up with `moments`.
+ *
+ * Pass the score as it is written: a note a rewrite lets go of for the pedal is
+ * shorter there, so it is no longer held.
+ */
+export function heldWithFingers(moments: Moment[], timing?: ScoreTiming): Record<Hand, MidiPitch[]>[] {
+  const beats = absoluteBeats(moments, timing);
+  const active: Record<Hand, { pitch: MidiPitch; start: number; end: number }[]> = { right: [], left: [] };
+  return moments.map((moment, i) => {
+    const now = beats[i]!;
+    const held: Record<Hand, MidiPitch[]> = { right: [], left: [] };
+    for (const hand of ['right', 'left'] as const) {
+      active[hand] = active[hand].filter(n => n.end > now + BEAT_EPSILON);
+      held[hand] = active[hand].filter(n => n.start < now - BEAT_EPSILON).map(n => n.pitch);
+    }
+    // Notes starting here are held from the next moment on.
+    for (const hand of ['right', 'left'] as const) {
+      for (const n of moment[hand]?.notes ?? []) active[hand].push({ pitch: n.pitch, start: now, end: now + fingerBeats(n) });
+    }
+    return held;
+  });
 }

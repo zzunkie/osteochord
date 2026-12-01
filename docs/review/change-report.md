@@ -12,7 +12,45 @@ How to read the tables:
 - **Rewritten notes** are what this hand plays at that moment after the rewrite, including any notes the other hand handed to it.
 - **Other hand** columns show the other hand at the same moment: the notes it starts in the original, the notes it is still holding from an earlier beat, and what it plays after the rewrite (handed-off notes included).
 - A rolled chord keeps all its notes; the roll is listed under Moves.
+- **This hand, still held from earlier** lists the notes the same hand struck before and still holds with its fingers when this chord is struck. The chord is checked together with them. **release held note to pedal** lets go of one of them as this chord is struck and keeps it sounding with the pedal (the reason names the note and the beat).
+- A chord at most 0.25 cm (0.1 inch, the precision of the study) beyond the span counts as a stretch, not too wide.
 - **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign.
+
+## Summary
+
+Per sample and span: chords **too wide** and chords that are **a stretch** in the original (a chord counts together with the notes its hand still holds), chords the rewrite **rewrote**, and chords **still too wide** afterwards (not counting a chord the rewrite rolls). **Held** is how many of the problem chords are a problem because of a held note.
+
+| Sample | Span | Too wide | A stretch | Rewritten | Still too wide | Held |
+|---|---|---|---|---|---|---|
+| brahms-op118-no2.xml | 15.0 cm | 34 | 11 | 28 | 0 | 21 |
+| brahms-op118-no2.xml | 18.0 cm | 10 | 24 | 8 | 0 | 20 |
+| brahms-op118-no2.xml | 20.1 cm | 10 | 0 | 8 | 0 | 8 |
+| brahms-op118-no2.xml | 22.6 cm | 8 | 2 | 4 | 0 | 8 |
+| brahms-op39-no15.xml | 15.0 cm | 14 | 32 | 14 | 0 | 4 |
+| brahms-op39-no15.xml | 18.0 cm | 6 | 8 | 6 | 0 | 0 |
+| brahms-op39-no15.xml | 20.1 cm | 6 | 0 | 6 | 0 | 0 |
+| brahms-op39-no15.xml | 22.6 cm | 0 | 6 | 0 | 0 | 0 |
+| chopin-op28-no15.xml | 15.0 cm | 13 | 16 | 7 | 0 | 28 |
+| chopin-op28-no15.xml | 18.0 cm | 9 | 4 | 5 | 0 | 12 |
+| chopin-op28-no15.xml | 20.1 cm | 1 | 8 | 1 | 0 | 8 |
+| chopin-op28-no15.xml | 22.6 cm | 0 | 1 | 0 | 0 | 0 |
+| chopin-op28-no20.xml | 15.0 cm | 86 | 9 | 84 | 0 | 7 |
+| chopin-op28-no20.xml | 18.0 cm | 3 | 83 | 3 | 0 | 3 |
+| chopin-op28-no20.xml | 20.1 cm | 0 | 3 | 0 | 0 | 0 |
+| chopin-op28-no20.xml | 22.6 cm | 0 | 0 | 0 | 0 | 0 |
+| rachmaninoff-op3-no2.xml | 15.0 cm | 148 | 3 | 143 | 0 | 6 |
+| rachmaninoff-op3-no2.xml | 18.0 cm | 64 | 84 | 15 | 0 | 68 |
+| rachmaninoff-op3-no2.xml | 20.1 cm | 63 | 1 | 15 | 0 | 64 |
+| rachmaninoff-op3-no2.xml | 22.6 cm | 62 | 1 | 15 | 0 | 63 |
+
+Moves used, counted over all samples:
+
+| Span | hand off | drop doubled octave | roll | octave shift | omit | release held note to pedal | lowest note early |
+|---|---|---|---|---|---|---|---|
+| 15.0 cm | 0 | 251 | 2 | 2 | 0 | 36 | 2 |
+| 18.0 cm | 0 | 7 | 2 | 2 | 0 | 32 | 1 |
+| 20.1 cm | 0 | 7 | 2 | 0 | 0 | 28 | 0 |
+| 22.6 cm | 0 | 0 | 0 | 0 | 0 | 25 | 0 |
 
 ## 2. Intermezzo, Op. 118, No. 2: Johannes Brahms (1833–1897)
 
@@ -20,46 +58,79 @@ File: `public/samples/brahms-op118-no2.xml`. Bars 0–16. Note names use sharps.
 
 ### 15.0 cm span
 
-14 chords changed.
+28 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 3 | 2 | right | E4 A4 E5 | A4 E5 | C#3 E3 | — | C#3 E3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 6 | 1 | right | A4 B4 F#5 A5 | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 7 | 2 | right | E4 C#5 E5 | C#5 E5 | A2 F#3 | — | A2 F#3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 8 | 1 | right | A3 D#4 A4 | D#4 A4 | E2 E2 | — | E2 E2 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 8 | 2 | right | G#3 E4 G#4 | E4 G#4 | — | E2 B2 | — | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
-| 10 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 11 | 1.75 | right | E4 E5 | E5 | — | B3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | right | E4 G#4 E5 | G#4 E5 | C#3 E3 B3 | — | C#3 E3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 14 | 1 | right | A4 B4 F#5 A5 | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 15 | 1.75 | right | E4 C5 E5 | C5 E5 | — | G#2 G#3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 15 | 2 | right | E4 C5 E5 | C5 E5 | A2 F#3 | — | A2 F#3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 16 | 1 | right | A3 D#4 A4 | D#4 A4 | E2 E2 | — | E2 E2 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 16 | 2 | right | G#3 E4 G#4 | E4 G#4 | E3 | E2 | E3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.5 | right | D4 | F#4 D5 | D4 | — | A1 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
+| 1 | 2.5 | right | F#3 | F#4 D5 | F#3 | — | — | — | release held note to pedal | release F#4 to pedal: Release F#4 on beat 2.5 and hold it with the pedal. |
+| 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 3 | 1.75 | right | E5 | E4 G#4 | E5 | — | B3 | — | release held note to pedal | release E4 to pedal: Release E4 on beat 1.75 and hold it with the pedal. |
+| 3 | 2 | right | E4 A4 E5 | — | A4 E5 | C#3 E3 | — | C#3 E3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 5 | 1.5 | right | D4 | A4 D5 | D4 | — | F#2 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
+| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2 and hold it with the pedal. |
+| 6 | 1 | right | A4 B4 F#5 A5 | — | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 7 | 2 | right | E4 C#5 E5 | — | C#5 E5 | A2 F#3 | — | A2 F#3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 8 | 1 | right | A3 D#4 A4 | — | D#4 A4 | E2 E2 | — | E2 E2 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 8 | 2 | right | G#3 E4 G#4 | — | E4 G#4 | — | E2 B2 | — | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| 8 | 2.5 | left | E3 | E2 | E3 | — | G#3 E4 G#4 | — | release held note to pedal | release E2 to pedal: Release E2 on beat 2.5 and hold it with the pedal. |
+| 9 | 1.5 | right | D4 | F#4 D5 | D4 | — | A1 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
+| 9 | 2.5 | right | F#3 | F#4 D5 | F#3 | — | — | — | release held note to pedal | release F#4 to pedal: Release F#4 on beat 2.5 and hold it with the pedal. |
+| 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 11 | 1.75 | right | E4 E5 | G#4 | E5 | — | B3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 11 | 2 | right | E4 G#4 E5 | — | G#4 E5 | C#3 E3 B3 | — | C#3 E3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 13 | 1.5 | right | D4 | A4 D5 | D4 | — | F#2 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
+| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2 and hold it with the pedal. |
+| 14 | 1 | right | A4 B4 F#5 A5 | — | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 15 | 1.5 | left | G#3 | G#2 | G#3 | — | F#4 B4 D#5 | — | release held note to pedal | release G#2 to pedal: Release G#2 on beat 1.5 and hold it with the pedal. |
+| 15 | 1.75 | right | E4 C5 E5 | — | C5 E5 | — | G#2 G#3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 15 | 2 | right | E4 C5 E5 | — | C5 E5 | A2 F#3 | — | A2 F#3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 15 | 2.5 | left | A3 | A2 | A3 | C#5 | E4 E5 | C#5 | release held note to pedal | release A2 to pedal: Release A2 on beat 2.5 and hold it with the pedal. |
+| 15 | 3.5 | right | A4 | A3 | A4 | F#3 | B2 | F#3 | release held note to pedal | release A3 to pedal: Release A3 on beat 3.5 and hold it with the pedal. |
+| 16 | 1 | right | A3 D#4 A4 | — | D#4 A4 | E2 E2 | — | E2 E2 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 16 | 2 | right | G#3 E4 G#4 | — | E4 G#4 | E3 | E2 | E3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| 16 | 2 | left | E3 | E2 | E3 | G#3 E4 G#4 | — | E4 G#4 | release held note to pedal | release E2 to pedal: Release E2 on beat 2 and hold it with the pedal. |
 
 ### 18.0 cm span
 
-2 chords changed.
+8 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 10 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 5 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
+| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 13 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
 
 ### 20.1 cm span
 
-2 chords changed.
+8 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 10 | 1 | right | F#4 A5 | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 5 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
+| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 13 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
 
 ### 22.6 cm span
 
-No changes: every chord fits.
+4 chords changed.
+
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
 
 ## Waltz in A-flat major, Op. 39, No. 15: Johannes Brahms (1833–1897)
 
@@ -69,59 +140,52 @@ File: `public/samples/brahms-op39-no15.xml`. Bars 1–16. Note names use flats.
 
 14 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 3 | 2 | left | Db3 F3 Db4 | Db3 F3 | Eb4 Ab4 C5 | — | Eb4 Ab4 C5 | drop doubled octave | drop Db4: Left out Db4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
-| 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 6 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 1 | right | G4 C5 G5 | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | left | Db3 F3 Db4 | Db3 F3 | Eb4 Ab4 C5 | — | Eb4 Ab4 C5 | drop doubled octave | drop Db4: Left out Db4, which doubles another note an octave away. That note still sounds. |
-| 13 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
-| 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 14 | 2 | left | F3 Ab3 C4 F4 | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
-| 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 15 | 1 | right | G4 C5 G5 | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 2 | left | Db3 F3 Db4 | — | Db3 F3 | Eb4 Ab4 C5 | — | Eb4 Ab4 C5 | drop doubled octave | drop Db4: Left out Db4, which doubles another note an octave away. That note still sounds. |
+| 5 | 2 | left | F3 Ab3 C4 F4 | — | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| 5 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 6 | 2 | left | F3 Ab3 C4 F4 | — | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| 6 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 7 | 1 | right | G4 C5 G5 | — | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 11 | 2 | left | Db3 F3 Db4 | — | Db3 F3 | Eb4 Ab4 C5 | — | Eb4 Ab4 C5 | drop doubled octave | drop Db4: Left out Db4, which doubles another note an octave away. That note still sounds. |
+| 13 | 2 | left | F3 Ab3 C4 F4 | — | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| 13 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 14 | 2 | left | F3 Ab3 C4 F4 | — | F3 Ab3 C4 | — | Ab4 C5 F5 | — | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| 14 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 15 | 1 | right | G4 C5 G5 | — | C5 G5 | Eb2 | — | Eb2 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 15 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 18.0 cm span
 
 6 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 6 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 13 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 14 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 15 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 20.1 cm span
 
 6 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 15 | 3 | left | G2 F3 B3 | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 6 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 13 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 14 | 3 | left | Ab2 Eb3 C4 | — | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 15 | 3 | left | G2 F3 B3 | — | G2 F3 | F4 B4 D5 | — | F4 B4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
 
 ### 22.6 cm span
 
-4 chords changed.
-
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 5 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 13 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 14 | 3 | left | Ab2 Eb3 C4 | Ab2 Eb3 | Ab4 C5 | — | Ab4 C5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+No changes: every chord fits.
 
 ## Prelude in D-flat major, Op. 28, No. 15 ("Raindrop"): Frédéric Chopin (1810–1849)
 
@@ -129,35 +193,41 @@ File: `public/samples/chopin-op28-no15.xml`. Bars 1–12. Note names use flats.
 
 ### 15.0 cm span
 
-1 chord changed.
+7 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 9 | 4 | left | Db3 B3 F4 | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1.75 | left | Ab4 | Ab3 C4 | Ab4 | F5 | — | F5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 1.75 and hold it with the pedal. |
+| 3 | 2.5 | left | Ab3 | C4 Bb4 | Ab3 | — | Gb5 | — | release held note to pedal | release Bb4 to pedal: Release Bb4 on beat 2.5 and hold it with the pedal. |
+| 3 | 4 | left | Db4 Ab4 | Ab3 | Db4 Ab4 | F5 | — | F5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 4 and hold it with the pedal. |
+| 7 | 1.75 | left | Ab4 | Ab3 C4 | Ab4 | F5 | — | F5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 1.75 and hold it with the pedal. |
+| 7 | 2.5 | left | Ab3 | C4 Bb4 | Ab3 | — | Gb5 | — | release held note to pedal | release Bb4 to pedal: Release Bb4 on beat 2.5 and hold it with the pedal. |
+| 7 | 4 | left | Db4 Ab4 | Ab3 | Db4 Ab4 | F5 | — | F5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 4 and hold it with the pedal. |
+| 9 | 4 | left | Db3 B3 F4 | — | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 
 ### 18.0 cm span
 
-1 chord changed.
+5 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 9 | 4 | left | Db3 B3 F4 | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 2 | left | Bb4 | Ab3 C4 | Bb4 | Gb5 | — | Gb5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 2 and hold it with the pedal. |
+| 3 | 2.5 | left | Ab3 | C4 Bb4 | Ab3 | — | Gb5 | — | release held note to pedal | release Bb4 to pedal: Release Bb4 on beat 2.5 and hold it with the pedal. |
+| 7 | 2 | left | Bb4 | Ab3 C4 | Bb4 | Gb5 | — | Gb5 | release held note to pedal | release Ab3 to pedal: Release Ab3 on beat 2 and hold it with the pedal. |
+| 7 | 2.5 | left | Ab3 | C4 Bb4 | Ab3 | — | Gb5 | — | release held note to pedal | release Bb4 to pedal: Release Bb4 on beat 2.5 and hold it with the pedal. |
+| 9 | 4 | left | Db3 B3 F4 | — | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 
 ### 20.1 cm span
 
 1 chord changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 9 | 4 | left | Db3 B3 F4 | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9 | 4 | left | Db3 B3 F4 | — | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
 
 ### 22.6 cm span
 
-1 chord changed.
-
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 9 | 4 | left | Db3 B3 F4 | Db3 B3 | F5 | — | F5 | drop doubled octave | drop F4: Left out F4, which doubles another note an octave away. That note still sounds. |
+No changes: every chord fits.
 
 ## Prelude in C minor, Op. 28, No. 20: Frédéric Chopin (1810–1849)
 
@@ -165,103 +235,104 @@ File: `public/samples/chopin-op28-no20.xml`. Bars 1–13. Note names use flats.
 
 ### 15.0 cm span
 
-83 chords changed.
+84 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | right | G3 C4 Eb4 G4 | C4 Eb4 G4 | C2 C3 | — | C2 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 1 | 1 | left | C2 C3 | C2 | G3 C4 Eb4 G4 | — | C4 Eb4 G4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 1 | 2 | right | Ab3 C4 Eb4 Ab4 | C4 Eb4 Ab4 | F1 F2 | — | F1 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
-| 1 | 2 | left | F1 F2 | F1 | Ab3 C4 Eb4 Ab4 | — | C4 Eb4 Ab4 | drop doubled octave | drop F2: Left out F2, which doubles another note an octave away. That note still sounds. |
-| 1 | 3 | right | G3 B3 Eb4 G4 | B3 Eb4 G4 | G1 G2 | — | G1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 1 | 3 | left | G1 G2 | G1 | G3 B3 Eb4 G4 | — | B3 Eb4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 1 | 4 | right | Eb3 G3 C4 Eb4 | G3 C4 Eb4 | C2 G2 C3 | — | C2 G2 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 1 | 4 | left | C2 G2 C3 | C2 G2 | Eb3 G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 2 | 1 | right | Eb3 Ab3 C4 Eb4 | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 2 | 1 | left | Ab1 Ab2 | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
-| 2 | 2 | right | F3 Ab3 Db4 F4 | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 2 | 2 | left | Db1 Db2 | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
-| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | Db3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 | drop doubled octave, lowest note early | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
-| 2 | 3 | left | Eb1 Eb2 | Eb1 | Db3 Eb3 G3 C4 Eb4 | — | Db3 G3 C4 Eb4 | drop doubled octave | drop Eb2: Left out Eb2, which doubles another note an octave away. That note still sounds. |
-| 2 | 4 | right | C3 Eb3 Ab3 C4 | Eb3 Ab3 C4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 2 | 4 | left | Ab1 Ab2 | Ab1 | C3 Eb3 Ab3 C4 | — | Eb3 Ab3 C4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
-| 3 | 1 | right | D3 F3 B3 D4 | F3 B3 D4 | G1 G2 | — | G1 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
-| 3 | 1 | left | G1 G2 | G1 | D3 F3 B3 D4 | — | F3 B3 D4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 3 | 2 | right | E3 G3 Bb3 C4 E4 | G3 Bb3 C4 E4 | C1 C2 | — | C1 | drop doubled octave | drop E3: Left out E3, which doubles another note an octave away. That note still sounds. |
-| 3 | 2 | left | C1 C2 | C1 | E3 G3 Bb3 C4 E4 | — | G3 Bb3 C4 E4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
-| 3 | 3 | right | Ab3 C4 G4 | Ab3 C4 G4 | F1 F2 | — | F1 | lowest note early | Ab3 early: Take Ab3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
-| 3 | 3 | left | F1 F2 | F1 | Ab3 C4 G4 | — | Ab3 C4 G4 | drop doubled octave | drop F2: Left out F2, which doubles another note an octave away. That note still sounds. |
-| 3 | 4 | left | C2 C3 | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 4 | 1 | left | D2 A2 D3 | D2 A2 | Gb3 C4 D4 | — | Gb3 C4 D4 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
-| 4 | 2 | right | G3 B3 D4 G4 | B3 D4 G4 | G1 G2 | — | G1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 4 | 2 | left | G1 G2 | G1 | G3 B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 4 | 3 | left | D1 D2 | D1 | C4 D4 Gb4 B4 | — | C4 D4 Gb4 B4 | drop doubled octave | drop D2: Left out D2, which doubles another note an octave away. That note still sounds. |
-| 4 | 4 | left | G1 G2 | G1 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 5 | 1 | right | Eb4 G4 Eb5 | G4 Eb5 | C2 C3 | — | C2 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
-| 5 | 1 | left | C2 C3 | C2 | Eb4 G4 Eb5 | — | G4 Eb5 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 5 | 2 | right | Eb4 Ab4 Eb5 | Ab4 Eb5 | C3 C4 | — | C3 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2 | left | C3 C4 | C3 | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 5 | 3 | right | D4 Ab4 D5 | Ab4 D5 | B2 B3 | — | B2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 5 | 3 | left | B2 B3 | B2 | D4 Ab4 D5 | — | Ab4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 5 | 4 | right | D4 G4 D5 | G4 D5 | Bb2 Bb3 | — | Bb2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 5 | 4 | left | Bb2 Bb3 | Bb2 | D4 G4 D5 | — | G4 D5 | drop doubled octave | drop Bb3: Left out Bb3, which doubles another note an octave away. That note still sounds. |
-| 6 | 1 | right | C4 G4 C5 | G4 C5 | A2 A3 | — | A2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 6 | 1 | left | A2 A3 | A2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 6 | 2 | right | C4 D4 Gb4 D5 | Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 | octave shift, drop doubled octave | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 6 | 2 | left | Ab2 Ab3 | Ab2 | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | G2 G3 | G2 | D4 G4 B4 | — | D4 G4 B4 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 6 | 4 | left | F2 F3 | F2 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 7 | 1 | right | C4 G4 C5 | G4 C5 | Eb2 Eb3 | — | Eb2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 7 | 1 | left | Eb2 Eb3 | Eb2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 7 | 2 | right | Ab3 C4 Ab4 | C4 Ab4 | F2 F3 | — | F2 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
-| 7 | 2 | left | F2 F3 | F2 | Ab3 C4 Ab4 | — | C4 Ab4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | right | G3 D4 G4 | D4 G4 | B1 B2 | — | B1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | B1 B2 | B1 | G3 D4 G4 | — | D4 G4 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
-| 7 | 4 | left | C2 C3 | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 8 | 1 | right | Eb3 Ab3 C4 Eb4 | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 8 | 1 | left | Ab1 Ab2 | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
-| 8 | 2 | right | F3 Ab3 Db4 F4 | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 8 | 2 | left | Db1 Db2 | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
-| 8 | 3 | left | G1 G2 | G1 | F3 G3 B3 Eb4 | — | F3 G3 B3 Eb4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 8 | 4 | left | C1 C2 | C1 | Eb3 G3 C4 | — | Eb3 G3 C4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
-| 9 | 1 | right | Eb4 G4 Eb5 | G4 Eb5 | C2 C3 | — | C2 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
-| 9 | 1 | left | C2 C3 | C2 | Eb4 G4 Eb5 | — | G4 Eb5 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 9 | 2 | right | Eb4 Ab4 Eb5 | Ab4 Eb5 | C3 C4 | — | C3 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
-| 9 | 2 | left | C3 C4 | C3 | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 9 | 3 | right | D4 Ab4 D5 | Ab4 D5 | B2 B3 | — | B2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 9 | 3 | left | B2 B3 | B2 | D4 Ab4 D5 | — | Ab4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 9 | 4 | right | D4 G4 D5 | G4 D5 | Bb2 Bb3 | — | Bb2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 9 | 4 | left | Bb2 Bb3 | Bb2 | D4 G4 D5 | — | G4 D5 | drop doubled octave | drop Bb3: Left out Bb3, which doubles another note an octave away. That note still sounds. |
-| 10 | 1 | right | C4 G4 C5 | G4 C5 | A2 A3 | — | A2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 10 | 1 | left | A2 A3 | A2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 10 | 2 | right | C4 D4 Gb4 D5 | Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 | octave shift, drop doubled octave | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 10 | 2 | left | Ab2 Ab3 | Ab2 | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
-| 10 | 3 | left | G2 G3 | G2 | D4 G4 B4 | — | D4 G4 B4 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 10 | 4 | left | F2 F3 | F2 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 11 | 1 | right | C4 G4 C5 | G4 C5 | Eb2 Eb3 | — | Eb2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 11 | 1 | left | Eb2 Eb3 | Eb2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | right | Ab3 C4 Ab4 | C4 Ab4 | F2 F3 | — | F2 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | left | F2 F3 | F2 | Ab3 C4 Ab4 | — | C4 Ab4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 11 | 3 | right | G3 D4 G4 | D4 G4 | B1 B2 | — | B1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 11 | 3 | left | B1 B2 | B1 | G3 D4 G4 | — | D4 G4 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
-| 11 | 4 | left | C2 C3 | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 12 | 1 | right | Eb3 Ab3 C4 Eb4 | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
-| 12 | 1 | left | Ab1 Ab2 | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
-| 12 | 2 | right | F3 Ab3 Db4 F4 | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
-| 12 | 2 | left | Db1 Db2 | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
-| 12 | 3 | left | G1 G2 | G1 | F3 G3 B3 Eb4 | — | F3 G3 B3 Eb4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
-| 12 | 4 | left | C1 C2 | C1 | Eb3 G3 C4 | — | Eb3 G3 C4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
-| 13 | 1 | right | C4 Eb4 G4 C5 | Eb4 G4 C5 | C3 G3 | — | C3 G3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | right | G3 C4 Eb4 G4 | — | C4 Eb4 G4 | C2 C3 | — | C2 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 1 | 1 | left | C2 C3 | — | C2 | G3 C4 Eb4 G4 | — | C4 Eb4 G4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 1 | 2 | right | Ab3 C4 Eb4 Ab4 | — | C4 Eb4 Ab4 | F1 F2 | — | F1 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
+| 1 | 2 | left | F1 F2 | — | F1 | Ab3 C4 Eb4 Ab4 | — | C4 Eb4 Ab4 | drop doubled octave | drop F2: Left out F2, which doubles another note an octave away. That note still sounds. |
+| 1 | 3 | right | G3 B3 Eb4 G4 | — | B3 Eb4 G4 | G1 G2 | — | G1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 1 | 3 | left | G1 G2 | — | G1 | G3 B3 Eb4 G4 | — | B3 Eb4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 1 | 4 | right | Eb3 G3 C4 Eb4 | — | G3 C4 Eb4 | C2 G2 C3 | — | C2 G2 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 1 | 4 | left | C2 G2 C3 | — | C2 G2 | Eb3 G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 2 | 1 | right | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 2 | 1 | left | Ab1 Ab2 | — | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
+| 2 | 2 | right | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 2 | 2 | left | Db1 Db2 | — | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
+| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | Db3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 | drop doubled octave, lowest note early | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
+| 2 | 3 | left | Eb1 Eb2 | — | Eb1 | Db3 Eb3 G3 C4 Eb4 | — | Db3 G3 C4 Eb4 | drop doubled octave | drop Eb2: Left out Eb2, which doubles another note an octave away. That note still sounds. |
+| 2 | 3.75 | right | Bb3 Db4 | Db3 Eb3 G3 | Bb3 Db4 | — | Eb1 Eb2 | — | release held note to pedal | release Db3 to pedal: Release Db3 on beat 3.75 and hold it with the pedal. |
+| 2 | 4 | right | C3 Eb3 Ab3 C4 | — | Eb3 Ab3 C4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 2 | 4 | left | Ab1 Ab2 | — | Ab1 | C3 Eb3 Ab3 C4 | — | Eb3 Ab3 C4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
+| 3 | 1 | right | D3 F3 B3 D4 | — | F3 B3 D4 | G1 G2 | — | G1 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
+| 3 | 1 | left | G1 G2 | — | G1 | D3 F3 B3 D4 | — | F3 B3 D4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 3 | 2 | right | E3 G3 Bb3 C4 E4 | — | G3 Bb3 C4 E4 | C1 C2 | — | C1 | drop doubled octave | drop E3: Left out E3, which doubles another note an octave away. That note still sounds. |
+| 3 | 2 | left | C1 C2 | — | C1 | E3 G3 Bb3 C4 E4 | — | G3 Bb3 C4 E4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
+| 3 | 3 | right | Ab3 C4 G4 | — | Ab3 C4 G4 | F1 F2 | — | F1 | lowest note early | Ab3 early: Take Ab3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
+| 3 | 3 | left | F1 F2 | — | F1 | Ab3 C4 G4 | — | Ab3 C4 G4 | drop doubled octave | drop F2: Left out F2, which doubles another note an octave away. That note still sounds. |
+| 3 | 4 | left | C2 C3 | — | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 4 | 1 | left | D2 A2 D3 | — | D2 A2 | Gb3 C4 D4 | — | Gb3 C4 D4 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
+| 4 | 2 | right | G3 B3 D4 G4 | — | B3 D4 G4 | G1 G2 | — | G1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 4 | 2 | left | G1 G2 | — | G1 | G3 B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 4 | 3 | left | D1 D2 | — | D1 | C4 D4 Gb4 B4 | — | C4 D4 Gb4 B4 | drop doubled octave | drop D2: Left out D2, which doubles another note an octave away. That note still sounds. |
+| 4 | 4 | left | G1 G2 | — | G1 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 5 | 1 | right | Eb4 G4 Eb5 | — | G4 Eb5 | C2 C3 | — | C2 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
+| 5 | 1 | left | C2 C3 | — | C2 | Eb4 G4 Eb5 | — | G4 Eb5 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 5 | 2 | right | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | C3 C4 | — | C3 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
+| 5 | 2 | left | C3 C4 | — | C3 | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 5 | 3 | right | D4 Ab4 D5 | — | Ab4 D5 | B2 B3 | — | B2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 5 | 3 | left | B2 B3 | — | B2 | D4 Ab4 D5 | — | Ab4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 5 | 4 | right | D4 G4 D5 | — | G4 D5 | Bb2 Bb3 | — | Bb2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 5 | 4 | left | Bb2 Bb3 | — | Bb2 | D4 G4 D5 | — | G4 D5 | drop doubled octave | drop Bb3: Left out Bb3, which doubles another note an octave away. That note still sounds. |
+| 6 | 1 | right | C4 G4 C5 | — | G4 C5 | A2 A3 | — | A2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 6 | 1 | left | A2 A3 | — | A2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 6 | 2 | right | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 | octave shift, drop doubled octave | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 6 | 2 | left | Ab2 Ab3 | — | Ab2 | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
+| 6 | 3 | left | G2 G3 | — | G2 | D4 G4 B4 | — | D4 G4 B4 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 6 | 4 | left | F2 F3 | — | F2 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 7 | 1 | right | C4 G4 C5 | — | G4 C5 | Eb2 Eb3 | — | Eb2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 7 | 1 | left | Eb2 Eb3 | — | Eb2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 7 | 2 | right | Ab3 C4 Ab4 | — | C4 Ab4 | F2 F3 | — | F2 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
+| 7 | 2 | left | F2 F3 | — | F2 | Ab3 C4 Ab4 | — | C4 Ab4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | right | G3 D4 G4 | — | D4 G4 | B1 B2 | — | B1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | left | B1 B2 | — | B1 | G3 D4 G4 | — | D4 G4 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
+| 7 | 4 | left | C2 C3 | — | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 8 | 1 | right | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 8 | 1 | left | Ab1 Ab2 | — | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
+| 8 | 2 | right | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 8 | 2 | left | Db1 Db2 | — | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
+| 8 | 3 | left | G1 G2 | — | G1 | F3 G3 B3 Eb4 | — | F3 G3 B3 Eb4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 8 | 4 | left | C1 C2 | — | C1 | Eb3 G3 C4 | — | Eb3 G3 C4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
+| 9 | 1 | right | Eb4 G4 Eb5 | — | G4 Eb5 | C2 C3 | — | C2 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
+| 9 | 1 | left | C2 C3 | — | C2 | Eb4 G4 Eb5 | — | G4 Eb5 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 9 | 2 | right | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | C3 C4 | — | C3 | drop doubled octave | drop Eb4: Left out Eb4, which doubles another note an octave away. That note still sounds. |
+| 9 | 2 | left | C3 C4 | — | C3 | Eb4 Ab4 Eb5 | — | Ab4 Eb5 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 9 | 3 | right | D4 Ab4 D5 | — | Ab4 D5 | B2 B3 | — | B2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 9 | 3 | left | B2 B3 | — | B2 | D4 Ab4 D5 | — | Ab4 D5 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 9 | 4 | right | D4 G4 D5 | — | G4 D5 | Bb2 Bb3 | — | Bb2 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 9 | 4 | left | Bb2 Bb3 | — | Bb2 | D4 G4 D5 | — | G4 D5 | drop doubled octave | drop Bb3: Left out Bb3, which doubles another note an octave away. That note still sounds. |
+| 10 | 1 | right | C4 G4 C5 | — | G4 C5 | A2 A3 | — | A2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 10 | 1 | left | A2 A3 | — | A2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 10 | 2 | right | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 | octave shift, drop doubled octave | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 10 | 2 | left | Ab2 Ab3 | — | Ab2 | C4 D4 Gb4 D5 | — | Gb4 C5 D5 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
+| 10 | 3 | left | G2 G3 | — | G2 | D4 G4 B4 | — | D4 G4 B4 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 10 | 4 | left | F2 F3 | — | F2 | B3 D4 G4 | — | B3 D4 G4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 11 | 1 | right | C4 G4 C5 | — | G4 C5 | Eb2 Eb3 | — | Eb2 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 11 | 1 | left | Eb2 Eb3 | — | Eb2 | C4 G4 C5 | — | G4 C5 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 11 | 2 | right | Ab3 C4 Ab4 | — | C4 Ab4 | F2 F3 | — | F2 | drop doubled octave | drop Ab3: Left out Ab3, which doubles another note an octave away. That note still sounds. |
+| 11 | 2 | left | F2 F3 | — | F2 | Ab3 C4 Ab4 | — | C4 Ab4 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 11 | 3 | right | G3 D4 G4 | — | D4 G4 | B1 B2 | — | B1 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 11 | 3 | left | B1 B2 | — | B1 | G3 D4 G4 | — | D4 G4 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
+| 11 | 4 | left | C2 C3 | — | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 12 | 1 | right | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 12 | 1 | left | Ab1 Ab2 | — | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
+| 12 | 2 | right | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
+| 12 | 2 | left | Db1 Db2 | — | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
+| 12 | 3 | left | G1 G2 | — | G1 | F3 G3 B3 Eb4 | — | F3 G3 B3 Eb4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
+| 12 | 4 | left | C1 C2 | — | C1 | Eb3 G3 C4 | — | Eb3 G3 C4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
+| 13 | 1 | right | C4 Eb4 G4 C5 | — | Eb4 G4 C5 | C3 G3 | — | C3 G3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
 
 ### 18.0 cm span
 
 3 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | Db3 Eb3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 Eb2 | lowest note early | Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
-| 6 | 2 | right | C4 D4 Gb4 D5 | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
-| 10 | 2 | right | C4 D4 Gb4 D5 | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | Db3 Eb3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 Eb2 | lowest note early | Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
+| 6 | 2 | right | C4 D4 Gb4 D5 | — | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
+| 10 | 2 | right | C4 D4 Gb4 D5 | — | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
 
 ### 20.1 cm span
 
@@ -277,161 +348,216 @@ File: `public/samples/rachmaninoff-op3-no2.xml`. Bars 1–13. Note names use sha
 
 ### 15.0 cm span
 
-142 chords changed.
+143 chords changed.
 
-| Bar | Beat | Hand | Original notes | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 1 | 2 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 2 | 1 | left | C#1 C#2 | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
-| 3 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 3 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 3 | 2 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 3 | 2 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | C#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 3 | 2.5 | right | D#4 A#4 D#5 | A#4 D#5 | G3 A#3 G4 | C#1 C#2 | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 3 | 2.5 | left | G3 A#3 G4 | G3 A#3 | D#4 A#4 D#5 | C#3 | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 3 | 3 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 3 | 3.5 | right | D4 A4 D5 | A4 D5 | F#3 C4 F#4 | A1 A2 | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 3 | 3.5 | left | F#3 C4 F#4 | F#3 C4 | D4 A4 D5 | A3 | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 3 | 4 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 3 | 4.5 | right | C4 F#4 C5 | F#4 C5 | D#3 F#3 D#4 | G#1 G#2 | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 3 | 4.5 | left | D#3 F#3 D#4 | D#3 F#3 | C4 F#4 C5 | G#3 | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 4 | 1 | left | C#1 C#2 | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
-| 4 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 4 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 4 | 2 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 4 | 2 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | C#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 4 | 2.5 | right | D#4 A#4 D#5 | A#4 D#5 | G3 A#3 G4 | C#1 C#2 | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 4 | 2.5 | left | G3 A#3 G4 | G3 A#3 | D#4 A#4 D#5 | C#3 | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 4 | 3 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 4 | 3.5 | right | D4 A4 D5 | A4 D5 | F#3 C4 F#4 | A1 A2 | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 4 | 3.5 | left | F#3 C4 F#4 | F#3 C4 | D4 A4 D5 | A3 | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 4 | 4 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 4 | 4.5 | right | C4 F#4 C5 | F#4 C5 | D#3 F#3 D#4 | G#1 G#2 | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 4 | 4.5 | left | D#3 F#3 D#4 | D#3 F#3 | C4 F#4 C5 | G#3 | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 1 | left | C#1 C#2 | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
-| 5 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2 | right | G#4 C#5 G#5 | C#5 G#5 | B3 C#4 B4 | C#1 C#2 | B3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2 | left | B3 C#4 B4 | B3 C#4 | G#4 C#5 G#5 | C#3 | C#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2.5 | right | F#4 C#5 F#5 | C#5 F#5 | A3 C#4 A4 | C#1 C#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 2.5 | left | A3 C#4 A4 | A3 C#4 | F#4 C#5 F#5 | C#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 5 | 3 | left | C2 C3 | C2 | C4 | — | C4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
-| 5 | 3.5 | right | E4 A4 E5 | A4 E5 | F#3 A3 F#4 | C2 C3 | F#3 A3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 5 | 3.5 | left | F#3 A3 F#4 | F#3 A3 | E4 A4 E5 | C4 | A4 E5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 4 | left | B1 B2 | B1 | B3 | — | B3 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
-| 5 | 4.5 | right | D#4 A4 D#5 | A4 D#5 | F#3 A3 F#4 | B1 B2 | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 5 | 4.5 | left | F#3 A3 F#4 | F#3 A3 | D#4 A4 D#5 | B3 | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 6 | 1 | left | E1 E2 | E1 | E3 | — | E3 | drop doubled octave | drop E2: Left out E2, which doubles another note an octave away. That note still sounds. |
-| 6 | 1.5 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | E1 E2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 6 | 1.5 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | E3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 6 | 2 | right | B4 E5 B5 | E5 B5 | D#4 E4 D#5 | E1 E2 | D#4 E4 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
-| 6 | 2 | left | D#4 E4 D#5 | D#4 E4 | B4 E5 B5 | E3 | E5 B5 | drop doubled octave | drop D#5: Left out D#5, which doubles another note an octave away. That note still sounds. |
-| 6 | 2.5 | right | A4 E5 A5 | E5 A5 | C#4 E4 C#5 | E1 E2 | C#4 E4 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 6 | 2.5 | left | C#4 E4 C#5 | C#4 E4 | A4 E5 A5 | E3 | E5 A5 | drop doubled octave | drop C#5: Left out C#5, which doubles another note an octave away. That note still sounds. |
-| 6 | 3 | left | E2 E3 | E2 | E4 | — | E4 | drop doubled octave | drop E3: Left out E3, which doubles another note an octave away. That note still sounds. |
-| 6 | 3.5 | right | G#4 C#5 G#5 | C#5 G#5 | A#3 C#4 A#4 | E2 E3 | A#3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 6 | 3.5 | left | A#3 C#4 A#4 | A#3 C#4 | G#4 C#5 G#5 | E4 | C#5 G#5 | drop doubled octave | drop A#4: Left out A#4, which doubles another note an octave away. That note still sounds. |
-| 6 | 4 | left | D#2 D#3 | D#2 | D#4 | — | D#4 | drop doubled octave | drop D#3: Left out D#3, which doubles another note an octave away. That note still sounds. |
-| 6 | 4.5 | right | G4 C#5 G5 | C#5 G5 | A#3 C#4 A#4 | D#2 D#3 | A#3 C#4 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 6 | 4.5 | left | A#3 C#4 A#4 | A#3 C#4 | G4 C#5 G5 | D#4 | C#5 G5 | drop doubled octave | drop A#4: Left out A#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 1 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 7 | 1.5 | right | G#4 D#5 G#5 | D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 1.5 | left | B3 D#4 B4 | B3 D#4 | G#4 D#5 G#5 | G#3 | D#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
-| 7 | 2 | right | A4 E5 A5 | E5 A5 | C#4 E4 C#5 | G#1 G#2 | C#4 E4 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 7 | 2 | left | C#4 E4 C#5 | C#4 E4 | A4 E5 A5 | G#3 | E5 A5 | drop doubled octave | drop C#5: Left out C#5, which doubles another note an octave away. That note still sounds. |
-| 7 | 2.5 | right | F#4 C#5 F#5 | C#5 F#5 | A3 C#4 A4 | G#1 G#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 2.5 | left | A3 C#4 A4 | A3 C#4 | F#4 C#5 F#5 | G#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | right | G#4 D#5 G#5 | D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3 | left | B3 D#4 B4 | B3 D#4 | G#4 D#5 G#5 | G#3 | D#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3.5 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 7 | 3.5 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | G#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 4 | right | F#4 C#5 F#5 | C#5 F#5 | A3 C#4 A4 | G#1 G#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 4 | left | A3 C#4 A4 | A3 C#4 | F#4 C#5 F#5 | G#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 7 | 4.5 | right | D#4 A4 D#5 | A4 D#5 | F#3 A3 F#4 | G#1 G#2 | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 7 | 4.5 | left | F#3 A3 F#4 | F#3 A3 | D#4 A4 D#5 | G#3 | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 1 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 8 | 1 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | G#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 1.5 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 8 | 1.5 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 2 | right | F#4 C#5 F#5 | C#5 F#5 | A3 C#4 A4 | — | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 2 | left | A3 C#4 A4 | A3 C#4 | F#4 C#5 F#5 | — | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 8 | 2.5 | right | D#4 A4 D#5 | A4 D#5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 2.5 | left | F#3 A3 F#4 | F#3 A3 | D#4 A4 D#5 | — | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 3 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 8 | 3 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 3.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 3.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 8 | 4 | right | D#4 A4 D#5 | A4 D#5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 4 | left | F#3 A3 F#4 | F#3 A3 | D#4 A4 D#5 | — | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 8 | 4.5 | right | C4 F#4 C5 | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 8 | 4.5 | left | D#3 F#3 D#4 | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 1 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 1 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 9 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 9 | 2 | right | E4 B4 E5 | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 9 | 2 | left | G#3 B3 G#4 | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 2.5 | right | D#4 A#4 D#5 | A#4 D#5 | G3 A#3 G4 | — | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 2.5 | left | G3 A#3 G4 | G3 A#3 | D#4 A#4 D#5 | — | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
-| 9 | 3 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 9 | 3.5 | right | D4 A4 D5 | A4 D5 | F#3 C4 F#4 | A1 A2 | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 9 | 3.5 | left | F#3 C4 F#4 | F#3 C4 | D4 A4 D5 | A3 | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 9 | 4 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 9 | 4.5 | right | C4 F#4 C5 | F#4 C5 | D#3 F#3 D#4 | G#1 G#2 | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 9 | 4.5 | left | D#3 F#3 D#4 | D#3 F#3 | C4 F#4 C5 | G#3 | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 10 | 1 | left | C#1 C#2 | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
-| 10 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 10 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 10 | 2 | right | G#4 C#5 G#5 | C#5 G#5 | B3 C#4 B4 | C#1 C#2 | B3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
-| 10 | 2 | left | B3 C#4 B4 | B3 C#4 | G#4 C#5 G#5 | C#3 | C#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
-| 10 | 2.5 | right | F#4 C#5 F#5 | C#5 F#5 | A3 C#4 A4 | C#1 C#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 10 | 2.5 | left | A3 C#4 A4 | A3 C#4 | F#4 C#5 F#5 | C#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
-| 10 | 3 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 10 | 3.5 | right | E4 A4 E5 | A4 E5 | F#3 C4 F#4 | A1 A2 | F#3 C4 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 10 | 3.5 | left | F#3 C4 F#4 | F#3 C4 | E4 A4 E5 | A3 | A4 E5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 10 | 4 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
-| 10 | 4.5 | right | C4 F#4 C5 | F#4 C5 | D#3 F#3 D#4 | G#1 G#2 | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
-| 10 | 4.5 | left | D#3 F#3 D#4 | D#3 F#3 | C4 F#4 C5 | G#3 | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
-| 11 | 1 | left | C#2 C#3 | C#2 | C#3 | — | C#3 | drop doubled octave | drop C#3: Left out C#3, which doubles another note an octave away. That note still sounds. |
-| 11 | 1.5 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 11 | 1.5 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | right | D4 A4 D5 | A4 D5 | F#3 A3 F#4 | C#2 C#3 | F#3 A3 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 11 | 2 | left | F#3 A3 F#4 | F#3 A3 | D4 A4 D5 | C#3 | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
-| 11 | 2.5 | right | B3 F#4 B4 | F#4 B4 | D3 F#3 D4 | C#2 C#3 | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 11 | 2.5 | left | D3 F#3 D4 | D3 F#3 | B3 F#4 B4 | C#3 | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 11 | 3 | right | C#4 G#4 C#5 | G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 11 | 3 | left | E3 G#3 E4 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 11 | 3.5 | right | A3 E4 A4 | E4 A4 | C#3 E3 C#4 | C#2 C#3 | C#3 E3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 11 | 3.5 | left | C#3 E3 C#4 | C#3 E3 | A3 E4 A4 | C#3 | E4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 11 | 4 | right | B3 F#4 B4 | F#4 B4 | D3 F#3 D4 | C#2 C#3 | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 11 | 4 | left | D3 F#3 D4 | D3 F#3 | B3 F#4 B4 | C#3 | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 11 | 4.5 | right | G#3 D4 G#4 | D4 G#4 | B2 F#3 B3 | C#2 C#3 | B2 F#3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
-| 11 | 4.5 | left | B2 F#3 B3 | B2 F#3 | G#3 D4 G#4 | C#3 | D4 G#4 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 12 | 1 | right | A3 F#4 A4 | F#4 A4 | C#3 F#3 C#4 | C#2 C#3 | C#3 F#3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 12 | 1 | left | C#3 F#3 C#4 | C#3 F#3 | A3 F#4 A4 | C#3 | F#4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 12 | 1.5 | right | A3 F#4 A4 | F#4 A4 | C#3 F#3 C#4 | — | C#3 F#3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 12 | 1.5 | left | C#3 F#3 C#4 | C#3 F#3 | A3 F#4 A4 | — | F#4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 12 | 2 | right | C#4 F#4 C#5 | F#4 C#5 | E3 F#3 E4 | — | E3 F#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
-| 12 | 2 | left | E3 F#3 E4 | E3 F#3 | C#4 F#4 C#5 | — | F#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 12 | 2.5 | right | B3 F#4 B4 | F#4 B4 | D3 F#3 D4 | — | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
-| 12 | 2.5 | left | D3 F#3 D4 | D3 F#3 | B3 F#4 B4 | — | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
-| 12 | 3 | left | G2 G3 | G2 | G3 | — | G3 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
-| 12 | 3.5 | right | A3 E4 A4 | E4 A4 | E3 C#4 | G2 G3 | E3 C#4 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
-| 12 | 4 | left | G#2 G#3 | G#2 | G#3 | — | G#3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
-| 12 | 4.5 | right | G#3 D#4 G#4 | D#4 G#4 | D#3 F#3 C4 | G#2 G#3 | D#3 F#3 C4 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
-| 13 | 1 | left | C#2 C#3 | C#2 | C#3 | — | C#3 | drop doubled octave | drop C#3: Left out C#3, which doubles another note an octave away. That note still sounds. |
-| 13 | 3 | left | A1 A2 | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
-| 13 | 4 | left | G#1 G#2 | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 1 | 2 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 2 | 1 | left | C#1 C#2 | — | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
+| 3 | 1.5 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave, release held note to pedal | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 3 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. |
+| 3 | 2 | right | E4 B4 E5 | C#3 | B4 E5 | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 3 | 2 | left | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | E4 B4 E5 | C#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 3 | 2.5 | right | D#4 A#4 D#5 | C#3 | A#4 D#5 | G3 A#3 G4 | C#1 C#2 | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 3 | 2.5 | left | G3 A#3 G4 | C#1 C#2 | G3 A#3 | D#4 A#4 D#5 | C#3 | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 3 | 3 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 3 | 3.5 | right | D4 A4 D5 | — | A4 D5 | F#3 C4 F#4 | — | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 3 | 3.5 | left | F#3 C4 F#4 | — | F#3 C4 | D4 A4 D5 | — | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 3 | 4 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 3 | 4.5 | right | C4 F#4 C5 | — | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 3 | 4.5 | left | D#3 F#3 D#4 | — | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 4 | 1 | left | C#1 C#2 | — | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
+| 4 | 1.5 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave, release held note to pedal | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. |
+| 4 | 2 | right | E4 B4 E5 | C#3 | B4 E5 | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 4 | 2 | left | G#3 B3 G#4 | C#1 C#2 | G#3 B3 | E4 B4 E5 | C#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 4 | 2.5 | right | D#4 A#4 D#5 | C#3 | A#4 D#5 | G3 A#3 G4 | C#1 C#2 | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 4 | 2.5 | left | G3 A#3 G4 | C#1 C#2 | G3 A#3 | D#4 A#4 D#5 | C#3 | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 4 | 3 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 4 | 3.5 | right | D4 A4 D5 | — | A4 D5 | F#3 C4 F#4 | — | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 4 | 3.5 | left | F#3 C4 F#4 | — | F#3 C4 | D4 A4 D5 | — | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 4 | 4 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 4 | 4.5 | right | C4 F#4 C5 | — | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 4 | 4.5 | left | D#3 F#3 D#4 | — | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 5 | 1 | left | C#1 C#2 | — | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
+| 5 | 1.5 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave, release held note to pedal | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. |
+| 5 | 2 | right | G#4 C#5 G#5 | C#3 | C#5 G#5 | B3 C#4 B4 | C#1 C#2 | B3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 5 | 2 | left | B3 C#4 B4 | C#1 C#2 | B3 C#4 | G#4 C#5 G#5 | C#3 | C#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
+| 5 | 2.5 | right | F#4 C#5 F#5 | C#3 | C#5 F#5 | A3 C#4 A4 | C#1 C#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 5 | 2.5 | left | A3 C#4 A4 | C#1 C#2 | A3 C#4 | F#4 C#5 F#5 | C#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 5 | 3 | left | C2 C3 | — | C2 | C4 | — | C4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
+| 5 | 3.5 | right | E4 A4 E5 | — | A4 E5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 5 | 3.5 | left | F#3 A3 F#4 | — | F#3 A3 | E4 A4 E5 | — | A4 E5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 5 | 4 | left | B1 B2 | — | B1 | B3 | — | B3 | drop doubled octave | drop B2: Left out B2, which doubles another note an octave away. That note still sounds. |
+| 5 | 4.5 | right | D#4 A4 D#5 | — | A4 D#5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 5 | 4.5 | left | F#3 A3 F#4 | — | F#3 A3 | D#4 A4 D#5 | — | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 6 | 1 | left | E1 E2 | — | E1 | E3 | — | E3 | drop doubled octave | drop E2: Left out E2, which doubles another note an octave away. That note still sounds. |
+| 6 | 1.5 | right | E4 B4 E5 | E3 | B4 E5 | G#3 B3 G#4 | E1 E2 | G#3 B3 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release E3 to pedal: Release E3 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | left | G#3 B3 G#4 | E1 E2 | G#3 B3 | E4 B4 E5 | E3 | B4 E5 | drop doubled octave, release held note to pedal | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. release E1 to pedal: Release E1 on beat 1.5 and hold it with the pedal. |
+| 6 | 2 | right | B4 E5 B5 | E3 | E5 B5 | D#4 E4 D#5 | E1 E2 | D#4 E4 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
+| 6 | 2 | left | D#4 E4 D#5 | E1 E2 | D#4 E4 | B4 E5 B5 | E3 | E5 B5 | drop doubled octave | drop D#5: Left out D#5, which doubles another note an octave away. That note still sounds. |
+| 6 | 2.5 | right | A4 E5 A5 | E3 | E5 A5 | C#4 E4 C#5 | E1 E2 | C#4 E4 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 6 | 2.5 | left | C#4 E4 C#5 | E1 E2 | C#4 E4 | A4 E5 A5 | E3 | E5 A5 | drop doubled octave | drop C#5: Left out C#5, which doubles another note an octave away. That note still sounds. |
+| 6 | 3 | left | E2 E3 | — | E2 | E4 | — | E4 | drop doubled octave | drop E3: Left out E3, which doubles another note an octave away. That note still sounds. |
+| 6 | 3.5 | right | G#4 C#5 G#5 | — | C#5 G#5 | A#3 C#4 A#4 | — | A#3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 6 | 3.5 | left | A#3 C#4 A#4 | — | A#3 C#4 | G#4 C#5 G#5 | — | C#5 G#5 | drop doubled octave | drop A#4: Left out A#4, which doubles another note an octave away. That note still sounds. |
+| 6 | 4 | left | D#2 D#3 | — | D#2 | D#4 | — | D#4 | drop doubled octave | drop D#3: Left out D#3, which doubles another note an octave away. That note still sounds. |
+| 6 | 4.5 | right | G4 C#5 G5 | — | C#5 G5 | A#3 C#4 A#4 | — | A#3 C#4 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 6 | 4.5 | left | A#3 C#4 A#4 | — | A#3 C#4 | G4 C#5 G5 | — | C#5 G5 | drop doubled octave | drop A#4: Left out A#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 1 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 7 | 1.5 | right | G#4 D#5 G#5 | G#3 | D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 | drop doubled octave, release held note to pedal | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. release G#3 to pedal: Release G#3 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | left | B3 D#4 B4 | G#1 G#2 | B3 D#4 | G#4 D#5 G#5 | G#3 | D#5 G#5 | drop doubled octave, release held note to pedal | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. release G#1 to pedal: Release G#1 on beat 1.5 and hold it with the pedal. |
+| 7 | 2 | right | A4 E5 A5 | G#3 | E5 A5 | C#4 E4 C#5 | G#1 G#2 | C#4 E4 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 7 | 2 | left | C#4 E4 C#5 | G#1 G#2 | C#4 E4 | A4 E5 A5 | G#3 | E5 A5 | drop doubled octave | drop C#5: Left out C#5, which doubles another note an octave away. That note still sounds. |
+| 7 | 2.5 | right | F#4 C#5 F#5 | G#3 | C#5 F#5 | A3 C#4 A4 | G#1 G#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 2.5 | left | A3 C#4 A4 | G#1 G#2 | A3 C#4 | F#4 C#5 F#5 | G#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | right | G#4 D#5 G#5 | G#3 | D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3 | left | B3 D#4 B4 | G#1 G#2 | B3 D#4 | G#4 D#5 G#5 | G#3 | D#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3.5 | right | E4 B4 E5 | G#3 | B4 E5 | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 7 | 3.5 | left | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | E4 B4 E5 | G#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 4 | right | F#4 C#5 F#5 | G#3 | C#5 F#5 | A3 C#4 A4 | G#1 G#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 4 | left | A3 C#4 A4 | G#1 G#2 | A3 C#4 | F#4 C#5 F#5 | G#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 7 | 4.5 | right | D#4 A4 D#5 | G#3 | A4 D#5 | F#3 A3 F#4 | G#1 G#2 | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 7 | 4.5 | left | F#3 A3 F#4 | G#1 G#2 | F#3 A3 | D#4 A4 D#5 | G#3 | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 1 | right | E4 B4 E5 | G#3 | B4 E5 | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 8 | 1 | left | G#3 B3 G#4 | G#1 G#2 | G#3 B3 | E4 B4 E5 | G#3 | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 1.5 | right | E4 B4 E5 | — | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 8 | 1.5 | left | G#3 B3 G#4 | — | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 2 | right | F#4 C#5 F#5 | — | C#5 F#5 | A3 C#4 A4 | — | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 2 | left | A3 C#4 A4 | — | A3 C#4 | F#4 C#5 F#5 | — | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 8 | 2.5 | right | D#4 A4 D#5 | — | A4 D#5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 2.5 | left | F#3 A3 F#4 | — | F#3 A3 | D#4 A4 D#5 | — | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 3 | right | E4 B4 E5 | — | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 8 | 3 | left | G#3 B3 G#4 | — | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 3.5 | right | C#4 G#4 C#5 | — | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 3.5 | left | E3 G#3 E4 | — | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 8 | 4 | right | D#4 A4 D#5 | — | A4 D#5 | F#3 A3 F#4 | — | F#3 A3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 4 | left | F#3 A3 F#4 | — | F#3 A3 | D#4 A4 D#5 | — | A4 D#5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 8 | 4.5 | right | C4 F#4 C5 | — | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 8 | 4.5 | left | D#3 F#3 D#4 | — | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 1 | right | C#4 G#4 C#5 | — | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 1 | left | E3 G#3 E4 | — | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 9 | 1.5 | right | C#4 G#4 C#5 | — | G#4 C#5 | E3 G#3 E4 | — | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 1.5 | left | E3 G#3 E4 | — | E3 G#3 | C#4 G#4 C#5 | — | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 9 | 2 | right | E4 B4 E5 | — | B4 E5 | G#3 B3 G#4 | — | G#3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 9 | 2 | left | G#3 B3 G#4 | — | G#3 B3 | E4 B4 E5 | — | B4 E5 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 2.5 | right | D#4 A#4 D#5 | — | A#4 D#5 | G3 A#3 G4 | — | G3 A#3 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 2.5 | left | G3 A#3 G4 | — | G3 A#3 | D#4 A#4 D#5 | — | A#4 D#5 | drop doubled octave | drop G4: Left out G4, which doubles another note an octave away. That note still sounds. |
+| 9 | 3 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 9 | 3.5 | right | D4 A4 D5 | — | A4 D5 | F#3 C4 F#4 | — | F#3 C4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 9 | 3.5 | left | F#3 C4 F#4 | — | F#3 C4 | D4 A4 D5 | — | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 9 | 4 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 9 | 4.5 | right | C4 F#4 C5 | — | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 9 | 4.5 | left | D#3 F#3 D#4 | — | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 10 | 1 | left | C#1 C#2 | — | C#1 | C#3 | — | C#3 | drop doubled octave | drop C#2: Left out C#2, which doubles another note an octave away. That note still sounds. |
+| 10 | 1.5 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 | drop doubled octave, release held note to pedal | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. |
+| 10 | 2 | right | G#4 C#5 G#5 | C#3 | C#5 G#5 | B3 C#4 B4 | C#1 C#2 | B3 C#4 | drop doubled octave | drop G#4: Left out G#4, which doubles another note an octave away. That note still sounds. |
+| 10 | 2 | left | B3 C#4 B4 | C#1 C#2 | B3 C#4 | G#4 C#5 G#5 | C#3 | C#5 G#5 | drop doubled octave | drop B4: Left out B4, which doubles another note an octave away. That note still sounds. |
+| 10 | 2.5 | right | F#4 C#5 F#5 | C#3 | C#5 F#5 | A3 C#4 A4 | C#1 C#2 | A3 C#4 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 10 | 2.5 | left | A3 C#4 A4 | C#1 C#2 | A3 C#4 | F#4 C#5 F#5 | C#3 | C#5 F#5 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
+| 10 | 3 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 10 | 3.5 | right | E4 A4 E5 | — | A4 E5 | F#3 C4 F#4 | — | F#3 C4 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 10 | 3.5 | left | F#3 C4 F#4 | — | F#3 C4 | E4 A4 E5 | — | A4 E5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 10 | 4 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
+| 10 | 4.5 | right | C4 F#4 C5 | — | F#4 C5 | D#3 F#3 D#4 | — | D#3 F#3 | drop doubled octave | drop C4: Left out C4, which doubles another note an octave away. That note still sounds. |
+| 10 | 4.5 | left | D#3 F#3 D#4 | — | D#3 F#3 | C4 F#4 C5 | — | F#4 C5 | drop doubled octave | drop D#4: Left out D#4, which doubles another note an octave away. That note still sounds. |
+| 11 | 1 | left | C#2 C#3 | — | C#2 | C#3 | — | C#3 | drop doubled octave | drop C#3: Left out C#3, which doubles another note an octave away. That note still sounds. |
+| 11 | 1.5 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 | drop doubled octave, release held note to pedal | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | left | E3 G#3 E4 | C#2 C#3 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave, release held note to pedal | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 11 | 2 | right | D4 A4 D5 | C#3 | A4 D5 | F#3 A3 F#4 | C#2 C#3 | F#3 A3 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 11 | 2 | left | F#3 A3 F#4 | C#2 C#3 | F#3 A3 | D4 A4 D5 | C#3 | A4 D5 | drop doubled octave | drop F#4: Left out F#4, which doubles another note an octave away. That note still sounds. |
+| 11 | 2.5 | right | B3 F#4 B4 | C#3 | F#4 B4 | D3 F#3 D4 | C#2 C#3 | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 11 | 2.5 | left | D3 F#3 D4 | C#2 C#3 | D3 F#3 | B3 F#4 B4 | C#3 | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 11 | 3 | right | C#4 G#4 C#5 | C#3 | G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 11 | 3 | left | E3 G#3 E4 | C#2 C#3 | E3 G#3 | C#4 G#4 C#5 | C#3 | G#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 11 | 3.5 | right | A3 E4 A4 | C#3 | E4 A4 | C#3 E3 C#4 | C#2 C#3 | C#3 E3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 11 | 3.5 | left | C#3 E3 C#4 | C#2 C#3 | C#3 E3 | A3 E4 A4 | C#3 | E4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 11 | 4 | right | B3 F#4 B4 | C#3 | F#4 B4 | D3 F#3 D4 | C#2 C#3 | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 11 | 4 | left | D3 F#3 D4 | C#2 C#3 | D3 F#3 | B3 F#4 B4 | C#3 | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 11 | 4.5 | right | G#3 D4 G#4 | C#3 | D4 G#4 | B2 F#3 B3 | C#2 C#3 | B2 F#3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| 11 | 4.5 | left | B2 F#3 B3 | C#2 C#3 | B2 F#3 | G#3 D4 G#4 | C#3 | D4 G#4 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 12 | 1 | right | A3 F#4 A4 | C#3 | F#4 A4 | C#3 F#3 C#4 | C#2 C#3 | C#3 F#3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 12 | 1 | left | C#3 F#3 C#4 | C#2 C#3 | C#3 F#3 | A3 F#4 A4 | C#3 | F#4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 12 | 1.5 | right | A3 F#4 A4 | — | F#4 A4 | C#3 F#3 C#4 | — | C#3 F#3 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 12 | 1.5 | left | C#3 F#3 C#4 | — | C#3 F#3 | A3 F#4 A4 | — | F#4 A4 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 12 | 2 | right | C#4 F#4 C#5 | — | F#4 C#5 | E3 F#3 E4 | — | E3 F#3 | drop doubled octave | drop C#4: Left out C#4, which doubles another note an octave away. That note still sounds. |
+| 12 | 2 | left | E3 F#3 E4 | — | E3 F#3 | C#4 F#4 C#5 | — | F#4 C#5 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
+| 12 | 2.5 | right | B3 F#4 B4 | — | F#4 B4 | D3 F#3 D4 | — | D3 F#3 | drop doubled octave | drop B3: Left out B3, which doubles another note an octave away. That note still sounds. |
+| 12 | 2.5 | left | D3 F#3 D4 | — | D3 F#3 | B3 F#4 B4 | — | F#4 B4 | drop doubled octave | drop D4: Left out D4, which doubles another note an octave away. That note still sounds. |
+| 12 | 3 | left | G2 G3 | — | G2 | G3 | — | G3 | drop doubled octave | drop G3: Left out G3, which doubles another note an octave away. That note still sounds. |
+| 12 | 3.5 | right | A3 E4 A4 | — | E4 A4 | E3 C#4 | — | E3 C#4 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
+| 12 | 4 | left | G#2 G#3 | — | G#2 | G#3 | — | G#3 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| 12 | 4.5 | right | G#3 D#4 G#4 | — | D#4 G#4 | D#3 F#3 C4 | — | D#3 F#3 C4 | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
+| 13 | 1 | left | C#2 C#3 | — | C#2 | C#3 | — | C#3 | drop doubled octave | drop C#3: Left out C#3, which doubles another note an octave away. That note still sounds. |
+| 13 | 1.5 | right | E3 C#4 | C#3 | E3 C#4 | G#2 | C#2 C#3 | G#2 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 13 | 3 | left | A1 A2 | — | A1 | A3 | — | A3 | drop doubled octave | drop A2: Left out A2, which doubles another note an octave away. That note still sounds. |
+| 13 | 4 | left | G#1 G#2 | — | G#1 | G#3 | — | G#3 | drop doubled octave | drop G#2: Left out G#2, which doubles another note an octave away. That note still sounds. |
 
 ### 18.0 cm span
 
-No changes: every chord fits.
+15 chords changed.
+
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 3 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | right | E4 B4 E5 | E3 | E4 B4 E5 | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | release held note to pedal | release E3 to pedal: Release E3 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | left | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | E4 B4 E5 | E3 | E4 B4 E5 | release held note to pedal, release held note to pedal | release E1 to pedal: Release E1 on beat 1.5 and hold it with the pedal. release E2 to pedal: Release E2 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | right | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | release held note to pedal | release G#3 to pedal: Release G#3 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | left | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | release held note to pedal, release held note to pedal | release G#1 to pedal: Release G#1 on beat 1.5 and hold it with the pedal. release G#2 to pedal: Release G#2 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | left | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 13 | 2 | right | G#3 E4 | C#3 | G#3 E4 | B2 | C#2 C#3 | B2 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 2 and hold it with the pedal. |
 
 ### 20.1 cm span
 
-No changes: every chord fits.
+15 chords changed.
+
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 3 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | right | E4 B4 E5 | E3 | E4 B4 E5 | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | release held note to pedal | release E3 to pedal: Release E3 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | left | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | E4 B4 E5 | E3 | E4 B4 E5 | release held note to pedal, release held note to pedal | release E1 to pedal: Release E1 on beat 1.5 and hold it with the pedal. release E2 to pedal: Release E2 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | right | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | release held note to pedal | release G#3 to pedal: Release G#3 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | left | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | release held note to pedal, release held note to pedal | release G#1 to pedal: Release G#1 on beat 1.5 and hold it with the pedal. release G#2 to pedal: Release G#2 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | left | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 13 | 2 | right | G#3 E4 | C#3 | G#3 E4 | B2 | C#2 C#3 | B2 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 2 and hold it with the pedal. |
 
 ### 22.6 cm span
 
-No changes: every chord fits.
+15 chords changed.
+
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 3 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 4 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 5 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | right | E4 B4 E5 | E3 | E4 B4 E5 | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | release held note to pedal | release E3 to pedal: Release E3 on beat 1.5 and hold it with the pedal. |
+| 6 | 1.5 | left | G#3 B3 G#4 | E1 E2 | G#3 B3 G#4 | E4 B4 E5 | E3 | E4 B4 E5 | release held note to pedal, release held note to pedal | release E1 to pedal: Release E1 on beat 1.5 and hold it with the pedal. release E2 to pedal: Release E2 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | right | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | release held note to pedal | release G#3 to pedal: Release G#3 on beat 1.5 and hold it with the pedal. |
+| 7 | 1.5 | left | B3 D#4 B4 | G#1 G#2 | B3 D#4 B4 | G#4 D#5 G#5 | G#3 | G#4 D#5 G#5 | release held note to pedal, release held note to pedal | release G#1 to pedal: Release G#1 on beat 1.5 and hold it with the pedal. release G#2 to pedal: Release G#2 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 10 | 1.5 | left | E3 G#3 E4 | C#1 C#2 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal, release held note to pedal | release C#1 to pedal: Release C#1 on beat 1.5 and hold it with the pedal. release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | right | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 1.5 and hold it with the pedal. |
+| 11 | 1.5 | left | E3 G#3 E4 | C#2 C#3 | E3 G#3 E4 | C#4 G#4 C#5 | C#3 | C#4 G#4 C#5 | release held note to pedal | release C#2 to pedal: Release C#2 on beat 1.5 and hold it with the pedal. |
+| 11 | 2 | left | F#3 A3 F#4 | C#2 C#3 | F#3 A3 F#4 | D4 A4 D5 | C#3 | D4 A4 D5 | release held note to pedal | release C#3 to pedal: Release C#3 on beat 2 and hold it with the pedal. |

@@ -1,5 +1,4 @@
-import { useId, useRef } from 'react';
-import { ACCEPTED_EXTENSIONS } from '../score/loadScore.ts';
+import OpenFileButton from './OpenFileButton.tsx';
 import type { Sample } from '../views/samples.ts';
 
 type ScorePickerProps = {
@@ -14,8 +13,6 @@ type ScorePickerProps = {
 
 /** The built-in excerpts and a button to open a file from this computer. */
 export default function ScorePicker({ samples, currentSample, loading, error, onPickSample, onOpenFile }: ScorePickerProps) {
-  const id = useId();
-  const input = useRef<HTMLInputElement>(null);
   return (
     <div className="score-picker">
       <ul className="sample-list" aria-label="Built-in pieces">
@@ -35,24 +32,8 @@ export default function ScorePicker({ samples, currentSample, loading, error, on
           </li>
         ))}
       </ul>
-      <input
-        ref={input}
-        id={`${id}-file`}
-        className="visually-hidden"
-        type="file"
-        accept={ACCEPTED_EXTENSIONS.join(',')}
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={e => {
-          const file = e.target.files?.[0];
-          if (file) onOpenFile(file);
-          e.target.value = '';
-        }}
-      />
-      <button type="button" className="button-secondary open-file" onClick={() => input.current?.click()}>
-        Open MusicXML or MIDI
-      </button>
-      <p className="hint">.xml, .musicxml, .mxl, .mid or .midi. The file stays on this computer.</p>
+      <OpenFileButton className="button-secondary open-file" onOpenFile={onOpenFile} />
+      <p className="hint">.xml, .musicxml, .mxl, .mid or .midi.</p>
       {loading && (
         <p className="status" role="status">
           Opening {loading}…

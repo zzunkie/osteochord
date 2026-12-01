@@ -174,6 +174,41 @@ function paintHeads(heads: Map<string, Element[]>, colorOf: (id: string) => stri
   }
 }
 
+/** Room kept round a chosen chord when it is scrolled into view, in px: enough for the stitch mark under it. */
+const SCROLL_MARGIN = 40;
+
+type ScrollView = { top: number; left: number; height: number; width: number };
+
+/**
+ * Where to scroll the score so a chord's box is fully in sight, or null when
+ * it already is. `box` is relative to the score content; `content` and
+ * `scroller` are their rectangles on screen, so the padding between them is
+ * counted. A chord out of sight vertically is placed about a third of the way
+ * down, but never so low that its bottom is cut off.
+ */
+export function scrollTargetFor(
+  box: Box,
+  content: Pick<DOMRect, 'top' | 'left'>,
+  scroller: Pick<DOMRect, 'top' | 'left'>,
+  view: ScrollView,
+): { top?: number; left?: number } | null {
+  const offY = content.top - scroller.top + view.top;
+  const offX = content.left - scroller.left + view.left;
+  const top = offY + box.y - SCROLL_MARGIN;
+  const bottom = offY + box.y + box.height + SCROLL_MARGIN;
+  const left = offX + box.x - SCROLL_MARGIN;
+  const right = offX + box.x + box.width + SCROLL_MARGIN;
+  const out: { top?: number; left?: number } = {};
+  if (top < view.top || bottom > view.top + view.height) {
+    const third = offY + box.y - view.height / 3;
+    out.top = Math.max(0, Math.min(top, Math.max(third, bottom - view.height)));
+  }
+  if (left < view.left || right > view.left + view.width) {
+    out.left = Math.max(0, offX + box.x - view.width / 3);
+  }
+  return out.top === undefined && out.left === undefined ? null : out;
+}
+
 function zoomFor(width: number): number {
   if (width < 520) return 0.48;
   if (width < 820) return 0.62;
@@ -370,23 +405,29 @@ export default function ScoreViewer(props: ScoreViewerProps) {
     });
   }, [statusById, painted, xmlString]);
 
-  // Keep the chosen chord in view.
+  // Whether part of the score is below the visible part, so the viewer can say there is more to scroll to.
+  const [moreBelow, setMoreBelow] = useState(false);
+  const updateMore = useCallback(() => {
+    const el = scrollRef.current;
+    if (el) setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
+  }, []);
+  useEffect(updateMore, [updateMore, painted, roll, state]);
+
+  // Keep the chosen chord in view, with its stitch mark under it, inside the score area above the keyboard.
   useEffect(() => {
     const el = scrollRef.current;
+    const content = contentRef.current;
     const box = selectedId ? boxes.get(selectedId) : undefined;
-    if (!el || !box) return;
-    const top = box.y - 40;
-    const bottom = box.y + box.height + 40;
-    const left = box.x - 40;
-    const right = box.x + box.width + 40;
+    if (!el || !content || !box) return;
+    const target = scrollTargetFor(box, content.getBoundingClientRect(), el.getBoundingClientRect(), {
+      top: el.scrollTop,
+      left: el.scrollLeft,
+      height: el.clientHeight,
+      width: el.clientWidth,
+    });
+    if (!target) return;
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
-    if (top < el.scrollTop || bottom > el.scrollTop + el.clientHeight) {
-      el.scrollTo?.({ top: Math.max(0, box.y - el.clientHeight / 3), behavior });
-    }
-    if (left < el.scrollLeft || right > el.scrollLeft + el.clientWidth) {
-      el.scrollTo?.({ left: Math.max(0, box.x - el.clientWidth / 3), behavior });
-    }
+    el.scrollTo?.({ ...target, behavior: reduce ? 'auto' : 'smooth' });
   }, [selectedId, boxes]);
 
   const order = useMemo(() => overlays.map(c => c.id).filter(id => boxes.has(id)), [overlays, boxes]);
@@ -439,6 +480,7 @@ export default function ScoreViewer(props: ScoreViewerProps) {
         role="group"
         aria-label="Score. Use the left and right arrow keys to move from chord to chord, and up and down to switch hands."
         onKeyDown={onKeyDown}
+        onScroll={updateMore}
       >
         <div ref={contentRef} className="score-content" onClick={onClick}>
           {roll ? (
@@ -464,6 +506,18 @@ export default function ScoreViewer(props: ScoreViewerProps) {
           <StitchOverlay annotations={stitches} boxes={boxes} spelling={spelling} selectedId={selectedId} onSelect={onSelect} />
         </div>
       </div>
+      {moreBelow && (
+        <button
+          type="button"
+          className="score-more"
+          onClick={() => {
+            const el = scrollRef.current;
+            el?.scrollBy?.({ top: Math.round(el.clientHeight * 0.8), behavior: 'smooth' });
+          }}
+        >
+          More of the score below <span aria-hidden="true">↓</span>
+        </button>
+      )}
       {xmlString !== null && state === 'drawing' && <p className="score-status">Drawing the score…</p>}
     </div>
   );

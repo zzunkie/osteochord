@@ -1,14 +1,15 @@
-import { useCallback, useMemo, type Dispatch } from 'react';
+import { useCallback, useMemo, useRef, type Dispatch } from 'react';
 import ChangeList from '../components/ChangeList.tsx';
 import ExportControls from '../components/ExportControls.tsx';
-import HandInput from '../components/HandInput.tsx';
+import HandInput, { keyboardName } from '../components/HandInput.tsx';
+import OpenFileButton from '../components/OpenFileButton.tsx';
 import ProblemList, { problemBars } from '../components/ProblemList.tsx';
 import ScorePicker from '../components/ScorePicker.tsx';
 import ScoreViewer from '../components/ScoreViewer.tsx';
 import SkeletonHand from '../components/SkeletonHand.tsx';
 import SourcesDialog from '../components/SourcesDialog.tsx';
 import { StitchGlyph, type StitchAnnotation } from '../components/StitchOverlay.tsx';
-import { earlyNoteCaption, noteName } from '../engine/describe.ts';
+import { earlyNoteCaption, heldNoteText, noteName, releaseCaption } from '../engine/describe.ts';
 import { resolveMoments } from '../engine/resolve.ts';
 import { rewriteScore } from '../engine/rewriter.ts';
 import type { Hand, Moment } from '../engine/types.ts';
@@ -23,7 +24,7 @@ import {
   type HandsReach,
   type RewriteSummary,
 } from '../engine/xray.ts';
-import { computeHandReach } from '../reach/reachModel.ts';
+import { computeHandReach, formatCm } from '../reach/reachModel.ts';
 import { exportMidi, exportMusicXml } from '../score/exporter.ts';
 import type { VoiceHands } from '../score/musicXmlModel.ts';
 import { readVoiceHands } from '../score/musicXmlParser.ts';
@@ -79,6 +80,16 @@ function chordAtMoment(moments: Moment[], id: string | null): { moment: Moment; 
   return moment && (hand === 'right' || hand === 'left') ? { moment, hand } : null;
 }
 
+/**
+ * The heading of the right panel's first section. Before Stitch it lists the
+ * problem bars; after it, either what is still a stretch or, when nothing is,
+ * says so.
+ */
+export function problemsHeading(showingStitched: boolean, problemCount: number): string {
+  if (!showingStitched) return 'Problem bars';
+  return problemCount > 0 ? 'Still a stretch' : 'Every chord fits';
+}
+
 const beatText = (beatOffset: number) => `beat ${Math.round((beatOffset + 1) * 100) / 100}`;
 
 /**
@@ -98,14 +109,14 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
   const timing = score?.parsed.timing;
   const spelling = score?.spelling ?? 'sharps';
 
-  const original = useMemo(() => assessScore(moments, reach, keyboard), [moments, reach, keyboard]);
+  const original = useMemo(() => assessScore(moments, reach, keyboard, timing), [moments, reach, keyboard, timing]);
   const rewrite = useMemo(
     () => (stitched && moments.length > 0 ? rewriteScore(moments, reach.right, reach.left, keyboard, timing) : null),
     [stitched, moments, reach, keyboard, timing],
   );
   const effective = useMemo(() => (rewrite ? withUndone(rewrite, undone) : null), [rewrite, undone]);
   const played = useMemo(() => (effective ? resolveMoments(effective) : null), [effective]);
-  const stitchedChords = useMemo(() => (effective ? assessRewrite(effective, reach, keyboard) : null), [effective, reach, keyboard]);
+  const stitchedChords = useMemo(() => (effective ? assessRewrite(effective, reach, keyboard, timing) : null), [effective, reach, keyboard, timing]);
   const summary = useMemo(() => (effective ? summarizeRewrite(moments, effective) : null), [effective, moments]);
 
   const showing: Version = state.view === 'stitched' && effective ? 'stitched' : 'original';
@@ -149,10 +160,40 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
   const selected = shownChords.find(c => c.id === selectedId) ?? null;
   const at = chordAtMoment(shownMoments, selectedId);
   const focusHand: Hand = at?.hand ?? selected?.hand ?? 'right';
-  const pitches = at ? (at.moment[at.hand]?.notes.map(n => n.pitch) ?? null) : null;
+  const struck = at ? (at.moment[at.hand]?.notes.map(n => n.pitch) ?? null) : null;
+  // The hand is drawn on what it covers: the chord and the held note that widens it.
+  const pitches = struck ? [...struck, ...(selected?.held ?? [])] : null;
   const sortedPitches = pitches ? [...new Set(pitches)].sort((a, b) => a - b) : null;
 
   const select = useCallback((id: string | null) => dispatch({ type: 'select', id }), [dispatch]);
+
+  // On a phone or tablet the lists sit below the score, so choosing from a list brings the score back into sight;
+  // the score viewer then scrolls the chord into view inside it.
+  const scoreAreaRef = useRef<HTMLDivElement>(null);
+  const showScore = useCallback(() => {
+    const area = scoreAreaRef.current;
+    if (!area || typeof area.scrollIntoView !== 'function') return;
+    const r = area.getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    area.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }, []);
+  const selectFromList = useCallback(
+    (id: string) => {
+      select(id);
+      showScore();
+    },
+    [select, showScore],
+  );
+
+  // "Change" in the span line at the top goes to the hand settings and puts the cursor in the span field.
+  const handRef = useRef<HTMLElement>(null);
+  const changeHand = () => {
+    const section = handRef.current;
+    if (!section) return;
+    section.scrollIntoView?.({ block: 'start' });
+    section.querySelector<HTMLInputElement>('input.span-input')?.focus({ preventScroll: true });
+  };
 
   const caption = (() => {
     if (!score) return 'Choose a piece to see the hand play it.';
@@ -161,12 +202,14 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
     }
     const where = `${at.hand === 'right' ? 'Right' : 'Left'} hand, bar ${at.moment.bar}, ${beatText(at.moment.beatOffset)}`;
     const notes = sortedPitches.map(p => noteName(p, spelling)).join(', ');
-    const span = `${profile.span15Cm.toFixed(1)} cm`;
+    const span = `${formatCm(profile.span15Cm)} cm`;
+    const holding = selected?.held?.length ? ` ${heldNoteText(selected.held, spelling)}` : '';
     let what: string;
-    if (selected?.rolled && selected.earlyNote !== undefined) what = earlyNoteCaption(selected.earlyNote, spelling);
+    if (selected?.released?.length) what = releaseCaption(selected.released, spelling);
+    else if (selected?.rolled && selected.earlyNote !== undefined) what = earlyNoteCaption(selected.earlyNote, spelling);
     else if (selected?.rolled) what = 'Rolled: play the notes from the bottom up, and the hand moves across without stretching.';
-    else if (selected?.status === 'unreachable') what = `This chord is too wide. Your span of ${span} is ${selected.shortfallCm.toFixed(1)} cm short.`;
-    else if (selected?.status === 'strain') what = `Reachable at full stretch with your ${span} span, but not comfortably.`;
+    else if (selected?.status === 'unreachable') what = `This chord is too wide${holding}. Your span of ${span} is ${formatCm(selected.shortfallCm)} cm short.`;
+    else if (selected?.status === 'strain') what = `Reachable at full stretch with your ${span} span, but not comfortably${holding ? `,${holding}` : ''}.`;
     else what = `Fits your ${span} span comfortably.`;
     return `${where}: ${notes}. ${what}`;
   })();
@@ -180,8 +223,10 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
 
   // --- playback --------------------------------------------------------------
   const momentsFor = useCallback((v: Version) => (v === 'stitched' ? played : moments), [played, moments]);
+  const rewriteFor = useCallback((v: Version) => (v === 'stitched' ? effective : null), [effective]);
   const playback = usePlayback({
     momentsFor,
+    rewriteFor,
     timing,
     onVersion: v => dispatch({ type: 'view', view: v }),
     // The hand follows the music: it moves to the chord its own hand plays at each moment.
@@ -210,7 +255,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
     download(exportMidi(effective, timing), 'audio/midi', `${name}-stitched.mid`);
   };
 
-  const span = `${profile.span15Cm.toFixed(1)} cm`;
+  const span = `${formatCm(profile.span15Cm)} cm`;
   const statusLine = !score
     ? ''
     : stitched && summary
@@ -240,10 +285,20 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
         <SourcesDialog />
       </header>
 
+      <p className="span-line">
+        <span>
+          {span}, {keyboardName(keyboard)}
+        </span>
+        <span aria-hidden="true"> · </span>
+        <button type="button" className="link-button" onClick={changeHand} aria-label={`Change your span (${span}) or keyboard`}>
+          Change
+        </button>
+      </p>
+
       <main className="workspace">
         <aside className="panel panel-left" aria-label="Your hand and the score">
-          <section className="panel-section">
-            <h2>Your hand</h2>
+          <section className="panel-section" id="hand-settings" ref={handRef} aria-labelledby="hand-settings-heading">
+            <h2 id="hand-settings-heading">Your hand</h2>
             <HandInput initialProfile={profile} onChange={p => dispatch({ type: 'profile', profile: p })} />
           </section>
           <section className="panel-section">
@@ -264,6 +319,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
             <div className="score-title">
               <h2 title={score?.title}>{score?.title ?? 'No score open'}</h2>
               {score?.composer && <p className="composer">{score.composer}</p>}
+              <OpenFileButton className="button-small open-own" onOpenFile={onOpenFile} />
             </div>
             <div className="stage-actions">
               {!stitched ? (
@@ -294,6 +350,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
                   Stop
                 </button>
               </div>
+              {effective && <ExportControls hasMusicXml={xml !== null} onMusicXml={saveMusicXml} onMidi={saveMidi} onPrint={() => window.print()} />}
             </div>
             <div className="stage-status">
               <p className="status-line" role="status">
@@ -328,7 +385,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
             {shown.error && <p className="field-error">{shown.error}</p>}
           </div>
 
-          <div className="score-area">
+          <div className="score-area" ref={scoreAreaRef}>
             {state.renderError ? (
               <div className="score-error" role="alert">
                 <p>Could not draw this score. {state.renderError}</p>
@@ -380,16 +437,17 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
 
         <aside className="panel panel-right" aria-label="Problems and changes">
           <section className="panel-section">
-            <h2>{showing === 'stitched' ? 'Still a stretch' : 'Problem bars'}</h2>
+            <h2>{score ? problemsHeading(showing === 'stitched', problems.length) : 'Problem bars'}</h2>
             <ProblemList
               problems={problems}
+              spelling={spelling}
               selectedId={selectedId}
-              onSelect={select}
+              onSelect={selectFromList}
               emptyText={
                 !score
                   ? 'Open a score to check it.'
                   : showing === 'stitched'
-                    ? 'Every chord in the stitched version is within your reach.'
+                    ? `After stitching, every chord fits your ${span} span without a stretch.`
                     : 'No problem chords. This score fits your span.'
               }
             />
@@ -397,24 +455,19 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
           {stitched && (
             <section className="panel-section">
               <h2>Changes</h2>
-              {summary && <p className="stitch-summary">{summaryText(summary, undone.size)}</p>}
               <ChangeList
                 annotations={annotations}
                 spelling={spelling}
                 selectedId={selectedId}
                 onSelect={id => {
                   dispatch({ type: 'view', view: 'stitched' });
-                  select(id);
+                  selectFromList(id);
                 }}
                 onUndo={id => dispatch({ type: 'undo', id })}
                 onRedo={id => dispatch({ type: 'redo', id })}
               />
             </section>
           )}
-          <section className="panel-section">
-            <h2>Save</h2>
-            <ExportControls ready={!!effective} hasMusicXml={xml !== null} onMusicXml={saveMusicXml} onMidi={saveMidi} onPrint={() => window.print()} />
-          </section>
         </aside>
       </main>
     </div>

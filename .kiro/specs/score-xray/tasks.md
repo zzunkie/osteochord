@@ -5,11 +5,12 @@
 Wire the existing pure-TypeScript reach model and rewrite engine to a full
 React UI: hand-span entry, score loading (built-in excerpts and file upload),
 visual X-ray overlays, single-button chord rewriting, side-by-side playback
-comparison, and MusicXML / MIDI export. All processing stays in the browser.
+comparison, and MusicXML / MIDI export.
 
 The plan follows the module-dependency order set by the architecture (pure TS
 → score I/O → React components → views → integration) so each step compiles
-and is testable in isolation before the next layer depends on it.
+and is testable in isolation before the next layer depends on it. Tasks 25
+onward record the work done after task 24.
 
 ---
 
@@ -20,12 +21,23 @@ and is testable in isolation before the next layer depends on it.
   - Entries must include `node_modules/`, `dist/`, and `.DS_Store` at minimum.
   - _Requirements: 1.1_
 
-- [x] 2. Author three sample MusicXML excerpts in `public/samples/`
-  - Transcribed from the Mutopia LilyPond sources in `docs/sources/*.ly`, not
-    from memory. The first version of this task described the music from memory
-    and was wrong, so this entry replaces it. Pitches, durations, rests, ties,
-    voices and staff changes follow the source. Slurs, articulations, dynamics
-    and markup are not transcribed.
+- [x] 2. Transcribe the five sample MusicXML excerpts in `public/samples/`
+  - Kiro transcribed each excerpt from the Mutopia Project LilyPond source in
+    `docs/sources/`. Pitches, durations, rests, ties, voices and staff changes
+    follow the source. Slurs, articulations, dynamics and markup are not
+    transcribed. The list the app shows is `src/views/samples.ts`.
+  - `brahms-op39-no15.xml`: Brahms, Waltz in A-flat major, Op. 39 No. 15,
+    bars 1–16 (Mutopia ID 794, public domain, edition R. Joseffy). A-flat
+    major, 4 flats, 3/4, two staves, no cross-staff notes. Added in run 12; it
+    is the sample the app opens first (task 20).
+  - `chopin-op28-no15.xml` ("Raindrop"): bars 1–12, from
+    `docs/sources/chopin-op28-no15/sec1.ly` (Mutopia ID 471, public domain,
+    typeset by Magnus Lewis-Smith from the Peters edition). D-flat major, 5
+    flats, 4/4. The left-hand notes the source writes on the upper staff
+    (`\csrh`) are printed on staff 1 in left-hand voices. It has grace notes
+    (bars 4 and 11) and a 7-in-2 run (bar 4); the sample check matches grace
+    notes to the MIDI notes played just before their main note and allows one
+    tick for the run.
   - `rachmaninoff-op3-no2.xml`: measures 1–13 (Mutopia ID 2033, CC BY-SA 4.0).
     Measure 1 is the implicit two-beat pickup. C-sharp minor, 4 sharps, 4/4,
     two staves. From measure 3 each hand splits into two voices.
@@ -36,39 +48,31 @@ and is testable in isolation before the next layer depends on it.
     measures 1–16 (Mutopia ID 535, public domain). A major, 3 sharps, 3/4, two
     staves. The source writes the upper staff under `\transpose c c'`, so the
     file uses the sounding pitch, one octave above the written names. Notes the
-    source moves to the lower staff with `\m` and `\u` are on staff 2.
+    source moves to the lower staff with `\m` and `\u` are on staff 2 and stay
+    in the upper voice, so they count as right hand (task 25).
   - Each file carries work title, composer, source edition, Mutopia ID and
     rights in its header.
-  - Added in run 08b: `chopin-op28-no15.xml` ("Raindrop"), bars 1–12, from
-    `docs/sources/chopin-op28-no15/sec1.ly` (Mutopia ID 471, public domain,
-    typeset by Magnus Lewis-Smith from the Peters edition). D-flat major, 5
-    flats, 4/4. Left-hand notes the source writes on the upper staff are on
-    staff 1. It has grace notes (bars 4 and 11) and a 7-in-2 run (bar 4); the
-    sample check matches grace notes to the MIDI notes played just before
-    their main note and allows one tick for the run.
-  - Check: `src/score/samples.test.ts` runs each sample against the reference
-    MIDI in `docs/sources/*.mid`. Mutopia rendered those MIDI files from the
-    same LilyPond sources. The test asserts two staves, the measure count, no
-    negative time, every voice filling each measure, and that the notes in the
-    first measures (1–13, 1–13, 0–16) match the MIDI by onset in quarter notes
-    and MIDI pitch. All three pass. The parsing and comparison code is in
+  - Check: `src/score/samples.test.ts` compares each sample with Mutopia's
+    MIDI of the same LilyPond source (`docs/sources/*.mid`), staff by staff.
+    It asserts two staves, the measure count, no negative time, every voice
+    filling each measure, and that the notes in the first measures (1–16,
+    1–12, 1–13, 1–13 and 0–16) match the MIDI by onset in quarter notes and
+    MIDI pitch. All five pass. The parsing and comparison code is in
     `src/score/sampleCheck.ts`.
   - The comparison uses sets, not multisets. The reference MIDI writes one note
     when a pitch already sounds on the same track. Brahms doubles pitches
     between its voices (F#4 in both voices of measure 1), so counting
     duplicates would fail correct XML.
-  - Hook `.kiro/hooks/sample-check-on-save.json` runs the sample test whenever a
-    file in `public/samples/` is saved. It is a command hook, so saves do not
-    call the model.
+  - Hook `.kiro/hooks/sample-check-on-save.json` runs
+    `npx vitest run src/score/samples.test.ts` whenever a file in
+    `public/samples/` is saved. It is a command hook, so saves do not call the
+    model.
   - Dev dependencies added for the test: `@xmldom/xmldom` (MusicXML parsing in
     Node) and `@types/node` (`node:fs` in the test, needed by `tsc -b`).
-  - Not done: the files were not loaded in OSMD and were not checked against
-    the MusicXML 3.1 schema. The MIDI check verifies content, not schema order.
-  - Fixed in the data-layer session: `rachmaninoff-op3-no2.xml` had a bare `&`
-    in `<source>` ("Bosworth & Co."), so it was not well-formed XML. The
-    test-only reader (xmldom) accepted it; a browser's `DOMParser` and OSMD
-    would not. It is now `&amp;`. All three files pass `xmllint --noout`, and
-    `musicXmlParser.test.ts` parses them with jsdom's strict `DOMParser`.
+  - Every file is well-formed XML (an `&` in a credit is written `&amp;`), and
+    `musicXmlParser.test.ts` parses all five with jsdom's strict `DOMParser`.
+    The files are not checked against the MusicXML 3.1 schema; the MIDI check
+    verifies content, not schema order.
   - _Requirements: 2.1, 2.2, 2.3_
 
 - [x] 3. Add shared types to `src/engine/types.ts`
@@ -101,12 +105,14 @@ and is testable in isolation before the next layer depends on it.
   - Each test must carry the comment:
     `// Feature: score-xray, Property N: <property title>`
   - Run `npm run test:run` and confirm all pass.
-  - Done: the numbers now follow the design (the steering file lists the same
+  - Done: the numbers follow the design (the steering file lists the same
     invariants as seven). Properties 1–4 and 7–9 also run on whole random
     scores through `rewriteScore` and `resolveMoments`, so hand-offs are
     covered. Property 5 checks every omit against the notes of the chord it
     left, not only a minor triad. Property 8 also asserts that the second pass
-    makes no moves. All pass at 30,000 runs each.
+    makes no moves. Each count above is the default of `runs(n)` (task 32);
+    `npm run test:long` runs them at 30,000 runs each, and the result is in
+    `docs/review/long-property-run.md`.
 
 - [x]* 4.2 Write property test for the `samePitchClasses` helper used in
     Property 4.
@@ -131,17 +137,18 @@ and is testable in isolation before the next layer depends on it.
   - Read the XML directly with the DOM (`DOMParser`), not through OSMD. The
     exporter has to find the same `<note>` elements again, and OSMD cannot be
     loaded in Node tests. The shared reader is `src/score/musicXmlModel.ts`.
-    OSMD stays the renderer in `ScoreViewer`.
-  - Handles what the three samples contain: several voices per staff with
+    OSMD is used only to draw the score, in `ScoreViewer`.
+  - Handles what the samples contain: several voices per staff with
     `<backup>` / `<forward>`, chords, ties (a tied chain is one note at its
     first onset with the total duration), a pickup measure (its length is what
     its voices fill), and grace notes (skipped, ignored for reach).
-  - `Moment.bar` is the printed measure number (Brahms pickup = 0, Rachmaninoff
-    pickup = 1). When the numbers are not distinct whole numbers, measures are
-    numbered 1, 2, 3.
-  - Two-staff documents: staff 1 → `right`, staff 2 → `left`. One-staff
-    documents: pitch ≥ MIDI 60 → `right`, pitch < 60 → `left`; set
-    `singleStaffWarning = true`.
+  - `Moment.bar` is the printed measure number (Brahms Op. 118 pickup = 0,
+    Rachmaninoff pickup = 1). When the numbers are not distinct whole numbers,
+    measures are numbered 1, 2, 3.
+  - Two-staff documents: each note belongs to the hand of its voice's home
+    staff (staff 1 → `right`, staff 2 → `left`), so a cross-staff note keeps
+    its hand (task 25). One-staff documents: pitch ≥ MIDI 60 → `right`,
+    pitch < 60 → `left`; set `singleStaffWarning = true`.
   - Group simultaneous notes (same bar + beatOffset) into one `Chord` per
     hand per `Moment`.
   - Throw `ParseError` (a subclass of `Error`) with a message naming the
@@ -151,10 +158,10 @@ and is testable in isolation before the next layer depends on it.
   - Every sounded note in the source document appears exactly once as a
     `Note` in a `Chord`.
   - `src/score/musicXmlParser.test.ts` covers the two-staff case, single-staff
-    split, the error path, each feature above on small scores, and the three
+    split, the error path, each feature above on small scores, and the five
     samples: measure counts, moments per hand, the same (onset, pitch) notes
-    as `sampleCheck.ts`, and each hand matching the matching staff of the
-    reference MIDI.
+    as `sampleCheck.ts`, and each sample's notes going to the hands the
+    LilyPond source gives them.
   - Tests that use `DOMParser` run in jsdom (`// @vitest-environment jsdom` in
     the file); `jsdom` is a dev dependency.
   - _Requirements: 5.2, 5.4, 5.5, 5.6, 12.1_
@@ -177,12 +184,13 @@ and is testable in isolation before the next layer depends on it.
   - Notes starting within ±1 tick are grouped into one `Chord`. Duration:
     `note.durationTicks / ppq` beats.
   - Bar boundaries from time-signature events; default to 4/4 when absent.
-    Tempo is the first tempo event, 120 when the file has none.
+    The same time signature written twice at one tick counts once. Tempo is
+    the first tempo event, 120 when the file has none.
   - On parse failure, throw `ParseError` with a descriptive message.
   - `src/score/midiParser.test.ts` has example tests (two-track, single-track
     split, 4/4 default quantisation, time-signature changes, errors) and
     compares the reference MIDI of each sample with the MusicXML parse.
-  - _Requirements: 5.1, 5.3, 5.6, 5.7_
+  - _Requirements: 5.1, 5.3, 5.4, 5.6_
 
 - [x]* 7.1 Write property test for MIDI round-trip fidelity.
     - **Property 11: MIDI round-trip fidelity**
@@ -200,30 +208,32 @@ and is testable in isolation before the next layer depends on it.
       unchanged.
     - Locate notes with the same reader the parser uses (`musicXmlModel.ts`),
       by bar, beat offset and hand. A tied note is edited along its whole tie.
-    - `hand-off`: change the note's `<staff>` (a cross-staff note). In a
-      one-staff score the note stays where it is.
+    - `hand-off`: move the note to the other hand's staff in a voice number
+      of its own, so it reads back in the other hand. In a one-staff score the
+      note stays where it is.
     - `drop-double` / `omit`: remove the `<note>`. If it led a chord, the next
       chord note takes over. If it is alone at its place in a voice, it
       becomes a rest of the same length so the voice keeps its timing.
     - `octave-shift`: update `<octave>`.
     - `roll`: add `<arpeggiate/>` inside `<notations>` of each note left in the
       chord (MusicXML puts it there, not on a chord parent).
+    - `release-held`: see task 30.
     - Throw `ExportError` when the rewrite does not belong to the score.
   - Export `exportMidi(result: RewriteResult, timing?: ScoreTiming): ArrayBuffer`.
     - Construct a new `Midi`; emit the resolved right-hand notes (handed-off
       notes included) to track 0 and left-hand notes to track 1, named "Right
       hand" and "Left hand"; use `durationBeats` unchanged. Write the tempo
       and one time-signature event per change of bar length, so a pickup bar
-      survives. Without `timing`, bars are 4/4.
+      survives. Without `timing`, bars are 4/4. Rolls and early lowest notes
+      are written as played (task 31).
     - A MIDI track cannot hold one pitch twice at once. Two copies that start
       together become one note (the longer); a copy struck again while it
       still sounds ends where the new one begins.
-  - No network calls; all serialisation uses `Blob` and `URL` APIs (in the
-    view).
+  - The view turns the result into a download with `Blob` and
+    `URL.createObjectURL`.
   - Create `src/score/exporter.test.ts` with example tests for each move,
-    the three samples at several spans, and MIDI pitch, duration, tracks and
-    bars.
-  - _Requirements: 11.2, 11.3, 11.4, 12.2, 12.3, 12.4_
+    the samples at several spans, and MIDI pitch, duration, tracks and bars.
+  - _Requirements: 11.2, 11.3, 12.2, 12.3, 12.4_
 
 - [x] 9. Implement `src/audio/player.ts`
   - Export `createPlayer(options?): PlayerAPI` where `PlayerAPI` is an
@@ -233,7 +243,8 @@ and is testable in isolation before the next layer depends on it.
   - Play with Tone.js and the Salamander Grand Piano samples (Alexander Holm,
     CC BY 3.0; credit in `docs/sources/README.md`). The 30 MP3 files are in
     `public/samples/audio/salamander/` and are fetched from there by
-    `Tone.Sampler` on the first `play()`. Tone.js is imported on demand.
+    `Tone.Sampler` on the first `play()` (under the site's base path, task 27).
+    Tone.js is imported on demand.
   - Schedule notes on Tone's Transport with `Part`s, so `stop()` can cancel
     notes that have not sounded. Fire `onBeat(bar, beatOffset)` through
     `Tone.Draw` at the time each moment sounds.
@@ -247,11 +258,14 @@ and is testable in isolation before the next layer depends on it.
   - _Requirements: 6.3, 10.1, 10.6, 21.3_
 
 - [x] 10. Implement `src/components/HandInput.tsx`
-  - Changed for the one-screen layout: props are
+  - Props are
     `{ onChange: (profile: UserProfile) => void; initialProfile?: UserProfile }`.
     There is no submit step: every valid change calls `onChange`, so the
-    X-ray updates as the person types (Requirement 7.7). Default 18.0 cm,
-    conventional keyboard (`DEFAULT_PROFILE`).
+    X-ray updates as the person types (Requirement 7.7). Default 20.1 cm, the
+    average span of women in Boyle, Boyle & Booker 2015, on a conventional
+    keyboard (`DEFAULT_PROFILE`).
+  - Presets beside the span: "Average woman, 20.1 cm" and "Average man,
+    22.6 cm", citing the study.
   - Numeric `<input>` for span in cm, `step="0.1"`, range 10.0–30.0. Outside the
     range (or empty, or not a number) an inline message appears
     (`role="alert"`, `aria-invalid`) and `onChange` is not called. The rule is
@@ -260,16 +274,16 @@ and is testable in isolation before the next layer depends on it.
     `DS5.5 (5.5 in)`, each with a text description of octave width.
   - Measurement guide: a one-line "how to measure" and a small drawing of a
     flat hand with the thumb-tip to little-finger-tip span marked (labelled
-    SVG). The earlier "ruler at 1:1 scale" was dropped: CSS centimetres are
-    not physical centimetres on most screens.
+    SVG). There is no 1:1 ruler, since CSS centimetres are not physical
+    centimetres on most screens.
   - The octave, ninth and tenth spans for the chosen keyboard
     (`intervalSpansCm` in `reachModel.ts`; 17.0 / 19.3 / 21.6 cm on the
     conventional keyboard) are shown with the Boyle, Boyle & Booker 2015
     citation beside them.
   - Does not call `computeHandReach`.
-  - `src/components/HandInput.test.tsx`: default value, valid change, error
-    message, keyboard change with the last valid span, keyboard descriptions,
-    citation, labelled drawing.
+  - `src/components/HandInput.test.tsx`: default value, presets and citation,
+    valid change, error message, keyboard change with the last valid span,
+    keyboard descriptions, labelled drawing.
   - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 20.1, 20.3_
 
 - [x]* 10.1 Write property test for input validation range.
@@ -288,12 +302,12 @@ and is testable in isolation before the next layer depends on it.
     `Document`, never a string (OSMD fetches strings that look like URLs).
     Notation is drawn in the off-white of the dark theme; title and credits are
     off (the app shows them).
-  - Instead of coloured `<div>`s over the canvas, the viewer colours the
-    noteheads themselves: after rendering it walks `GraphicSheet.MeasureList`
-    (measure i = `barOrder[i]`, staff 1 = right hand; one-staff scores split at
-    middle C), matches each staff entry to a chord id by bar, beat and hand
-    (grace notes, rests and tie continuations skipped) and paints the
-    notehead paths red (`#ff4b4b`) or amber (`#ffb224`).
+  - The viewer colours the noteheads themselves: after rendering it walks
+    `GraphicSheet.MeasureList` (measure i = `barOrder[i]`), matches each
+    staff entry to a chord id by bar, beat and the hand of its voice (grace
+    notes, rests and tie continuations skipped; one-staff scores split at
+    middle C) and paints the notehead paths red (`#ff4b4b`) or amber
+    (`#ffb224`).
   - Over the notation: a mark under each problem chord (solid for too wide,
     dashed for a stretch, so colour is not the only cue) with an
     `aria-label`/`title` such as "too wide, bar 3, right hand"; a ring round
@@ -301,7 +315,8 @@ and is testable in isolation before the next layer depends on it.
     cursor line); the stitch marks (task 14).
   - Clicking a chord selects it. The score is one tab stop: arrow keys move
     from chord to chord (left/right in the same hand, up/down between hands),
-    Home/End go to the first/last chord. The selected chord scrolls into view.
+    Home/End go to the first/last chord. The selected chord scrolls into view
+    (task 37).
   - The score is drawn again when the width changes (ResizeObserver), so
     systems wrap to the space there is.
   - For a MIDI file (no notation) it draws a piano roll with the same marks.
@@ -333,8 +348,8 @@ and is testable in isolation before the next layer depends on it.
   - Animates between chords (240 ms); with `reducedMotion` or
     `prefers-reduced-motion: reduce` it jumps to each pose with no animation.
   - The text equivalent is the `<figcaption>` (also the SVG's `aria-label`),
-    e.g. "Right hand, bar 2, beat 3: Db3, Eb3, G3, C4, Eb4. This chord is too
-    wide. Your span of 18.0 cm is 1.3 cm short."
+    e.g. "Left hand, bar 5, beat 3: A♭2, E♭3, C4. This chord is too wide.
+    Your span of 20.1 cm is 2.7 cm short."
   - Tests: `handPose.test.ts` (fingering, key positions, reach limit, gap,
     cracks, rolled, finite coordinates for any input, blending) and
     `SkeletonHand.test.tsx`.
@@ -344,13 +359,14 @@ and is testable in isolation before the next layer depends on it.
   - `ProblemBar` is local: `{ bar, hand, worstStatus, chordId, chordCount,
     shortfallCm }`; `problemBars(chords)` groups by bar and hand. A chord that
     the rewrite rolls is not a problem.
-  - Each `<li>` holds a button: "Bar 3, right hand / too wide, 1.4 cm short,
-    2 chords" or "a stretch, reachable with strain". Choosing it selects the
-    worst chord of the bar, which moves the hand there.
+  - Each `<li>` holds a button: "Bar 3, left hand / too wide, 1.3 cm short,
+    while A♭3 is still held, 4 chords" or "a stretch, reachable with strain".
+    Choosing it selects the worst chord of the bar, which moves the hand
+    there.
   - Empty state: "No problem chords. This score fits your span."
   - Status is in words; the coloured dot is decorative.
   - `src/components/ProblemList.test.tsx`: grouping, populated and empty list,
-    selection.
+    held notes, selection.
   - _Requirements: 7.6, 20.2, 20.5_
 
 - [x]* 13.1 Write property test for problem list completeness.
@@ -366,13 +382,13 @@ and is testable in isolation before the next layer depends on it.
   - Props: `{ annotations, boxes, spelling, selectedId, onSelect }`. For each
     annotation not undone, a stitch glyph above the chord (below it for the
     left hand), with an `aria-label` and the reasons on hover.
-  - Undo moved to `src/components/ChangeList.tsx` (the list of changes on the
-    right, as the one-screen layout asks): each change shows where it is, a
-    short label, one sentence per move and an "Undo" button; an undone change
-    stays in the list with "Stitch again".
+  - Undo is in `src/components/ChangeList.tsx` (the list of changes on the
+    right): each change shows where it is, a short label, one sentence per
+    move and an "Undo" button; an undone change stays in the list with
+    "Stitch again".
   - Reasons: `src/engine/describe.ts` turns each move into a sentence for the
     app ("The left hand takes E4, since it is free here and can reach it.")
-    and a short label for the score ("L.H. takes E4", "roll", "omit Ab2"),
+    and a short label for the score ("L.H. takes E4", "roll", "omit A♭2"),
     with note names spelled for the key. The engine's `reason` strings are
     unchanged.
   - `src/components/StitchOverlay.test.tsx`: marks appear, undone marks are
@@ -382,14 +398,15 @@ and is testable in isolation before the next layer depends on it.
 - [x] 15. Checkpoint — engine and components
   - All tests pass with `npm run test:run`.
 
-The one-screen layout replaces the four views and the step bar the first
-version of tasks 16–20 described (Measure → Score → X-ray → Export). The
-tasks below say what was built instead.
+Tasks 16–20 build the one screen: hand and score choice on the left, the
+score and the skeleton hand in the middle, problems and changes on the right.
 
 - [x] 16. Implement `src/views/XrayView.tsx` (the one screen)
-  - Left: `HandInput` and `ScorePicker`. Centre: score title, Stitch,
-    version toggle, playback, a status line, a key, `ScoreViewer`, and the
-    skeleton hand below. Right: problem list, change list, export.
+  - Left: `HandInput` and `ScorePicker`. Centre: score title with an "Open
+    MusicXML or MIDI" button, the toolbar (Stitch or the Original/Stitched
+    switch, playback, and the save controls once the stitched version
+    exists), a status line, a key, `ScoreViewer`, and the skeleton hand
+    below. Right: the problem list and the change list.
   - Derives everything from `AppState` with `useMemo`, without re-parsing:
     `assessScore` on the original, `rewriteScore` once Stitch has been
     pressed (again whenever the span or keyboard changes), `withUndone` for
@@ -400,8 +417,8 @@ tasks below say what was built instead.
     unreachable — _Requirements: 9.8_
   - After Stitch the score shows the stitched version (the original MusicXML
     patched by `exportMusicXml(..., { directions: false })`), with stitch
-    marks, and the summary reads e.g. "9 chords rewritten, melody and bass
-    kept." — _Requirements: 9.1, 9.2, 9.3_
+    marks, and the status line reads e.g. "6 chords rewritten, melody and
+    bass kept." — _Requirements: 9.1, 9.2, 9.3_
   - Undo and "Stitch again" per change; the chord's colour and the hand go
     back to the original state — _Requirements: 9.5, 9.6, 9.7_
   - Overlays and lists update as the span or keyboard changes; the score is
@@ -412,38 +429,41 @@ tasks below say what was built instead.
 
 - [x] 17. Score loading: `src/components/ScorePicker.tsx`,
   `src/views/useScoreLoader.ts`, `src/score/loadScore.ts`
-  - Four built-in pieces (title, composer, bars), Raindrop first, and "Open
-    MusicXML or MIDI". Samples are fetched by path from `public/samples/`.
+  - Five built-in pieces (title, composer, bars), the Brahms waltz first, and
+    "Open MusicXML or MIDI". Samples are fetched by path from
+    `public/samples/` under the site's base path (task 27).
   - Files are read with the File API; `.xml`, `.musicxml`, `.mxl`, `.mid` and
     `.midi` are accepted. `.mxl` is supported: `fflate` unpacks it and the
     score named in `META-INF/container.xml` is read (else the first MusicXML
-    file in the zip) — _Requirements: 5.1, 5.7_
+    file in the zip) — _Requirements: 5.1_
   - Fetch failures and parse failures show an inline message that names the
     file; pressing the piece again retries; the current score stays —
     _Requirements: 4.3, 5.6_
-  - One-staff scores show the middle-C notice — _Requirements: 5.5_
+  - One-staff scores show the middle-C notice; MIDI files show a notice that
+    the hands come from the tracks — _Requirements: 5.4, 5.5_
   - Playback (`src/views/usePlayback.ts`): Play original, Play stitched, Play
     both (original, then stitched, without a click between), Stop. The
     playing chord glows in the score, the hand follows its own hand's chords,
     and "Playing the original version: bar 3, beat 2" is shown. A suspended
     audio context shows "Your browser has kept sound off. Press play again to
     allow it." — _Requirements: 6.3, 6.4, 10.1–10.6_
-  - Nothing is sent anywhere — _Requirements: 4.4, 5.7, 22.1_
   - Tests: `src/score/loadScore.test.ts`.
 
 - [x] 18. Export: `src/components/ExportControls.tsx`
   - Download MusicXML (`exportMusicXml`, `application/xml`) and Download MIDI
-    (`exportMidi` with the score's timing, `audio/midi`), plus Print.
-  - Before Stitch both downloads are `aria-disabled` with the title "Run
-    Stitch first" and a line saying so — _Requirements: 11.6_
-  - A score opened from MIDI can only be saved as MIDI.
+    (`exportMidi` with the score's timing, `audio/midi`), plus Print, in a
+    group labelled "Save the stitched score".
+  - The group appears in the score toolbar once the stitched version exists,
+    and not before (task 34) — _Requirements: 11.1, 11.6_
+  - A score opened from MIDI can only be saved as MIDI: Download MusicXML is
+    `aria-disabled` with the title "A MIDI file can only be saved as MIDI".
   - File names: `{name}-stitched.musicxml` and `{name}-stitched.mid`, where
     `name` is the file name without its extension — _Requirements: 11.5_
   - The MusicXML direction above each changed chord is the short label
-    ("roll", "L.H. takes E4", "G#4 octave up"); the full reason stays in the
+    ("roll", "L.H. takes E4", "G♯4 octave up"); the full reason stays in the
     app.
   - Files are made with `Blob` and `URL.createObjectURL` —
-    _Requirements: 11.2, 11.3, 11.4, 22.1_
+    _Requirements: 11.2, 11.3_
 
 - [x] 19. Measure step folded into the left panel
   - There is no `MeasureView`: `HandInput` sits in the left panel and the view
@@ -457,54 +477,65 @@ tasks below say what was built instead.
     never re-parse — _Requirements: 9.7_
   - With one view there is no context and no routing; `App` passes state and
     dispatch to `XrayView`.
-  - On first load the Raindrop prelude (Chopin Op. 28 No. 15, bars 1–12)
-    opens at 20.1 cm, the average span of women in the study, on a
-    conventional keyboard, and the chord that misses by most (else the first
-    stretch) is selected. Presets beside the span: "Average woman, 20.1 cm"
-    and "Average man, 22.6 cm", citing Boyle, Boyle & Booker 2015. (Run 08
-    opened Rachmaninoff at 18.0 cm, where no chord is too wide; changed in
-    run 08b.)
+  - On first load the Brahms waltz (Op. 39 No. 15, bars 1–16,
+    `DEFAULT_SAMPLE` in `src/views/samples.ts`) opens at 20.1 cm, the average
+    span of women in the study, on a conventional keyboard, and the chord
+    that misses by most (else the first stretch) is selected.
   - "Sources" dialog in the header: Boyle, Boyle & Booker 2015; the Mutopia
     sources and licenses (Rachmaninoff CC BY-SA 4.0, Chopin and Brahms public
     domain); "Piano sounds: Salamander Grand Piano by Alexander Holm, CC BY
     3.0."
-  - No analytics, tracking or advertising scripts — _Requirements: 22.3_
-  - Tests: `src/views/appState.test.ts`, `src/App.test.tsx` (default load at
-    20.1 cm with only a same-site fetch; span change, Stitch, summary, undo,
-    export enabled).
-  - _Requirements: 9.7, 20.3, 22.3_
+  - Tests: `src/views/appState.test.ts`, `src/App.test.tsx` (default load of
+    the Brahms waltz at 20.1 cm, span presets, Stitch, summary, undo, export
+    enabled).
+  - _Requirements: 9.7, 20.3_
 
 - [x] 21. Checkpoint — views and integration
   - All tests pass with `npm run test:run`; `npm run build` succeeds.
 
 - [x] 22. Integration test: load each sample excerpt, assess reach, verify overlay counts
-  - In `src/score/sampleReach.test.ts`, load each of the four `public/samples/`
+  - In `src/score/sampleReach.test.ts`, load each of the five `public/samples/`
     files via `parseMusicXml` and call `assessScore` (the app's own
-    assessment) on every chord, on a conventional keyboard. Spans are the
-    study's averages (20.1 cm women, 22.6 cm men; Boyle et al. 2015) and the
-    17.0 and 18.0 cm of the earlier default. Facts asserted, all read from the
-    files:
-    - Chopin Op. 28 No. 15 ("Raindrop", bars 1–12), the default sample, at
-      20.1 cm: eight chords too wide and none a stretch. Right hand bar 3
-      beats 1 and 4, bar 4 beats 1 and 4, bar 7 beats 1 and 4, bar 8 beat 1;
-      left hand bar 9 beat 4 (D-flat 3, C-flat 4, F4). The widest, C4–A-flat
-      4–F5 in bars 4 and 8, is 3.8 cm short. At 22.6 cm five are still too
-      wide and three are a stretch — _Requirements: 7.1_
+    assessment, held notes included, task 29) on every chord, on a
+    conventional keyboard. Spans are the study's averages (20.1 cm women,
+    22.6 cm men; Boyle et al. 2015) and 17.0 and 18.0 cm. A chord is named
+    bar, beat and hand. Facts asserted, all read from the files:
+    - Brahms Op. 39 No. 15 (bars 1–16), the default sample, at 20.1 cm: six
+      left-hand tenths too wide, on beat 3 of bars 5, 6, 7, 13, 14 and 15,
+      and none a stretch. Bars 5, 6, 13 and 14 are A-flat 2, E-flat 3, C4
+      (2.65 cm short); bars 7 and 15 are G2, F3, B3 (1.50 cm short). At
+      18.0 cm the same six are too wide and eight chords are a stretch. At
+      22.6 cm none is too wide and the six are a stretch (A-flat 2 to C4 is
+      0.15 cm short, inside the 0.25 cm edge of reach) — _Requirements: 7.1_
+    - Chopin Op. 28 No. 15 ("Raindrop", bars 1–12): the left-hand notes
+      printed on the upper staff in bars 3, 4, 7 and 8 are read as left hand.
+      The left-hand tenth in bar 9, beat 4 (D-flat 3, C-flat 4, F4) is too
+      wide at 17.0, 18.0 and 20.1 cm (2.65 cm short at 20.1 cm) and a stretch
+      at 22.6 cm. In bars 3 and 7 the left hand holds B-flat 4 while it plays
+      A-flat 3 eighths: eight chords too wide at 17.0 and 18.0 cm, a stretch
+      at 20.1 cm.
     - Chopin Op. 28 No. 20: three ninths (bars 2, 6, 10) too wide at 18.0 cm, a
       stretch at 20.1 cm.
-    - Rachmaninoff Op. 3 No. 2 (bars 1–13) has no chord wider than an octave:
-      nothing too wide at 17.0 cm, 142 chords a stretch at 17.0 and 18.0 cm,
-      every chord comfortable at 20.1 cm.
-    - Brahms Op. 118 No. 2: right hand bars 2 and 10 (F-sharp 4 to A5, 20.45 cm
-      needed) are 0.35 cm short at 20.1 cm and reachable at 22.6 cm.
+    - Rachmaninoff Op. 3 No. 2 (bars 1–13): no chord is too wide by itself;
+      every chord that is too wide has a note the hand still holds (C♯1 held
+      from bar 2 under the chord at bar 3, beat 1.5, for example). Too wide /
+      a stretch: 91 / 59 at 17.0 and 18.0 cm, 89 / 2 at 20.1 cm, 79 / 10 at
+      22.6 cm.
+    - Brahms Op. 118 No. 2: right hand bars 2 and 10 (F-sharp 4 to A5) are
+      too wide at 20.1 cm, 0.35 cm short, and a stretch at 22.6 cm. The right
+      hand holds D5 while it plays below it in bars 1, 5, 9 and 13: too wide
+      at 20.1 and 22.6 cm.
     - At each span, `problemBars` lists exactly the bars (by hand and status)
       with a chord that is a stretch or too wide — _Requirements: 7.6_
-  - `singleStaffWarning` is false for all four files (each has two staves) —
+  - `singleStaffWarning` is false for all five files (each has two staves) —
     _Requirements: 5.4_
-  - `src/App.test.tsx` checks the same default on screen: Raindrop at 20.1 cm
-    says "8 chords are too wide for your 20.1 cm span.", chooses bar 4 beat 1
-    (3.8 cm short), and Stitch rewrites the eight chords with melody and bass
-    kept.
+  - `src/App.test.tsx` checks the same default on screen: the Brahms waltz
+    at 20.1 cm says "6 chords are too wide for your 20.1 cm span.", the
+    heading reads "Too wide (6)", the hand shows the left hand at bar 5,
+    beat 3 (A♭2, E♭3, C4), and Stitch rewrites the six chords ("6 chords
+    rewritten, melody and bass kept.", six Undo buttons). With the "Average
+    man, 22.6 cm" preset it says "Every chord is within reach of your
+    22.6 cm span. 6 chords are a stretch."
   - _Requirements: 5.4, 7.1, 7.6_
 
 - [x]* 22.1 Write property test: for any `Moment[]` with known reach statuses,
@@ -539,6 +570,243 @@ tasks below say what was built instead.
   - Run `npm run test:run` and confirm the full suite passes. Ask the user if
     questions arise.
 
+### Work after task 24
+
+- [x] 25. Hands by voice, not by printed staff (run 12)
+  - `src/score/musicXmlModel.ts`: each voice has a home staff, the staff where
+    it has most of its notes and rests (on a tie, the staff where it starts).
+    Every note belongs to the hand of that staff, so a cross-staff note keeps
+    its hand; the printed `<staff>` is kept for drawing and export. A voice
+    number that sounds on both staves at overlapping times in a bar is read
+    per staff.
+  - `src/score/exporter.ts`: a handed-off note moves to a new voice number on
+    the other hand's staff, so it reads back in that hand.
+  - `ScoreViewer` colours notes by the hand of their voice.
+  - MIDI stays split by track; the app shows a notice when a MIDI file is
+    opened. The MIDI reader counts a time signature written twice at one tick
+    once (the waltz's reference MIDI does this).
+  - Tests: `src/score/musicXmlParser.test.ts` (a left-hand note on the upper
+    staff does not join the right-hand chord; rests decide the home staff; a
+    voice number used on both staves; each sample's hands match its LilyPond
+    source), `src/score/exporter.test.ts` (hand-off into a voice of its own),
+    `src/score/midiParser.test.ts` (time signature once), `src/App.test.tsx`
+    (the MIDI notice). `src/score/samples.test.ts` still passes staff by
+    staff.
+  - _Requirements: 5.4, 12.2_
+
+- [x] 26. Teacher rules from the voicing reviews (runs 12 and 13)
+  - The `voicing-reviewer` agent (`.kiro/agents/voicing-reviewer.json`)
+    judged every change in `docs/review/change-report.md` (`npm run report`,
+    `scripts/change-report.ts`) against the LilyPond sources; its reviews are
+    `docs/review/voicing-review*.md`. The engine changes it led to, in
+    `src/engine/rewriter.ts`:
+    - An octave shift never lands on a key either hand strikes again while
+      the shifted note is held, or on one already sounding.
+    - A short chord that nothing else fits takes its lowest note just before
+      the beat with the pedal and plays the rest on the beat (a `roll` move
+      with `bassFirst`), when the chord without its lowest note fits. A full
+      roll is used otherwise. The hand caption for it is `earlyNoteCaption`
+      in `src/engine/describe.ts`.
+    - Drop doubled octave counts a copy in the other hand's chord at that
+      moment, so a third or seventh may be dropped while another copy still
+      sounds (waltz bars 7 and 15: B3 is dropped because the right hand plays
+      B4). The other hand's copy counts only if that hand's chord already
+      fits or the copy is its melody or bass note. A third or seventh with
+      no other copy is never left out.
+  - Tests: `src/engine/teacherRules.test.ts` (each rule as a regression test
+    on the sample bar it came from, plus properties over random scores),
+    `src/engine/xray.test.ts` (the early-note caption).
+  - _Requirements: 9.9, 9.10, 15.2, 15.3_
+
+- [x] 27. Static site on GitHub Pages (run 13)
+  - The app builds with `npm run build` (Vite) to static files in `dist/`.
+  - `vite.config.ts` uses the base path `/osteochord/` for the build and
+    `vite preview`; the dev server and the tests use `/`.
+  - Samples (`sampleUrl` in `src/views/samples.ts`), piano sounds
+    (`salamanderBaseUrl` in `src/audio/player.ts`) and the favicon
+    (`%BASE_URL%` in `index.html`) are requested through
+    `import.meta.env.BASE_URL`.
+  - `.github/workflows/pages.yml` runs `npm ci`, `npm run test:run` and
+    `npm run build`, then deploys to GitHub Pages on push to `main` (and on
+    manual dispatch).
+  - Tests: `src/views/samples.test.ts` (`sampleUrl` under `/` and
+    `/osteochord/`), `src/audio/player.test.ts` (`salamanderBaseUrl`). The
+    workflow runs on GitHub, not in the test suite.
+  - _Requirements: 22.1, 22.2, 22.3_
+
+- [x] 28. Comfortable limit, edge of reach and rounding (run 16)
+  - `src/reach/reachModel.ts`: the comfortable limit is the user's span,
+    compared with `comfortableSpanCm(chord)`; it is no longer capped at
+    19.3 cm. A 24 or 30 cm hand now plays the ninth C4–D5 comfortably.
+  - `EDGE_OF_REACH_CM = 0.25`: a chord at most 0.25 cm beyond the span is
+    "strain", not "too wide", because the paper reports spans to 0.1 inch.
+    The comment in `reachModel.ts` and a note in
+    `docs/research/hand-span.md` give the source.
+  - `formatCm` rounds half up to one decimal (2.65 shows as 2.7). The score
+    labels, the problem list, the hand caption and the change report all use
+    it.
+  - Tests: `src/reach/reachModel.test.ts` (C4–D5 needs 21.66 cm; the edge at
+    exactly 0.25 cm; properties: a larger span is never less comfortable, and
+    every chord has a span at which it is comfortable),
+    `src/reach/formatCm.test.ts` (no source file of the app or the report
+    script uses `toFixed(1)`), `src/engine/teacherRules.test.ts` (Brahms
+    Op. 118 bar 2 at 20.3 cm is at the edge of reach, so no move).
+  - _Requirements: 24.1, 24.2, 24.3_
+
+- [x] 29. Held notes in the reach check (run 16)
+  - `heldWithFingers` in `src/engine/timing.ts` lists, for each moment, the
+    notes each hand struck earlier and still holds. `assessScore` in
+    `src/engine/xray.ts` and the rewriter check a chord together with them.
+  - The problem list, the hand caption and the change report name the held
+    note ("while A♭3 is still held"; `heldNoteText` in
+    `src/engine/describe.ts`).
+  - Tests: `src/engine/heldNotes.test.ts` (`heldWithFingers`; `assessScore`
+    with held notes: a left hand holding C3 and striking D4 at 18 cm is too
+    wide and names C3), `src/components/ProblemList.test.tsx` (the held note
+    in the list), `src/score/sampleReach.test.ts` (held notes in the
+    samples), `src/App.test.tsx` (Raindrop bar 3 at 18 cm: "while A♭3 is
+    still held").
+  - _Requirements: 23.1, 23.2, 7.6_
+
+- [x] 30. Release a held note to the pedal (run 16)
+  - A `release-held` move in `src/engine/rewriter.ts`, tried after hand-off
+    and before the other moves: when held notes keep the chord out of reach
+    and releasing the fewest of them alone makes it fit, the finger lets go
+    as the new chord is struck and the pedal keeps the note sounding
+    ("Release C3 on beat 2 and hold it with the pedal."). It is never used
+    for a note handed over from the other hand. When the struck notes fit by
+    themselves, the release is tried again after the narrowing moves.
+  - The released note keeps its full length in the sounding score (playback
+    and MIDI) and is written shorter in the written one. MusicXML export
+    writes it shortened to where the finger lets go, with a hidden rest for
+    the rest of its length and pedal down and up marks, also for tied notes
+    and notes that share a chord. Undoing the chord puts the held note back.
+  - Shown in the change list and the hand caption (`moveReason`,
+    `moveLabel` in `src/engine/describe.ts`).
+  - Fixed on the way: when one hand has two voices on the same pitch, the
+    early lowest note is the last copy of its pitch, and only the first copy
+    of a duplicated pitch can be shifted or left out, so the engine and the
+    exporter name the same note (a Property 10 failure, seed 820605307).
+  - Tests: `src/engine/heldNotes.test.ts` (release examples and properties: a
+    chord still too wide is one no move can cure; a release fits and would
+    not fit with the note held again; released notes keep their length;
+    no-op and monotonicity with held notes),
+    `src/score/exporterHeldAndRoll.test.ts` (MusicXML shortened note, hidden
+    rest, pedal marks, ties; MIDI keeps the full length),
+    `src/audio/player.test.ts` (schedule keeps the note sounding),
+    `src/App.test.tsx` (the release in the change list and the hand caption).
+  - _Requirements: 23.3, 23.4, 9.4, 9.5, 9.9, 9.10_
+
+- [x] 31. Playback and MIDI follow the rewrite (run 16)
+  - `src/engine/performance.ts` (`performedNotes`) turns a rewrite into the
+    notes as played: a rolled chord plays bottom to top about 40 ms per note
+    and ends where it was written to end; the early lowest note plays a
+    sixteenth before the beat, never before the same hand's previous chord or
+    the start of the score.
+  - `src/audio/player.ts` and `exportMidi` in `src/score/exporter.ts` both
+    use it; `src/views/usePlayback.ts` gives the player the rewrite when the
+    stitched version plays.
+  - Tests: `src/engine/performance.test.ts` (examples and properties over
+    random scores), `src/score/exporterHeldAndRoll.test.ts` (MIDI roll order
+    and early note), `src/audio/player.test.ts` (schedule),
+    `src/views/usePlayback.test.tsx` (the stitched version plays the roll,
+    the original plays as written).
+  - _Requirements: 25.1, 25.2, 11.3_
+
+- [x] 32. Property run counts (run 16)
+  - `runs(n)` in `src/testRuns.ts` gives each property its run count; the
+    environment variable `FC_RUNS` overrides it.
+  - `npm run test:long` (`FC_RUNS=30000 vitest run --testTimeout=3600000
+    src/engine src/reach`) runs the engine and reach properties at 30,000
+    runs each. The recorded run (2026-12-01, 52 properties, all pass) is in
+    `docs/review/long-property-run.md`.
+  - The chord-count monotonicity property runs on scores where no hand holds
+    a note into its own next chord; with held notes, a property checks that
+    a larger span never leaves more chords too wide. The long-run file
+    describes the counterexample that led to this.
+  - Checked: every `fc.assert` in `src/engine/rewriter.test.ts` and
+    `src/reach/reachModel.test.ts` uses `numRuns: runs(...)`.
+  - _Requirements: 26.1, 26.2, 17.1_
+
+- [x] 33. Right panel heading and one summary (run 17)
+  - `problemsHeading` in `src/views/XrayView.tsx`: "Problem bars" before
+    Stitch; after it, "Still a stretch" with the list when chords remain too
+    wide or a stretch, or "Every chord fits" with "After stitching, every
+    chord fits your 20.1 cm span without a stretch." when none remain.
+  - The rewrite summary appears once, in the status line under the toolbar;
+    the change list no longer repeats it.
+  - Tests: `src/App.test.tsx` (the summary is on screen once; "Every chord
+    fits" for the waltz at 20.1 cm; "Still a stretch" for Raindrop at 18 cm).
+  - _Requirements: 27.1, 27.2_
+
+- [x] 34. Save controls in the score toolbar (run 17)
+  - `ExportControls` moved from the right panel into the toolbar in
+    `src/views/XrayView.tsx`, shown as soon as the stitched version exists:
+    Download MusicXML, Download MIDI, Print.
+  - Tests: `src/App.test.tsx` (the "Save the stitched score" group is in the
+    toolbar after Stitch, with the three buttons).
+  - _Requirements: 27.3, 11.1, 11.6_
+
+- [x] 35. Open a file next to the score title (run 17)
+  - `src/components/OpenFileButton.tsx`, shared by `ScorePicker` and the
+    score title in `XrayView`.
+  - Tests: `src/App.test.tsx` (two "Open MusicXML or MIDI" buttons, one by
+    the title, each with a file input).
+  - _Requirements: 27.4, 5.1_
+
+- [x] 36. Span and keyboard line at the top (run 17)
+  - On screens 1100 px wide or less (`src/styles.css`), a line under the top
+    bar shows "20.1 cm, conventional keyboard · Change" (`keyboardName` in
+    `src/components/HandInput.tsx`). Change scrolls to the hand settings and
+    puts the cursor in the span field.
+  - Tests: `src/components/HandInput.test.tsx` (`keyboardName`),
+    `src/App.test.tsx` (the line follows the keyboard; Change focuses the
+    span field).
+  - _Requirements: 27.5_
+
+- [x] 37. Score scrolling (run 17)
+  - [x] 37.1 Selecting a chord in the score, the problem list or the change
+    list scrolls it into view inside the score area, with room for its
+    stitch mark (`scrollTargetFor` in `src/components/ScoreViewer.tsx`). On
+    a phone or tablet, choosing from a list first scrolls the page back to
+    the score (`showScore` in `XrayView.tsx`). The score scrolls inside its
+    area, so every system can be reached.
+    - Tests: `src/components/ScoreViewer.test.tsx` (`scrollTargetFor`: a
+      chord in sight stays, a chord in the third system is brought into
+      sight, scrolled distance counted, a tall chord shows its top).
+  - [x] 37.2 The strip "More of the score below ↓" under the notation shows
+    when part of the score is out of sight and scrolls down when pressed. It
+    sits under the notation, not over it.
+    - Tests: `src/components/ScoreViewer.test.tsx` ("more of the score
+      below": shown while part is out of sight, scrolls by 80 % of the
+      visible height when pressed, gone once the end is in sight).
+  - _Requirements: 27.6_
+
+- [x] 38. Note names with ♭ and ♯ (run 17)
+  - `noteName` in `src/engine/describe.ts` writes A♭2, F♯3 everywhere the
+    interface shows a note name. The change report file keeps ASCII (Ab2,
+    F#3) through `asciiAccidentals` in `scripts/change-report.ts`.
+  - Tests: `src/engine/xray.test.ts` (`noteName`, `asciiAccidentals`),
+    `src/App.test.tsx` (the hand caption "A♭2, E♭3, C4"),
+    `src/components/ProblemList.test.tsx`.
+  - _Requirements: 27.7_
+
+- [x] 39. Bring the docs in line with the app (run 17)
+  - The score-xray spec (requirements, design, tasks), the steering files,
+    `README.md` and `kiro-runs/README.md` (one line per run) describe the
+    app as it is now.
+  - No code requirement.
+
+- [x] 40. Retake the screenshots (run 17)
+  - With the Playwright MCP browser: `docs/screenshots/desktop.png`
+    (1440x900), `tablet.png` (1024x768), `phone.png` (390x844) and
+    `after-stitch.png` (1440x900, after Stitch with the first change
+    selected).
+  - Each was looked at for text that overlaps, is cut off or is hidden. On the
+    phone the hand's caption was below the first screen, so the phone layout
+    got a shorter score area and hand panel and one row of playback buttons.
+  - _Requirements: 27.1–27.7_
+
 ---
 
 ## Notes
@@ -547,13 +815,14 @@ tasks below say what was built instead.
   but each maps to a formal property that the design requires.
 - Each task references specific requirement IDs for traceability.
 - Property-based tests use **fast-check**; run them with `npm run test:run`
-  (single-pass, no watch mode).
+  (single-pass, no watch mode). `npm run test:long` runs the engine and reach
+  properties at 30,000 runs each (task 32).
 - Tasks 6.1 and 7.1 depend on Task 8 (exporter) being complete before the
   round-trip tests can run; they are listed after Task 8 in the dependency graph.
 - The `StitchAnnotation` type is local to `StitchOverlay.tsx`; `ProblemBar`
   is local to `ProblemList.tsx`. Neither goes in `src/engine/types.ts`.
-- No server-side code exists in this project; every task targets browser-only
-  or Node-testable code.
+- The app is a static site (Requirement 22); every task targets code that
+  runs in the browser or in Node tests.
 
 ## Task Dependency Graph
 
@@ -572,7 +841,14 @@ tasks below say what was built instead.
     { "id": 9, "tasks": ["20"] },
     { "id": 10, "tasks": ["21"] },
     { "id": 11, "tasks": ["22.1", "23"] },
-    { "id": 12, "tasks": ["24"] }
+    { "id": 12, "tasks": ["24"] },
+    { "id": 13, "tasks": ["25", "26", "27"] },
+    { "id": 14, "tasks": ["28", "29"] },
+    { "id": 15, "tasks": ["30", "32"] },
+    { "id": 16, "tasks": ["31"] },
+    { "id": 17, "tasks": ["33", "34", "35", "36", "37.1", "37.2", "38"] },
+    { "id": 18, "tasks": ["39"] },
+    { "id": 19, "tasks": ["40"] }
   ]
 }
 ```

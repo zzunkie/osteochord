@@ -10,14 +10,23 @@ import type { Hand, MidiPitch, RewriteMove } from './types.ts';
 /** How to spell black keys: with sharps (C♯) or flats (D♭). */
 export type Spelling = 'sharps' | 'flats';
 
-const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
-const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
+const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const;
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'] as const;
 
-/** Scientific pitch name, middle C = C4: 61 → "C#4" (or "Db4"). */
+/**
+ * Scientific pitch name with the sharp and flat signs, middle C = C4:
+ * 61 → "C♯4" (or "D♭4"). Text meant for plain-ASCII files goes through
+ * {@link asciiAccidentals}.
+ */
 export function noteName(pitch: MidiPitch, spelling: Spelling = 'sharps'): string {
   const pc = ((pitch % 12) + 12) % 12;
   const names = spelling === 'flats' ? FLAT_NAMES : SHARP_NAMES;
   return `${names[pc]}${Math.floor(pitch / 12) - 1}`;
+}
+
+/** The same text with "#" and "b" in place of the sharp and flat signs: "A♭2" → "Ab2". */
+export function asciiAccidentals(text: string): string {
+  return text.replace(/♯/g, '#').replace(/♭/g, 'b');
 }
 
 /** Spelling that suits a key signature given as MusicXML `<fifths>`. */
@@ -46,7 +55,34 @@ export function moveReason(move: RewriteMove, spelling: Spelling = 'sharps'): st
     }
     case 'omit':
       return `Left out ${noteName(move.pitch, spelling)}. It is not the melody, the bass, the third or the seventh.`;
+    case 'release-held':
+      return releaseSentence(move, spelling);
   }
+}
+
+/** The beat as a person counts it: 1 for the first beat of the bar. */
+export function beatNumber(beatOffset: number): number {
+  return Math.round((beatOffset + 1) * 100) / 100;
+}
+
+type ReleaseMove = Extract<RewriteMove, { kind: 'release-held' }>;
+
+/** "Release C3 on beat 2 and hold it with the pedal." */
+function releaseSentence(move: ReleaseMove, spelling: Spelling): string {
+  return `Release ${noteName(move.pitch, spelling)} on beat ${beatNumber(move.atBeatOffset)} and hold it with the pedal.`;
+}
+
+/** The caption under the hand for a chord that lets go of held notes to the pedal. */
+export function releaseCaption(moves: RewriteMove[], spelling: Spelling = 'sharps'): string {
+  const sentences = moves.filter((m): m is ReleaseMove => m.kind === 'release-held').map(m => releaseSentence(m, spelling));
+  return `${sentences.join(' ')} Your fingers then only cover the new notes.`;
+}
+
+/** Words for a problem chord that is wide only because of a note the hand is still holding. */
+export function heldNoteText(held: MidiPitch[], spelling: Spelling = 'sharps'): string {
+  const names = [...new Set(held)].sort((a, b) => a - b).map(p => noteName(p, spelling));
+  if (names.length === 0) return '';
+  return names.length === 1 ? `while ${names[0]} is still held` : `while ${names.join(' and ')} are still held`;
 }
 
 /** The caption under the hand for a chord whose lowest note is taken just before the beat. */
@@ -67,5 +103,7 @@ export function moveLabel(move: RewriteMove, spelling: Spelling = 'sharps'): str
       return `${noteName(move.pitch, spelling)} octave ${move.semitones > 0 ? 'up' : 'down'}`;
     case 'omit':
       return `omit ${noteName(move.pitch, spelling)}`;
+    case 'release-held':
+      return `release ${noteName(move.pitch, spelling)} to pedal`;
   }
 }

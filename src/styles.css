@@ -174,9 +174,9 @@ button {
 
 .stage {
   display: grid;
-  /* The hand gets about 40 percent of the column; the score keeps the rest after a compact header. */
+  /* The hand gets about a third of the column; the score keeps the rest after a compact header. */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) minmax(240px, 40%);
+  grid-template-rows: auto minmax(0, 1fr) minmax(230px, 36%);
   min-width: 0;
   min-height: 0;
 }
@@ -202,6 +202,12 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+
+.score-title .open-own {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
 }
 
 .composer {
@@ -596,6 +602,7 @@ button {
   flex: 1;
   min-height: 0;
   display: flex;
+  flex-direction: column;
   /* chord marks, stitch marks and their tips never paint outside the score area */
   overflow: hidden;
   contain: paint;
@@ -606,6 +613,24 @@ button {
   overflow: auto;
   min-height: 0;
   padding: 12px 16px 24px;
+}
+
+/* A strip under the notation, never over it: there is more of the score to scroll to. */
+.score-more {
+  flex: none;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--accent);
+  background: linear-gradient(180deg, rgba(10, 17, 32, 0.6), rgba(10, 17, 32, 0.95));
+  cursor: pointer;
+}
+
+.score-more:hover {
+  color: var(--text);
 }
 
 .score-scroll:focus-visible {
@@ -1156,14 +1181,10 @@ summary.problem-heading:focus-visible {
   font-size: 0.875rem;
 }
 
-.export-buttons {
+.export {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.export .hint {
-  margin-top: 8px;
 }
 
 /* ---------- sources dialog ---------- */
@@ -1212,6 +1233,29 @@ summary.problem-heading:focus-visible {
   margin-top: 20px;
 }
 
+/* The span and keyboard in one line, for screens where the hand settings are further down the page. */
+.span-line {
+  display: none;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 1240px) {
@@ -1239,9 +1283,15 @@ summary.problem-heading:focus-visible {
   .workspace {
     overflow: visible;
   }
+  .span-line {
+    display: flex;
+  }
+  #hand-settings {
+    scroll-margin-top: 8px;
+  }
   .stage {
     grid-area: stage;
-    grid-template-rows: auto auto 340px;
+    grid-template-rows: auto auto 250px;
     border-bottom: 1px solid var(--line);
   }
   .panel-left {
@@ -1257,8 +1307,8 @@ summary.problem-heading:focus-visible {
   }
   .score-area {
     /* Leaves the keyboard and the hand inside the first screen on a 4:3 tablet. */
-    height: 44vh;
-    min-height: 280px;
+    height: 38vh;
+    min-height: 260px;
   }
 }
 
@@ -1272,7 +1322,7 @@ summary.problem-heading:focus-visible {
       'right';
   }
   .stage {
-    grid-template-rows: auto auto 300px;
+    grid-template-rows: auto auto 285px;
     border-bottom: 1px solid var(--line);
   }
   .panel-left {
@@ -1283,7 +1333,7 @@ summary.problem-heading:focus-visible {
     padding: 10px 14px;
   }
   .stage-head {
-    padding: 12px 14px 10px;
+    padding: 10px 14px 8px;
   }
   .score-title {
     flex-wrap: wrap;
@@ -1292,15 +1342,26 @@ summary.problem-heading:focus-visible {
   .score-title h2 {
     white-space: normal;
   }
+  .score-title .open-own {
+    margin: 4px 0 0;
+  }
   .score-scroll {
     padding: 8px;
   }
   .score-area {
-    height: 36vh;
-    min-height: 260px;
+    height: 32vh;
+    min-height: 250px;
+  }
+  /* The four playback buttons fit one row on a phone. */
+  .playback {
+    gap: 4px;
+  }
+  .stage-actions .playback .button-secondary {
+    padding: 4px 8px;
+    font-size: 0.8125rem;
   }
   .hand-panel {
-    height: 300px;
+    height: 285px;
   }
   .skeleton-hand {
     grid-template-columns: minmax(0, 1fr);
@@ -1330,6 +1391,9 @@ summary.problem-heading:focus-visible {
     color: #000;
   }
   .topbar,
+  .span-line,
+  .score-more,
+  .open-own,
   .panel,
   .hand-panel,
   .stage-actions,

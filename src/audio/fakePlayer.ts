@@ -4,7 +4,7 @@
  * hand with `advance()`.
  */
 
-import type { Moment, ScoreTiming } from '../engine/types.ts';
+import type { Moment, RewriteResult, ScoreTiming } from '../engine/types.ts';
 import { AudioContextSuspendedError, schedulePlayback } from './player.ts';
 import type { PlayerAPI, PlaybackSchedule } from './player.ts';
 
@@ -12,7 +12,7 @@ export interface FakePlayer extends PlayerAPI {
   /** What was called, in order: 'setScore', 'play', 'stop'. */
   readonly calls: readonly string[];
   /** What the player was last given by `setScore`. */
-  readonly score: { moments: Moment[]; timing?: ScoreTiming } | null;
+  readonly score: { moments: Moment[]; timing?: ScoreTiming; rewrite?: RewriteResult } | null;
   /** The schedule built from that score, or null before `setScore`. */
   readonly schedule: PlaybackSchedule | null;
   readonly playing: boolean;
@@ -43,11 +43,11 @@ export function createFakePlayer(options: FakePlayerOptions = {}): FakePlayer {
     get playing() { return playing; },
     get isReady() { return !suspended && schedule !== null; },
 
-    setScore(moments, timing) {
+    setScore(moments, timing, rewrite) {
       calls.push('setScore');
       playing = false;
-      score = { moments, timing };
-      schedule = schedulePlayback(moments, timing);
+      score = { moments, timing, rewrite };
+      schedule = schedulePlayback(moments, timing, rewrite);
     },
 
     async play(callback) {

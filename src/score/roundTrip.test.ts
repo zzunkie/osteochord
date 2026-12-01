@@ -13,7 +13,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rewriteScore } from '../engine/rewriter.ts';
-import { resolveMoments } from '../engine/resolve.ts';
+import { performedNotes } from '../engine/performance.ts';
+import { writtenMoments } from '../engine/resolve.ts';
 import { absoluteBeats } from '../engine/timing.ts';
 import { assessRewrite, assessScore, changedChords } from '../engine/xray.ts';
 import type { Hand, Moment, ScoreTiming } from '../engine/types.ts';
@@ -51,7 +52,8 @@ function run(file: string, span: number) {
   const parsed = parseMusicXml(xml);
   const reach = computeHandReach(span, 'conventional');
   const result = rewriteScore(parsed.moments, reach, reach, 'conventional', parsed.timing);
-  return { xml, parsed, reach, result, played: resolveMoments(result) };
+  // `written` is the notation after the rewrite: a held note let go of for the pedal is a shorter note there.
+  return { xml, parsed, reach, result, written: writtenMoments(result) };
 }
 
 const cases = [
@@ -60,18 +62,22 @@ const cases = [
 ];
 
 describe.each(cases)('%s at %s cm: load, rewrite, export, read back', (file, span) => {
-  const { xml, parsed, reach, result, played } = run(file, span);
+  const { xml, parsed, reach, result, written } = run(file, span);
 
-  it('rewrites the chords that are too wide, and only when there are some', () => {
-    const before = assessScore(parsed.moments, { right: reach, left: reach }, 'conventional');
-    const tooWide = before.filter(c => c.status === 'unreachable').map(c => c.id);
+  it('rewrites only chords that were too wide, and nothing when there are none', () => {
+    const before = assessScore(parsed.moments, { right: reach, left: reach }, 'conventional', parsed.timing);
+    const tooWide = new Set(before.filter(c => c.status === 'unreachable').map(c => c.id));
     const changed = changedChords(result).map(c => c.id);
-    expect(changed.sort()).toEqual(tooWide.sort());
-    if (tooWide.length === 0) expect(exportMusicXml(result, xml)).toBe(xml);
+    // Letting go of a held note for the pedal at one chord also cures the chords after it that
+    // were too wide because of the same note, so the rewrite may change fewer chords than were too wide.
+    expect(changed.filter(id => !tooWide.has(id))).toEqual([]);
+    if (tooWide.size === 0) expect(changed).toEqual([]);
+    if (tooWide.size === 0) expect(exportMusicXml(result, xml)).toBe(xml);
+    expect(changed.length).toBeLessThanOrEqual(tooWide.size);
   });
 
   it('leaves no chord too wide to hold, except one the rewrite rolls (Property 1)', () => {
-    const tooWide = assessRewrite(result, { right: reach, left: reach }, 'conventional').filter(
+    const tooWide = assessRewrite(result, { right: reach, left: reach }, 'conventional', parsed.timing).filter(
       c => c.status === 'unreachable' && !c.rolled,
     );
     expect(tooWide.map(c => c.id)).toEqual([]);
@@ -79,9 +85,9 @@ describe.each(cases)('%s at %s cm: load, rewrite, export, read back', (file, spa
 
   it('exports MusicXML that reads back with the same moments and notes', () => {
     const again = parseMusicXml(exportMusicXml(result, xml));
-    expect(again.moments).toHaveLength(played.length);
+    expect(again.moments).toHaveLength(written.length);
     const back = place(again.moments).map(spot).sort();
-    const expected = place(played).map(spot).sort();
+    const expected = place(written).map(spot).sort();
     // Every rewritten note is in the re-read score at the same pitch, hand, bar and beat.
     const have = new Set(back);
     expect(expected.filter(s => !have.has(s))).toEqual([]);
@@ -100,9 +106,11 @@ describe.each(cases)('%s at %s cm: load, rewrite, export, read back', (file, spa
         ),
       );
     };
+    // What the file has to hold: the notes as they are played, rolls and early notes included.
+    const performed = performedNotes(result, parsed.timing).map(n => ({ start: ticks(n.beat), hand: n.hand, pitch: n.pitch, length: ticks(n.durationBeats) }));
     // MIDI cannot hold one pitch twice at once in a hand: a copy that starts with a longer
     // one is dropped, and a copy struck again while it sounds ends at the new onset.
-    const all = notes(played, parsed.timing);
+    const all = performed;
     const settled = all
       .filter(
         (x, i) =>
@@ -116,8 +124,9 @@ describe.each(cases)('%s at %s cm: load, rewrite, export, read back', (file, spa
         const later = all.filter(y => y.hand === x.hand && y.pitch === x.pitch && y.start > x.start).map(y => y.start);
         return { ...x, length: Math.min(x.start + x.length, ...later) - x.start };
       });
+    // Hand and pitch first: a reader can put two onsets a tick apart at the same moment.
     const order = (p: { start: number; pitch: number; hand: Hand; length: number }, q: typeof p) =>
-      p.start - q.start || p.pitch - q.pitch || p.hand.localeCompare(q.hand) || p.length - q.length;
+      p.hand.localeCompare(q.hand) || p.pitch - q.pitch || p.start - q.start || p.length - q.length;
     const a = settled.sort(order);
     const b = notes(again.moments, again.timing).sort(order);
     expect(b).toHaveLength(a.length);

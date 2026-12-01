@@ -5,7 +5,7 @@ description: Write or edit MusicXML by hand without timing and encoding mistakes
 
 # Writing MusicXML by hand
 
-Sections 1 to 4 are mistakes made while transcribing four piano excerpts into MusicXML for OsteoChord; each produced a file that was wrong or would not parse. Section 5 is the placement the project's MusicXML exporter and its tests settled on. Transcribe from a source (LilyPond, a score, a reference MIDI). Do not write notes from memory: the task text for the Rachmaninoff excerpt, written from memory, had its opening wrong.
+Sections 1 to 4 are mistakes made while transcribing OsteoChord's piano excerpts into MusicXML; each produced a file that was wrong or would not parse. Section 5 is the placement the project's MusicXML exporter and its tests settled on. Transcribe from a source (LilyPond, a score, a reference MIDI), and check the result against a reference MIDI.
 
 After writing or editing, run `check_measure_timing` on the file, and `compare_musicxml_to_midi` when a reference MIDI exists (see the `checking-a-transcription` skill).
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { assessChord, computeHandReach, shortfallCm } from '../reach/reachModel.ts';
+import { assessChord, computeHandReach, formatCm, shortfallCm } from '../reach/reachModel.ts';
 import SkeletonHand, { fitView } from './SkeletonHand.tsx';
 
 afterEach(cleanup);
@@ -57,7 +57,7 @@ describe('SkeletonHand', () => {
   it('cracks and shows the missing distance for a chord out of reach', () => {
     const { container } = hand([61, 64, 68, 77]);
     expect(container.querySelectorAll('.crack').length).toBeGreaterThan(0);
-    expect(container.querySelector('.gap-label')!.textContent).toBe(`${shortfallCm([61, 64, 68, 77], reach).toFixed(1)} cm short`);
+    expect(container.querySelector('.gap-label')!.textContent).toBe(`${formatCm(shortfallCm([61, 64, 68, 77], reach))} cm short`);
     // The stretched metacarpals, the thumb's and the little finger's, crack and turn red; the rest of the hand is amber.
     expect(container.querySelectorAll('.bone.bone-unreachable')).toHaveLength(2);
     expect(container.querySelectorAll('.bone.bone-strain')).toHaveLength(17);

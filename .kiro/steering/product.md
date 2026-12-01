@@ -17,12 +17,14 @@ This is a Kiroween 2026 hackathon entry in the Frankenstein category: it stitche
 
 ## Core user flow
 
-1. **Measure** — enter your 1-5 span (thumb tip to little finger tip) in centimeters, with a short on-screen ruler guide. Optionally select a reduced-size keyboard (DS6.0 or DS5.5).
-2. **Open a score** — choose a built-in excerpt or upload a MusicXML or MIDI file. The score renders on screen and can be played back.
-3. **X-ray** — a skeleton hand animates over a piano keyboard. Chords wider than the user's reach are marked on the score: red = unreachable, amber = reachable only with strain. A summary lists every problem bar.
-4. **Stitch** — one button rewrites all problem chords. Each change appears as a stitch with a one-line reason and can be undone individually.
-5. **Compare** — play the original and rewritten versions back to back. The skeleton hand plays the rewritten version without cracking.
-6. **Export** — download as MusicXML or MIDI, or print.
+The app opens on one screen with Brahms's Waltz in A-flat, Op. 39 No. 15 (bars 1-16) at 20.1 cm, the average span of women in the study; six left-hand tenths are too wide at that span.
+
+1. **Measure** — enter your 1-5 span (thumb tip to little finger tip) in centimetres, or press one of the study's averages (20.1 cm women, 22.6 cm men), with a drawing of how to measure. Optionally select a reduced-size keyboard (DS6.0 or DS5.5). On a tablet or phone the top line shows the span and keyboard ("20.1 cm, conventional keyboard · Change") and Change goes to these settings.
+2. **Open a score** — choose one of five built-in excerpts or open a MusicXML (`.xml`, `.musicxml`, `.mxl`) or MIDI file, from the score list or the "Open MusicXML or MIDI" button next to the score title. The score renders on screen (a piano roll for MIDI) and can be played back.
+3. **X-ray** — a skeleton hand over a piano keyboard shows the chosen chord. Chords wider than the user's reach are marked on the score: red = too wide, amber = a stretch (reachable only with strain). A chord is checked together with the notes the same hand is still holding. The right panel lists every problem bar.
+4. **Stitch** — one button rewrites every chord that is too wide. Each change appears as a stitch with a one-line reason and can be undone individually. The status line says how many chords were rewritten and whether melody and bass were kept; the right panel then lists what is still a stretch, or says every chord fits.
+5. **Compare** — play the original, the stitched version, or both back to back. The skeleton hand plays the stitched version without cracking.
+6. **Export** — once the stitched version exists, the score toolbar has Download MusicXML, Download MIDI and Print.
 
 ## UI copy tone
 

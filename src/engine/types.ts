@@ -18,6 +18,11 @@ export type Note = {
   pitch: MidiPitch;
   /** Duration in quarter-note beats (e.g. 1 = quarter, 0.5 = eighth). */
   durationBeats: number;
+  /**
+   * The score marks the note staccato. The finger lets go of it after half its
+   * written length, so the hand is not holding it for the whole duration.
+   */
+  staccato?: boolean;
 };
 
 /** A chord: simultaneous notes in one hand at one moment. */
@@ -45,9 +50,13 @@ export type ReachStatus = 'comfortable' | 'strain' | 'unreachable';
 
 /** The two reach limits computed for one hand. */
 export type HandReach = {
-  /** Widest physical span in cm the user can cover, outer-edge, with strain. */
+  /** Widest physical span in cm the user can cover, outer-edge, with strain. The user's 1-5 span. */
   justReachableCm: number;
-  /** Widest span reachable without tension. */
+  /**
+   * The span available for comfortable playing: also the user's 1-5 span. It is
+   * compared with `comfortableSpanCm`, whose allowance holds the study's 19.3 cm
+   * comfortable octave, so it must not be capped again.
+   */
   comfortableCm: number;
 };
 
@@ -65,7 +74,27 @@ export type RewriteMove =
    */
   | { kind: 'roll'; reason: string; bassFirst?: MidiPitch }
   | { kind: 'octave-shift'; pitch: MidiPitch; semitones: number; reason: string }
-  | { kind: 'omit'; pitch: MidiPitch; reason: string };
+  | { kind: 'omit'; pitch: MidiPitch; reason: string }
+  /**
+   * The hand still holds `pitch` with its fingers from an earlier chord when
+   * this chord is struck, and the two together are too wide. The finger lets
+   * go of the held note as this chord is struck and the sustain pedal keeps it
+   * sounding. The chord that struck the held note keeps its note as it sounds;
+   * it is written shorter, ending `keptBeats` after it began.
+   */
+  | {
+      kind: 'release-held';
+      /** The held note, as it is in the rewrite (after any octave shift). */
+      pitch: MidiPitch;
+      /** Where the held note was struck. */
+      fromBar: number;
+      fromBeatOffset: number;
+      /** Beat position within the bar where the finger lets go: this chord's beat. */
+      atBeatOffset: number;
+      /** Quarter notes the finger holds the note, from when it was struck to the release. */
+      keptBeats: number;
+      reason: string;
+    };
 
 /** The rewritten form of one chord, with an audit trail. */
 export type RewrittenChord = {

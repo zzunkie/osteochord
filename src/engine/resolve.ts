@@ -49,3 +49,34 @@ export function resolveMoments(result: RewriteResult): Moment[] {
     left:  chordOf('left',  m.beatOffset, m.left?.rewritten.notes  ?? [], handedOffTo(m.right, 'left')),
   }));
 }
+
+/**
+ * The score as it is written after the rewrite. It is `resolveMoments` with
+ * one difference: a note that a `release-held` move lets go of for the pedal
+ * ends where the finger lets go (`keptBeats` after it began), not where it
+ * stops sounding. Playback and MIDI keep the note's full length because the
+ * pedal sustains it; the notation, the reach check of the rewritten score and
+ * a second rewrite all see the shorter note.
+ *
+ * A move whose note is not found (its chord was put back as it was, for
+ * example) changes nothing.
+ */
+export function writtenMoments(result: RewriteResult): Moment[] {
+  const moments = resolveMoments(result);
+  result.moments.forEach((m, i) => {
+    for (const hand of ['right', 'left'] as const) {
+      for (const move of m[hand]?.moves ?? []) {
+        if (move.kind !== 'release-held') continue;
+        for (let j = 0; j <= i; j++) {
+          const struck = moments[j]!;
+          if (struck.bar !== move.fromBar || struck.beatOffset !== move.fromBeatOffset) continue;
+          const note = struck[hand]?.notes.find(n => n.pitch === move.pitch && n.durationBeats > move.keptBeats + 1e-6);
+          if (!note) continue;
+          note.durationBeats = move.keptBeats;
+          break;
+        }
+      }
+    }
+  });
+  return moments;
+}

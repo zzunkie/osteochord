@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { computeHandReach } from '../reach/reachModel.ts';
-import { earlyNoteCaption, moveLabel, moveReason, noteName, spellingForFifths } from './describe.ts';
+import { asciiAccidentals, earlyNoteCaption, moveLabel, moveReason, noteName, spellingForFifths } from './describe.ts';
 import { resolveMoments } from './resolve.ts';
 import { rewriteScore } from './rewriter.ts';
 import type { Chord, Hand, KeyboardSize, Moment } from './types.ts';
 import { assessRewrite, assessScore, changedChords, chordId, summarizeRewrite, withUndone, type HandsReach } from './xray.ts';
+import { runs } from '../testRuns.ts';
 
 const chord = (hand: Hand, pitches: number[], beatOffset = 0): Chord => ({
   hand,
@@ -69,7 +70,7 @@ describe('withUndone', () => {
           score.map(m => [m.right?.notes.map(n => n.pitch), m.left?.notes.map(n => n.pitch)]),
         );
       }),
-      { numRuns: 100 },
+      { numRuns: runs(100) },
     );
   });
 });
@@ -100,20 +101,31 @@ describe('chordId', () => {
 describe('move text', () => {
   it('names notes with middle C as C4, in sharps or flats', () => {
     expect(noteName(60)).toBe('C4');
-    expect(noteName(61)).toBe('C#4');
-    expect(noteName(63, 'flats')).toBe('Eb4');
+    expect(noteName(61)).toBe('C♯4');
+    expect(noteName(63, 'flats')).toBe('E♭4');
     expect(noteName(21)).toBe('A0');
     expect(spellingForFifths(-3)).toBe('flats');
     expect(spellingForFifths(4)).toBe('sharps');
     expect(spellingForFifths(null)).toBe('sharps');
   });
 
+  it('writes the sharp and flat signs on screen, and # and b for plain-text files', () => {
+    expect(noteName(68, 'flats')).toBe('A♭4');
+    expect(noteName(66)).toBe('F♯4');
+    expect(asciiAccidentals('A♭2, E♭3, F♯3 and C4')).toBe('Ab2, Eb3, F#3 and C4');
+    for (let p = 21; p <= 108; p++) {
+      for (const spelling of ['sharps', 'flats'] as const) {
+        expect(asciiAccidentals(noteName(p, spelling))).toMatch(/^[A-G][#b]?-?\d$/);
+      }
+    }
+  });
+
   it('gives short labels for the score', () => {
     expect(moveLabel({ kind: 'roll', reason: '' })).toBe('roll');
     expect(moveLabel({ kind: 'hand-off', pitch: 64, toHand: 'left', reason: '' })).toBe('L.H. takes E4');
-    expect(moveLabel({ kind: 'octave-shift', pitch: 68, semitones: 12, reason: '' })).toBe('G#4 octave up');
-    expect(moveLabel({ kind: 'omit', pitch: 63, reason: '' }, 'flats')).toBe('omit Eb4');
-    expect(moveLabel({ kind: 'drop-double', pitch: 73, reason: '' })).toBe('drop C#5');
+    expect(moveLabel({ kind: 'octave-shift', pitch: 68, semitones: 12, reason: '' })).toBe('G♯4 octave up');
+    expect(moveLabel({ kind: 'omit', pitch: 63, reason: '' }, 'flats')).toBe('omit E♭4');
+    expect(moveLabel({ kind: 'drop-double', pitch: 73, reason: '' })).toBe('drop C♯5');
   });
 
   it('gives one sentence per move for the app', () => {
@@ -129,7 +141,7 @@ describe('move text', () => {
       expect(text).toMatch(/^[A-Z].*\.$/);
       expect(text).not.toContain('\n');
     }
-    expect(moveReason(moves[2])).toContain('G#4 down an octave to G#3');
+    expect(moveReason(moves[2])).toContain('G♯4 down an octave to G♯3');
   });
 });
 
@@ -143,7 +155,7 @@ describe('assessRewrite', () => {
           if (!c.rolled) expect(c.status).not.toBe('unreachable');
         }
       }),
-      { numRuns: 100 },
+      { numRuns: runs(100) },
     );
   });
 });
@@ -166,7 +178,7 @@ describe('assessRewrite — a lowest note taken early', () => {
     expect(chordOut.rolled).toBe(true);
     expect(chordOut.earlyNote).toBe(56);
     const text = earlyNoteCaption(chordOut.earlyNote!);
-    expect(text).toContain('take G#3 just before the beat');
+    expect(text).toContain('take G♯3 just before the beat');
     expect(text).toContain('just before the beat');
     expect(text).not.toContain('bottom up');
   });
@@ -179,6 +191,6 @@ describe('assessRewrite — a lowest note taken early', () => {
   });
 
   it('spells the note with flats in a flat key', () => {
-    expect(earlyNoteCaption(56, 'flats')).toContain('take Ab3 just before the beat');
+    expect(earlyNoteCaption(56, 'flats')).toContain('take A♭3 just before the beat');
   });
 });

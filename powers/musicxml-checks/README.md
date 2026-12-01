@@ -1,17 +1,17 @@
 # musicxml-checks (Kiro power)
 
-Tools and notes for writing MusicXML by hand and checking it. Built from what OsteoChord learned transcribing four piano excerpts.
+Tools and notes for writing MusicXML by hand and checking it. Built from what OsteoChord learned transcribing its five piano excerpts.
 
 | Part | What it is |
 |---|---|
 | `plugin.json`, `mcp.json` | Agent Plugins manifest and the stdio server entry (`node ${PLUGIN_ROOT}/server/musicxml-checks.mjs`) |
 | `skills/writing-musicxml` | Backup/forward arithmetic, pickups, `&` escaping, ties, `<arpeggiate/>` |
 | `skills/checking-a-transcription` | Order of checks against a reference MIDI |
-| `server/` | The MCP server (Node, `@modelcontextprotocol/sdk`, no network access) |
+| `server/` | The MCP server (Node, `@modelcontextprotocol/sdk`) |
 
 ## Tools
 
-All paths must be absolute. The server reads only `.xml`, `.musicxml`, `.mid` and `.midi` files and opens no network connections.
+All paths must be absolute. The server reads `.xml`, `.musicxml`, `.mid` and `.midi` files.
 
 - `compare_musicxml_to_midi(xmlPath, midiPath, bars, maxDifferences?)`: the onset and pitch comparison of `src/score/sampleCheck.ts` (ties once, doubled pitches collapsed, grace notes before their main note, tuplets within one MIDI tick). `bars` is the last measure number to compare. Single-part files only.
 - `check_measure_timing(xmlPath)`: per measure and voice, where each voice ends and the cursor after each `<backup>`/`<forward>`. Flags negative positions, voices that do not fill the bar, bars that differ from the time signature, a first short bar not marked `implicit="yes"`, and unescaped `&`.

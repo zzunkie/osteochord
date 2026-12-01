@@ -7,7 +7,8 @@
  */
 
 import { assessChord, shortfallCm } from '../reach/reachModel.ts';
-import { resolveMoments } from './resolve.ts';
+import { resolveMoments, writtenMoments } from './resolve.ts';
+import { heldWithFingers } from './timing.ts';
 import type {
   ChordOverlay,
   Hand,
@@ -15,8 +16,11 @@ import type {
   KeyboardSize,
   MidiPitch,
   Moment,
+  ReachStatus,
+  RewriteMove,
   RewriteResult,
   RewrittenChord,
+  ScoreTiming,
 } from './types.ts';
 
 export const HANDS: readonly Hand[] = ['right', 'left'];
@@ -32,8 +36,20 @@ export function chordId(bar: number, beatOffset: number, hand: Hand): string {
 /** A chord's reach status, with how far out of reach it is. */
 export type AssessedChord = ChordOverlay & {
   id: string;
-  /** cm of span the chord needs beyond the just-reachable limit; 0 when reachable. */
+  /**
+   * cm of span the chord needs beyond the just-reachable limit; 0 when the
+   * span covers it. A chord at most EDGE_OF_REACH_CM short is still "strain",
+   * not "too wide". Counts the notes the hand still holds (see `held`).
+   */
   shortfallCm: number;
+  /**
+   * Notes this hand is still holding with its fingers from an earlier chord
+   * that make the chord harder to reach than its own notes alone: the held
+   * notes at the edge of the grip. Empty or missing when held notes play no part.
+   */
+  held?: MidiPitch[];
+  /** The rewrite lets go of these held notes for the pedal as the chord is struck. */
+  released?: RewriteMove[];
   /** The rewrite rolls this chord, so the hand moves across it instead of holding it. */
   rolled: boolean;
   /**
@@ -43,25 +59,44 @@ export type AssessedChord = ChordOverlay & {
   earlyNote?: MidiPitch;
 };
 
-/** Reach status of every chord with at least one note, in score order, right hand first. */
-export function assessScore(moments: Moment[], reach: HandsReach, keyboard: KeyboardSize): AssessedChord[] {
+const RANK: Record<ReachStatus, number> = { comfortable: 0, strain: 1, unreachable: 2 };
+
+/**
+ * Reach status of every chord with at least one note, in score order, right
+ * hand first. A chord counts together with the notes its hand struck earlier
+ * and still holds (`timing` gives the bar lengths; without it bars are 4/4).
+ */
+export function assessScore(moments: Moment[], reach: HandsReach, keyboard: KeyboardSize, timing?: ScoreTiming): AssessedChord[] {
   const out: AssessedChord[] = [];
-  for (const m of moments) {
+  const heldAt = heldWithFingers(moments, timing);
+  moments.forEach((m, i) => {
     for (const hand of HANDS) {
       const chord = m[hand];
       if (!chord || chord.notes.length === 0) continue;
       const pitches = chord.notes.map(n => n.pitch);
+      const held = heldAt[i]![hand];
+      const grip = [...pitches, ...held];
+      const status = assessChord(grip, reach[hand], keyboard);
+      // Which held notes widen the grip: those beyond the struck notes at its outer edge.
+      const low = Math.min(...pitches);
+      const high = Math.max(...pitches);
+      const gripLow = Math.min(...grip);
+      const gripHigh = Math.max(...grip);
+      const causes = RANK[status] > RANK[assessChord(pitches, reach[hand], keyboard)]
+        ? [...new Set(held.filter(p => (p < low && p === gripLow) || (p > high && p === gripHigh)))]
+        : [];
       out.push({
         id: chordId(m.bar, m.beatOffset, hand),
         bar: m.bar,
         beatOffset: m.beatOffset,
         hand,
-        status: assessChord(pitches, reach[hand], keyboard),
-        shortfallCm: shortfallCm(pitches, reach[hand], keyboard),
+        status,
+        shortfallCm: shortfallCm(grip, reach[hand], keyboard),
         rolled: false,
+        held: causes,
       });
     }
-  }
+  });
   return out;
 }
 
@@ -155,8 +190,11 @@ export function summarizeRewrite(original: Moment[], result: RewriteResult): Rew
  * Reach status of every chord of the rewrite as it will be played. A chord the
  * rewrite rolls and that is still too wide to hold is marked `rolled`: its
  * notes are played one after another, so the hand does not hold its width.
+ * A note let go of for the pedal is no longer held by the fingers, so it no
+ * longer widens the chords after it; the chord that lets it go lists it in
+ * `released`.
  */
-export function assessRewrite(result: RewriteResult, reach: HandsReach, keyboard: KeyboardSize): AssessedChord[] {
+export function assessRewrite(result: RewriteResult, reach: HandsReach, keyboard: KeyboardSize, timing?: ScoreTiming): AssessedChord[] {
   const rolled = new Set(
     changedChords(result)
       .filter(c => c.chord.moves.some(move => move.kind === 'roll'))
@@ -166,10 +204,16 @@ export function assessRewrite(result: RewriteResult, reach: HandsReach, keyboard
   for (const c of changedChords(result)) {
     for (const move of c.chord.moves) if (move.kind === 'roll' && move.bassFirst !== undefined) early.set(c.id, move.bassFirst);
   }
+  const released = new Map(
+    changedChords(result)
+      .map(c => [c.id, c.chord.moves.filter(move => move.kind === 'release-held')] as const)
+      .filter(([, moves]) => moves.length > 0),
+  );
   // A roll only matters for a chord still too wide to hold; when later moves made it fit, it is held.
-  return assessScore(resolveMoments(result), reach, keyboard).map(c => {
-    if (!rolled.has(c.id) || c.status !== 'unreachable') return c;
+  return assessScore(writtenMoments(result), reach, keyboard, timing).map(c => {
+    const withRelease = released.has(c.id) ? { ...c, released: released.get(c.id)! } : c;
+    if (!rolled.has(c.id) || c.status !== 'unreachable') return withRelease;
     const earlyNote = early.get(c.id);
-    return earlyNote === undefined ? { ...c, rolled: true } : { ...c, rolled: true, earlyNote };
+    return earlyNote === undefined ? { ...withRelease, rolled: true } : { ...withRelease, rolled: true, earlyNote };
   });
 }

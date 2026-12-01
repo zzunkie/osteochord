@@ -14,7 +14,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Midi } from '@tonejs/midi';
 import { rewriteScore } from '../engine/rewriter.ts';
-import { resolveMoments } from '../engine/resolve.ts';
+import { performedNotes } from '../engine/performance.ts';
+import { writtenMoments } from '../engine/resolve.ts';
 import { absoluteBeats } from '../engine/timing.ts';
 import { computeHandReach } from '../reach/reachModel.ts';
 import type {
@@ -173,7 +174,7 @@ describe('exportMusicXml: patches the original', () => {
 
   it('reads back as the rewritten score, with the same bars', () => {
     const again = parseMusicXml(exported);
-    expect(normalize(again.moments)).toEqual(normalize(resolveMoments(result)));
+    expect(normalize(again.moments)).toEqual(normalize(writtenMoments(result)));
     expect(again.timing).toEqual(parsed.timing);
   });
 
@@ -284,7 +285,7 @@ describe('exportMusicXml: moves', () => {
     const again = parseMusicXml(out);
     expect(again.moments[0]!.right!.notes.map(x => x.pitch)).toEqual([64, 67]);
     expect(again.moments[0]!.left!.notes).toEqual([{ pitch: 60, durationBeats: 4 }]);
-    expect(normalize(again.moments)).toEqual(normalize(resolveMoments(result)));
+    expect(normalize(again.moments)).toEqual(normalize(writtenMoments(result)));
   });
 
   it('hand-off from the left hand goes to staff 1, in a new voice', () => {
@@ -372,7 +373,7 @@ describe('exportMusicXml: moves', () => {
       oneRewrite(1, 0, 'right', original, chordOf('right', 0, [60, 67], 4), [{ kind: 'omit', pitch: 63, reason: 'x' }]),
       withEb,
     );
-    expect(out).toContain('>omit Eb4</words>');
+    expect(out).toContain('>omit E♭4</words>');
   });
 
   it('leaves the directions out when asked', () => {
@@ -426,7 +427,7 @@ describe.each(['brahms-op39-no15', 'chopin-op28-no15', 'chopin-op28-no20', 'rach
   it.each([14, 16, 18, 20])('reads back as the rewritten moments at %s cm, with the same notes in the file', span => {
     const { parsed, result, exported } = rewriteXml(xml, span);
     const again = parseMusicXml(exported);
-    expect(normalize(again.moments)).toEqual(normalize(resolveMoments(result)));
+    expect(normalize(again.moments)).toEqual(normalize(writtenMoments(result)));
     expect(again.timing).toEqual(parsed.timing);
   });
 
@@ -528,16 +529,19 @@ describe('exportMidi', () => {
     const reach = computeHandReach(16);
     const result = rewriteScore(parsed.moments, reach, reach, 'conventional');
     const again = parseMidiScore(exportMidi(result, parsed.timing));
-    const expected = resolveMoments(result);
     const key = (ms: Moment[], t: ScoreTiming) => {
       const at = absoluteBeats(ms, t);
       return ms
         .flatMap((m, i) => (['right', 'left'] as const).flatMap(h => (m[h]?.notes ?? []).map(x => `${Math.round(at[i]! * 480)}|${h}|${x.pitch}|${Math.round(x.durationBeats * 480)}`)))
         .sort();
     };
+    // The file holds the notes as they are played: rolls from the bottom up, early notes before the beat.
+    const performedKeys = settleOverlaps(playedTicks(result, parsed.timing))
+      .map(x => `${x.start}|${x.h}|${x.pitch}|${x.length}`)
+      .sort();
     // Two voices that double a pitch at the same moment give one MIDI note.
     const once = (keys: string[]) => [...new Set(keys)];
-    expect(once(key(again.moments, again.timing))).toEqual(once(key(expected, parsed.timing)));
+    expect(once(key(again.moments, again.timing))).toEqual(once(performedKeys));
     expect(again.singleStaffWarning).toBe(false);
   });
 
@@ -549,6 +553,30 @@ describe('exportMidi', () => {
     expect(again.singleStaffWarning).toBe(false);
   });
 });
+
+
+/** One played note as a MIDI file holds it, in ticks. */
+type TickNote = { start: number; h: Hand; pitch: number; length: number };
+
+/**
+ * What a MIDI file keeps of a list of played notes. It cannot hold one pitch twice at once in a
+ * hand: a copy that starts together with a longer one is dropped, and a copy struck again while it
+ * sounds ends at the new onset.
+ */
+function settleOverlaps(all: TickNote[]): TickNote[] {
+  return all
+    .filter((x, i) => !all.some((y, j) =>
+      j !== i && y.h === x.h && y.pitch === x.pitch && y.start === x.start
+      && (y.length > x.length || (y.length === x.length && j < i))))
+    .map(x => {
+      const later = all.filter(y => y.h === x.h && y.pitch === x.pitch && y.start > x.start).map(y => y.start);
+      return { ...x, length: Math.min(x.start + x.length, ...later) - x.start };
+    });
+}
+
+/** The notes of the rewrite as they are played, in ticks at 480 per quarter note. */
+const playedTicks = (result: RewriteResult, timing: ScoreTiming | undefined): TickNote[] =>
+  performedNotes(result, timing).map(x => ({ start: Math.round(x.beat * 480), h: x.hand, pitch: x.pitch, length: Math.round(x.durationBeats * 480) }));
 
 // ---------------------------------------------------------------------------
 // Property 10 and 11
@@ -587,12 +615,41 @@ describe('Property 10 — MusicXML round-trip fidelity', () => {
         const parsed = parseMusicXml(xml);
         const result = rewriteScore(parsed.moments, computeHandReach(rightSpan, keyboard), computeHandReach(leftSpan, keyboard), keyboard);
         const again = parseMusicXml(exportMusicXml(result, xml));
-        return JSON.stringify(normalize(again.moments)) === JSON.stringify(normalize(resolveMoments(result)))
+        return JSON.stringify(normalize(again.moments)) === JSON.stringify(normalize(writtenMoments(result)))
           && JSON.stringify(again.timing) === JSON.stringify(parsed.timing);
       }),
       { numRuns: 200 },
     );
   }, 30_000);
+});
+
+describe('regression — two voices of one hand play the same pitch with different lengths', () => {
+  // Seed 820605307 of Property 10: the right hand has 44 and 61 in a quarter and a half note at once.
+  // A move names a pitch and acts on its first copy, so the engine and the exporter must agree on it.
+  const bars: BarSpec[] = [{
+    right: { quarters: [[44, 80, 56, 61, 64], null, null, null], halves: [[44, 54, 45, 66, 69], null] },
+    left: { quarters: [null, null, null, null], halves: [[24], null] },
+  }];
+  it('exports and reads back as the rewritten moments', () => {
+    const xml = barsToMusicXml(bars);
+    const parsed = parseMusicXml(xml);
+    const result = rewriteScore(parsed.moments, computeHandReach(23.956666946411133, 'DS6.0'), computeHandReach(14, 'DS6.0'), 'DS6.0');
+    const again = parseMusicXml(exportMusicXml(result, xml));
+    expect(normalize(again.moments)).toEqual(normalize(writtenMoments(result)));
+  });
+
+  it('a lowest note taken early is the last copy of its pitch, so a drop of the first copy replays on the same note', () => {
+    const chord: Chord = {
+      hand: 'right',
+      beatOffset: 0,
+      notes: [{ pitch: 61, durationBeats: 1 }, { pitch: 73, durationBeats: 1 }, { pitch: 85, durationBeats: 1 }, { pitch: 61, durationBeats: 2 }, { pitch: 80, durationBeats: 2 }, { pitch: 44, durationBeats: 1 }],
+    };
+    const reach = computeHandReach(14, 'conventional');
+    const result = rewriteScore([{ bar: 1, beatOffset: 0, right: chord, left: null }], reach, reach, 'conventional');
+    expect(result.moments[0]!.right!.moves.map(m => m.kind)).toEqual(['hand-off', 'drop-double', 'drop-double', 'roll']);
+    expect(result.moments[0]!.right!.moves.at(-1)).toEqual(expect.objectContaining({ bassFirst: 61 }));
+    expect(result.moments[0]!.right!.rewritten.notes[0]).toEqual({ pitch: 61, durationBeats: 2 });
+  });
 });
 
 describe('Property 11 — MIDI round-trip fidelity', () => {
@@ -638,7 +695,6 @@ describe('Property 11 — MIDI round-trip fidelity', () => {
           bpm: spec.bpm,
         };
         const result = rewriteScore(moments, computeHandReach(rightSpan, keyboard), computeHandReach(leftSpan, keyboard), keyboard);
-        const expected = resolveMoments(result);
         const again = parseMidiScore(exportMidi(result, timing));
 
         const ticks = (b: number) => Math.round(b * 480);
@@ -650,18 +706,12 @@ describe('Property 11 — MIDI round-trip fidelity', () => {
         };
         // MIDI cannot hold one pitch twice at once in a hand: a copy that starts together with
         // a longer one is dropped, and a copy struck again while it sounds ends at the new onset.
-        const all = notes(expected, timing);
-        const settled = all
-          .filter((x, i) => !all.some((y, j) =>
-            j !== i && y.h === x.h && y.pitch === x.pitch && y.start === x.start
-            && (y.length > x.length || (y.length === x.length && j < i))))
-          .map(x => {
-            const later = all.filter(y => y.h === x.h && y.pitch === x.pitch && y.start > x.start).map(y => y.start);
-            const stop = Math.min(x.start + x.length, ...later);
-            return { ...x, length: stop - x.start };
-          });
-        const a = settled.sort((p, q) => p.start - q.start || p.pitch - q.pitch || p.h.localeCompare(q.h) || p.length - q.length);
-        const b = notes(again.moments, again.timing).sort((p, q) => p.start - q.start || p.pitch - q.pitch || p.h.localeCompare(q.h) || p.length - q.length);
+        const settled = settleOverlaps(playedTicks(result, timing));
+        // Sorted by hand and pitch first: a reader may place two onsets a tick apart at the same moment
+        // (the notes of a roll are 25 ticks apart, but another note can fall between them).
+        const order = (p: TickNote, q: TickNote) => p.h.localeCompare(q.h) || p.pitch - q.pitch || p.start - q.start || p.length - q.length;
+        const a = settled.sort(order);
+        const b = notes(again.moments, again.timing).sort(order);
         return a.length === b.length && a.every((x, i) =>
           Math.abs(x.start - b[i]!.start) <= 1 && x.h === b[i]!.h && x.pitch === b[i]!.pitch && Math.abs(x.length - b[i]!.length) <= 1);
       }),

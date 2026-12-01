@@ -2,7 +2,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import * as fc from 'fast-check';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import HandInput, { MAX_SPAN_CM, MIN_SPAN_CM, validateSpan } from './HandInput.tsx';
+import HandInput, { keyboardName, MAX_SPAN_CM, MIN_SPAN_CM, validateSpan } from './HandInput.tsx';
 
 afterEach(cleanup);
 
@@ -101,5 +101,13 @@ describe('Property 12 — input validation', () => {
       }),
       { numRuns: 300 },
     );
+  });
+});
+
+describe('keyboardName', () => {
+  it('names the keyboard in a few words for the span line', () => {
+    expect(keyboardName('conventional')).toBe('conventional keyboard');
+    expect(keyboardName('DS6.0')).toBe('DS6.0 keyboard');
+    expect(keyboardName('DS5.5')).toBe('DS5.5 keyboard');
   });
 });

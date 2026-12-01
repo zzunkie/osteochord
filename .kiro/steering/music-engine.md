@@ -51,33 +51,39 @@ The paper notes flat measures "do not equate to comfortable playing". Use the in
 
 ## Reach model (`src/reach/`)
 
-- For each hand, compute two limits from the user's 1-5 span and chosen keyboard size:
-  - **just-reachable**: the widest interval the user can physically cover (outer-edge, with strain).
-  - **comfortable**: the widest interval reachable without tension.
-- Scale thresholds proportionally when the user selects a reduced-size keyboard.
-- Only simultaneous notes within one hand are checked in v1. Leaps between chords and fast passages are out of scope.
-- Hand assignment comes from the score's voices: in MusicXML each note belongs to the hand of its voice's home staff (the staff where the voice has most of its notes and rests), so a cross-staff note keeps its hand. A voice number used on both staves at once is read per staff. MIDI has no voices: track 0 is the right hand and track 1 the left, and the app says so. A single-staff score splits at middle C; the app tells the user.
+- For each hand, two limits from the user's 1-5 span and chosen keyboard size (`computeHandReach`, `assessChord`):
+  - **just-reachable**: the chord fits when the span is at least `justReachableSpanCm` (centre-to-centre width plus an allowance calibrated to the 17.0 / 19.3 / 21.6 cm octave, ninth and tenth above).
+  - **comfortable**: the chord is comfortable when the span is at least `comfortableSpanCm` (a larger allowance, calibrated to the paper's comfortable octave at 19.3 cm). The limit is the user's span; it is not capped at 19.3 cm.
+- Edge of reach: the paper gives spans to 0.1 inch, so a chord at most 0.25 cm (`EDGE_OF_REACH_CM`) beyond the span is "strain" (a stretch), not "too wide".
+- Every centimetre value shown or reported goes through `formatCm`: one decimal, half up (2.65 → 2.7).
+- A reduced-size keyboard (DS6.0, DS5.5) narrows the keys, so the same interval is fewer centimetres wide.
+- A chord is checked together with the notes the same hand struck earlier and still holds with its fingers at that moment (`heldWithFingers` in `src/engine/timing.ts`; a note the score marks staccato is held for half its written length, `fingerBeats`). The problem list, the hand caption and the change report name the held note. Leaps between chords and fast passages are out of scope.
+- Hand assignment comes from the score's voices: in MusicXML each note belongs to the hand of its voice's home staff (the staff where the voice has most of its notes and rests), so a cross-staff note keeps its hand. A voice number used on both staves at once is read per staff. MIDI has no voices: track 0 is the right hand and track 1 the left (files OsteoChord wrote name their tracks, and the names decide), and the app says so. A single-staff score, or a MIDI file with one track or more than two, splits at middle C; the app tells the user.
 
 ## Rewrite engine (`src/engine/`)
 
-Rewrite only chords that exceed the just-reachable limit. Apply moves in this order, stopping as soon as the chord fits:
+Rewrite only chords that exceed the just-reachable limit, held notes included. `rewriter.ts` tries the moves in this order and stops as soon as the chord fits:
 
-1. **Hand off** — move a note to the other hand when it is free at that moment and within that hand's reach.
-2. **Drop doubled octave** — remove one copy of a note that appears in two octaves.
-3. **Roll** — arpeggiate the chord (mark it, do not omit notes).
-4. **Octave shift** — move an inner note by an octave to bring the chord within reach.
-5. **Omit** — remove a note that is not the melody (highest note, right hand), the bass (lowest note, left hand), the third of the chord, or the seventh of the chord.
+1. **Hand off** — move a note to the other hand when that hand is free at that moment (it starts no note and holds none) and the note is within its reach.
+2. **Release a held note to the pedal** — when held notes are what keeps the chord out of reach, let go of the fewest of them as the chord is struck and keep them sounding with the sustain pedal ("Release C3 on beat 2 and hold it with the pedal."). Used only when that alone makes the chord fit, and never for a note handed over from the other hand. When the held notes are also what stops a doubled note from narrowing the chord (a note inside the grip of a held note), those doubled notes are dropped as if the held notes were already gone, and then the fewest held notes are released ("drop doubled octave, release held note to pedal").
+3. **Drop doubled octave** — remove one copy of a note when another copy still sounds at that moment (in this hand, or in the other hand's chord there) and dropping it narrows the chord.
+4. **Roll** — arpeggiate a sustained chord (every note at least a half note) whose struck notes are too wide on their own. All notes are kept and the rewrite of that chord ends.
+5. **Octave shift**, then 6. **Omit** — one search over shifting notes by an octave and leaving notes out, preferring the fewest pitch classes lost, then the fewest notes left out, then the fewest shifted. The melody (highest note, right hand) and the bass (lowest note, left hand) never move; a shift never crosses the other hand. The third and seventh of the harmony at that moment (both hands and held notes) are never omitted. A note left out whose pitch class still sounds is recorded as a dropped doubled note.
 
-Each change is recorded with a one-line human-readable reason and can be undone individually.
+When none of these fits: if the struck notes fit by themselves and only held notes are in the way, the release is tried again after the narrowing moves, and otherwise the chord is left as it is. Else the **lowest note early** move takes the lowest note just before the beat with the pedal and plays the rest together on the beat, when the chord without its lowest note fits. Else the chord is rolled.
+
+Each change is recorded with a one-line human-readable reason (`describe.ts`) and can be undone individually. Playback and MIDI export follow the rewrite (`performance.ts`): a rolled chord sounds bottom to top about 40 ms per note, an early lowest note a sixteenth before the beat (never before the hand's previous chord), and a released note keeps sounding for its full length. MusicXML export writes a released note shortened to where the finger lets go, with pedal marks.
 
 ## Correctness properties (must be covered by property-based tests)
 
-These are invariants the engine must satisfy for every input, not just examples. Use fast-check generators for random chords and hand spans.
+These are invariants the engine must satisfy for every input, not just examples. Use fast-check generators for random chords, scores and hand spans. The design (`.kiro/specs/score-xray/design.md`) numbers 13 properties; the seven below are Properties 1–9 there, all in `src/engine/rewriter.test.ts`. Properties 10–13 (MusicXML and MIDI round trips, span input validation, problem list completeness) are in `src/score/exporter.test.ts`, `src/components/HandInput.test.tsx`, `src/components/ProblemList.test.tsx` and `src/score/problemBarsProperty.test.ts`. Held notes, the playback schedule and the reach model have further properties in `src/engine/heldNotes.test.ts`, `src/engine/performance.test.ts` and `src/reach/reachModel.test.ts`.
 
-1. **Reach** — after rewriting, no simultaneous chord in either hand exceeds that hand's just-reachable limit.
-2. **Melody and bass preservation** — the highest right-hand note and the lowest left-hand note at each moment are unchanged, unless that single interval already exceeds the reach.
-3. **Pitch-class conservation** — the set of pitch classes sounding at each moment is unchanged, except for notes the engine explicitly records as omitted. The third and seventh of the chord are never omitted.
-4. **No-op on fitting scores** — a score where every chord already fits is returned unchanged.
-5. **Monotonicity** — a larger hand span never produces more changes than a smaller span on the same score.
-6. **Idempotence** — rewriting twice yields the same result as rewriting once.
-7. **Duration invariance** — note durations and total measure lengths are unchanged by any rewrite move.
+1. **Reach** — after rewriting, no simultaneous chord in either hand exceeds that hand's just-reachable limit, except a chord that is rolled (played across, not held), one whose melody-to-bass interval alone is too wide, and one kept out of reach only by held notes no move can release. (Property 1)
+2. **Melody and bass preservation** — the highest right-hand note and the lowest left-hand note at each moment are unchanged, unless that single interval already exceeds the reach. (Properties 2 and 3)
+3. **Pitch-class conservation** — the set of pitch classes sounding at each moment is unchanged, except for notes the engine explicitly records as omitted. The third and seventh of the chord are never omitted. (Properties 4 and 5)
+4. **No-op on fitting scores** — a score where every chord already fits is returned unchanged. (Property 6)
+5. **Monotonicity** — a larger hand span never produces more changes than a smaller span on the same score. (Property 7)
+6. **Idempotence** — rewriting twice yields the same result as rewriting once. (Property 8)
+7. **Duration invariance** — note durations and total measure lengths are unchanged by any rewrite move; a released held note keeps its full sounding length. (Property 9)
+
+Run counts: the properties in `src/engine/` and `src/reach/` take their count from `runs(n)` in `src/testRuns.ts`; `npm run test:long` runs them at 30,000 each (`FC_RUNS`), recorded in `docs/review/long-property-run.md`.

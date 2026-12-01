@@ -41,3 +41,7 @@ The paper notes these flat measures "do not equate to comfortable playing".
 ## Reduced-size keyboards
 
 Keyboards with keys about 15/16 and 7/8 of conventional width exist, with a 6.0 in (15.2 cm) and a 5.5 in (14.1 cm) octave (sold as DS6.0 and DS5.5). Pianists with spans under about 8.2 in tend to prefer the DS5.5; spans between about 8.2 and 8.8 in tend to prefer the DS6.0.
+
+## Precision of the figures
+
+The paper reports 1-5 spans, and the thresholds above, in inches to one decimal (6.7, 7.6, 8.5 in). One step of 0.1 inch is about 0.25 cm. It also notes that left and right hands commonly differ by 0.1 to 0.3 inches ("L-R differences of between 0.1 and 0.3 inches were common"), and that the students' measuring template read to 2 mm but many rounded to the nearest centimetre. OsteoChord therefore treats a chord that needs no more than 0.25 cm beyond the user's span as at the edge of reach ("a stretch"), not too wide.

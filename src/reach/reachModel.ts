@@ -59,6 +59,21 @@ import type { Chord, HandReach, KeyboardSize, MidiPitch, ReachStatus } from '../
 // tension in fast octave playing."  That 21.6 cm figure governs fast passages,
 // not individual chords; it is documented here for completeness but not used
 // in single-chord assessment.
+//
+// The user's whole 1-5 span is the comfortable limit. The 19.3 cm comfortable
+// octave is not a cap on it: it is already in COMFORT_ALLOWANCE, so a chord is
+// comfortable exactly when the user's span is at least comfortableSpanCm().
+// (Capping the limit at 19.3 cm as well would count that figure twice and leave
+// every ninth a "stretch" for a 24 or 30 cm hand.)
+// ---------------------------------------------------------------------------
+// Measurement precision
+//
+// The paper reports 1-5 spans in inches to one decimal (6.7, 7.6, 8.5 in) and
+// notes that left and right hands commonly differ by 0.1 to 0.3 inches
+// (docs/research/hand-span.md, "Precision of the figures"). One step of 0.1
+// inch is 0.25 cm. A chord that needs no more than that beyond the user's span
+// is within the measurement error of the span, so it is "strain" (at the edge
+// of reach), not "too wide". See EDGE_OF_REACH_CM.
 // ---------------------------------------------------------------------------
 
 /** Just-reachable allowance intercept (cm). See calibration note above. */
@@ -75,6 +90,26 @@ const JUST_ALLOWANCE_SLOPE = -0.8 / 33;
  * comfort_required = c2c + COMFORT_ALLOWANCE.
  */
 const COMFORT_ALLOWANCE = 2.8;
+
+/**
+ * Precision of the paper's span figures: 0.1 inch = 0.254 cm, taken as 0.25 cm.
+ * A chord whose shortfall is at most this is at the edge of reach ("strain"),
+ * not too wide. Source: Boyle et al. 2015 reports every span to 0.1 inch.
+ */
+export const EDGE_OF_REACH_CM = 0.25;
+
+/**
+ * A centimetre value as shown on screen and in reports: rounded half up to one
+ * decimal, so 2.65 is "2.7" (`toFixed` would give "2.6" for 2.65 because the
+ * binary value is just below it). One helper, so the score label, the list, the
+ * hand caption and the report always agree. Returns the number without a unit.
+ */
+export function formatCm(cm: number): string {
+  if (!Number.isFinite(cm)) return String(cm);
+  // 1e-9 absorbs binary representation error (2.65 is stored as 2.64999…).
+  const rounded = Math.sign(cm) * Math.floor(Math.abs(cm) * 10 + 0.5 + 1e-9) / 10;
+  return (rounded === 0 ? 0 : rounded).toFixed(1);
+}
 
 // ---------------------------------------------------------------------------
 // Interval calibration thresholds — from the paper (section 7.2.2)
@@ -94,9 +129,10 @@ const CONVENTIONAL_JUST_REACHABLE_CM = {
 } as const;
 
 /**
- * Minimum 1-5 span for comfortable (not outer-edge) octave playing.
- * The paper also notes ~21.6 cm is needed to eliminate tension in fast octave passages,
- * but that threshold governs passages, not single chords.
+ * Minimum 1-5 span for comfortable (not outer-edge) octave playing. It is the
+ * source of COMFORT_ALLOWANCE (19.3 − 16.5 = 2.8 cm) and is not used as a limit
+ * itself. The paper also notes ~21.6 cm is needed to eliminate tension in fast
+ * octave passages, but that threshold governs passages, not single chords.
  *
  * Source: Boyle et al. 2015, section 7.2.2.
  */
@@ -142,9 +178,11 @@ export function comfortableSpanCm(low: MidiPitch, high: MidiPitch, keyboard: Key
  * "Just-reachable limit" = the user's raw physical span. The engine compares
  * this against justReachableSpanCm(low, high, keyboard) for each chord.
  *
- * "Comfortable limit" = the threshold at which octave playing is no longer
- * outer-edge (19.3 cm on a conventional keyboard), capped at the user's span
- * so the two limits are always ordered.
+ * "Comfortable limit" = the user's span as well. A chord is comfortable when
+ * this span is at least `comfortableSpanCm(low, high, keyboard)`, which already
+ * carries the study's 19.3 cm comfortable octave in its allowance. The two
+ * limits are the same span compared with two different requirements, so they
+ * stay ordered (a comfortable chord is always just-reachable too).
  *
  * @param span15Cm  User's 1-5 span in centimetres.
  * @param keyboard  Keyboard size; defaults to 'conventional'.
@@ -155,7 +193,7 @@ export function computeHandReach(span15Cm: number, _keyboard: KeyboardSize = 'co
   // change. The keyboard parameter is kept for forward compatibility and
   // documentation clarity.
   const justReachableCm = span15Cm;
-  const comfortableCm   = Math.min(CONVENTIONAL_COMFORTABLE_OCTAVE_CM, span15Cm);
+  const comfortableCm   = span15Cm;
 
   return { justReachableCm, comfortableCm };
 }
@@ -186,17 +224,18 @@ export function assessChord(
   const requiredJust      = justReachableSpanCm(low, high, keyboard);
   const requiredComfort   = comfortableSpanCm(low, high, keyboard);
 
-  // Use a 1e-9 cm tolerance to absorb floating-point rounding in the
-  // allowance formula.  The physical precision of any hand measurement is
-  // at best ±1 mm (0.1 cm), so sub-nanometre tolerance is irrelevant.
+  // A 1e-9 cm tolerance absorbs floating-point rounding in the allowance
+  // formula. The real tolerance is EDGE_OF_REACH_CM: the paper reports spans to
+  // 0.1 inch (0.25 cm), so a chord at most that far past the span is "strain".
   const FP_EPSILON = 1e-9;
-  if (reach.justReachableCm < requiredJust    - FP_EPSILON) return 'unreachable';
+  if (reach.justReachableCm < requiredJust - EDGE_OF_REACH_CM - FP_EPSILON) return 'unreachable';
   if (reach.comfortableCm   < requiredComfort - FP_EPSILON) return 'strain';
   return 'comfortable';
 }
 
 /**
- * True when every chord in the given array fits within the hand's just-reachable limit.
+ * True when the chord is reachable: not too wide for the hand's just-reachable
+ * limit (a shortfall of at most EDGE_OF_REACH_CM counts as reachable).
  */
 export function chordFits(chord: Chord, reach: HandReach, keyboard: KeyboardSize = 'conventional'): boolean {
   return assessChord(chord.notes.map(n => n.pitch), reach, keyboard) !== 'unreachable';
@@ -229,7 +268,9 @@ export function maxCenterToCenterCm(reach: HandReach): number {
 
 /**
  * How many cm of 1-5 span the chord needs beyond the hand's just-reachable
- * limit. 0 when the chord can be reached (or has one note).
+ * limit, before the EDGE_OF_REACH_CM tolerance. 0 when the span covers it (or
+ * the chord has one note). A chord with a shortfall of at most EDGE_OF_REACH_CM
+ * is still reachable ("strain"); only a larger shortfall is "too wide".
  */
 export function shortfallCm(pitches: MidiPitch[], reach: HandReach, keyboard: KeyboardSize = 'conventional'): number {
   if (pitches.length <= 1) return 0;

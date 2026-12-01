@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Moment } from '../engine/types.ts';
 import type { AssessedChord } from '../engine/xray.ts';
-import ScoreViewer, { ChordMarks, chordMarkLabel, SCORE_COLORS } from './ScoreViewer.tsx';
+import ScoreViewer, { ChordMarks, chordMarkLabel, SCORE_COLORS, scrollTargetFor } from './ScoreViewer.tsx';
 
 // A stand-in for OSMD: one measure, two staves, one chord in each.
 const osmdState: { fail: boolean; heads: Record<string, SVGElement[]> } = { fail: false, heads: {} };
@@ -150,8 +150,79 @@ describe('ScoreViewer', () => {
   });
 });
 
+describe('ScoreViewer — more of the score below', () => {
+  // jsdom lays nothing out, so the scroller's sizes are set by hand: 300 px shown of 900.
+  const sizes = { scrollHeight: 900, clientHeight: 300 };
+  const restore: (() => void)[] = [];
+  beforeEach(() => {
+    for (const key of ['scrollHeight', 'clientHeight'] as const) {
+      const before = Object.getOwnPropertyDescriptor(HTMLElement.prototype, key);
+      Object.defineProperty(HTMLElement.prototype, key, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return this.classList.contains('score-scroll') ? sizes[key] : 0;
+        },
+      });
+      restore.push(() => (before ? Object.defineProperty(HTMLElement.prototype, key, before) : delete (HTMLElement.prototype as Partial<HTMLElement>)[key]));
+    }
+  });
+  afterEach(() => {
+    restore.splice(0).forEach(f => f());
+  });
+
+  it('says there is more below while part of the score is out of sight, and scrolls down when pressed', () => {
+    const { container } = render(<ScoreViewer {...baseProps} xmlString={null} overlays={[]} />);
+    const scroller = container.querySelector('.score-scroll') as HTMLElement;
+    const scrollBy = vi.fn();
+    scroller.scrollBy = scrollBy as unknown as HTMLElement['scrollBy'];
+    const more = screen.getByRole('button', { name: /More of the score below/ });
+    fireEvent.click(more);
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 240 }));
+  });
+
+  it('goes away once the end of the score is in sight', () => {
+    const { container } = render(<ScoreViewer {...baseProps} xmlString={null} overlays={[]} />);
+    const scroller = container.querySelector('.score-scroll') as HTMLElement;
+    scroller.scrollTop = 600;
+    fireEvent.scroll(scroller);
+    expect(screen.queryByRole('button', { name: /More of the score below/ })).toBeNull();
+  });
+});
+
 /** jsdom reports colours as rgb(). */
 function hex(color: string): string {
   const n = parseInt(color.slice(1), 16);
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 }
+
+describe('scrollTargetFor', () => {
+  // The score scroller is 300 px high; the notation starts 12 px below its top (its padding).
+  const view = { top: 0, left: 0, height: 300, width: 800 };
+  const scroller = { top: 100, left: 0 };
+  const content = (scrollTop: number) => ({ top: 100 + 12 - scrollTop, left: 16 });
+
+  it('leaves a chord that is already in sight where it is', () => {
+    expect(scrollTargetFor({ x: 100, y: 60, width: 10, height: 40 }, content(0), scroller, view)).toBeNull();
+  });
+
+  it('brings a chord in the third system into sight, with room for its stitch mark below it', () => {
+    const box = { x: 100, y: 520, width: 10, height: 60 };
+    const target = scrollTargetFor(box, content(0), scroller, view)!;
+    expect(target.top).toBeGreaterThan(0);
+    const chordTop = 12 + box.y - target.top!;
+    const chordBottom = chordTop + box.height;
+    expect(chordTop).toBeGreaterThanOrEqual(0);
+    expect(chordBottom + 40).toBeLessThanOrEqual(view.height);
+  });
+
+  it('counts the distance already scrolled, and scrolls back up to a chord above the view', () => {
+    const target = scrollTargetFor({ x: 100, y: 40, width: 10, height: 40 }, content(400), scroller, { ...view, top: 400 })!;
+    expect(target.top).toBe(0);
+  });
+
+  it('shows the top of a chord taller than the view', () => {
+    const box = { x: 100, y: 600, width: 10, height: 400 };
+    const target = scrollTargetFor(box, content(0), scroller, view)!;
+    expect(target.top).toBe(12 + box.y - 40);
+  });
+});

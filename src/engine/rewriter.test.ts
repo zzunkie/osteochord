@@ -13,7 +13,9 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { rewriteChord, rewriteScore, samePitchClasses } from './rewriter.ts';
-import { resolveMoments } from './resolve.ts';
+import { resolveMoments, writtenMoments } from './resolve.ts';
+import { assessScore } from './xray.ts';
+import { absoluteBeats } from './timing.ts';
 import { computeHandReach, chordFits } from '../reach/reachModel.ts';
 import type {
   Chord,
@@ -25,6 +27,7 @@ import type {
   RewriteMove,
   RewrittenChord,
 } from './types.ts';
+import { runs } from '../testRuns.ts';
 
 // ---------------------------------------------------------------------------
 // Arbitraries
@@ -89,8 +92,15 @@ const arbMoment: fc.Arbitrary<Moment> = fc
     left: m.left && { ...m.left, beatOffset: m.beatOffset },
   }));
 
-/** A score of 1–20 moments. */
-const arbMoments: fc.Arbitrary<Moment[]> = fc.array(arbMoment, { minLength: 1, maxLength: 20 });
+/**
+ * A score of 1–20 moments, in score order with one moment per bar and beat, as
+ * the MusicXML and MIDI readers produce them. (A hand holds notes from earlier
+ * moments, so a score whose moments run backwards in time has no meaning.)
+ */
+const arbMoments: fc.Arbitrary<Moment[]> = fc.array(arbMoment, { minLength: 1, maxLength: 20 }).map(ms => {
+  const ordered = [...ms].sort((a, b) => a.bar - b.bar || a.beatOffset - b.beatOffset);
+  return ordered.filter((m, i) => i === 0 || m.bar !== ordered[i - 1]!.bar || m.beatOffset !== ordered[i - 1]!.beatOffset);
+});
 
 function makeMoment(rhPitches: MidiPitch[], lhPitches: MidiPitch[] = []): Moment {
   return {
@@ -132,7 +142,7 @@ function replay(chord: Chord, moves: RewriteMove[]): {
   const stateBefore: MidiPitch[][] = [];
   for (const move of moves) {
     stateBefore.push(kept.map(n => n.pitch));
-    if (move.kind === 'roll') continue;
+    if (move.kind === 'roll' || move.kind === 'release-held') continue;
     const idx = kept.findIndex(n => n.pitch === move.pitch);
     if (idx === -1) throw new Error(`move names pitch ${move.pitch} that the chord does not have`);
     const note = kept[idx]!;
@@ -169,7 +179,7 @@ describe('Property 1 — reach after rewriting', () => {
           return chordFits(result.rewritten, reach, keyboard);
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -190,7 +200,7 @@ describe('Property 1 — reach after rewriting', () => {
           return rightOk && leftOk;
         });
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -222,7 +232,7 @@ describe('Property 2 — melody preservation', () => {
           return rewrittenPitches.includes(melody);
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -238,7 +248,7 @@ describe('Property 2 — melody preservation', () => {
           return pitchesOf(resolved[i]!.right).includes(Math.max(...pitchesOf(original.right)));
         });
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -267,7 +277,7 @@ describe('Property 3 — bass preservation', () => {
           return rewrittenPitches.includes(bass);
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -283,7 +293,7 @@ describe('Property 3 — bass preservation', () => {
           return pitchesOf(resolved[i]!.left).includes(Math.min(...pitchesOf(original.left)));
         });
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -322,7 +332,7 @@ describe('Property 4 — pitch-class conservation', () => {
           return samePitchClasses(allOrigPitches, allRewPitches);
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -349,7 +359,7 @@ describe('Property 4 — pitch-class conservation', () => {
           return nothingAdded && nothingLost;
         });
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -383,7 +393,7 @@ describe('Property 5 — third and seventh protection', () => {
           });
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -405,7 +415,7 @@ describe('Property 5 — third and seventh protection', () => {
           return !omittedPcs.includes(pcOf(third));
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 });
@@ -431,7 +441,7 @@ describe('Property 6 — no-op on fitting scores', () => {
             && JSON.stringify(result.rewritten) === JSON.stringify(chord);
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -473,7 +483,7 @@ describe('Property 6 — no-op on fitting scores', () => {
           && JSON.stringify(resolved[i]!.left) === JSON.stringify(m.left));
         return noMoves && unchanged;
       }),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -513,7 +523,7 @@ describe('Property 7 — monotonicity', () => {
           return !chordFits(chord, smallReach, keyboard) || chordFits(chord, largeReach, keyboard);
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -540,12 +550,31 @@ describe('Property 7 — monotonicity', () => {
           return omitCount(large) <= omitCount(small);
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
   // Feature: score-xray, Property 7: Monotonicity
+  // A hand's rewrite of one chord decides which notes it still holds at its next chord, so on a score where
+  // a hand holds a note while it strikes again, a smaller span can change an early chord more (taking a note
+  // away) and so spare a later one, while a larger span changes the later chord alone: that is two chords for
+  // one. No greedy rewrite can rule that out (see heldNotes.test.ts, which checks the chords that stay too
+  // wide instead). This property therefore runs on scores where no hand holds a note into its own next chord.
   it('a larger span rewrites no more chords of the same score than a smaller span', () => {
+    /** The same score with every note cut off where its own hand strikes next. */
+    const notHeldIntoNextChord = (moments: Moment[]): Moment[] => {
+      const at = absoluteBeats(moments);
+      return moments.map((m, i) => {
+        const cut = (hand: Hand): Chord | null => {
+          const c = m[hand];
+          if (!c) return null;
+          const next = moments.findIndex((later, j) => j > i && later[hand] !== null && at[j]! > at[i]!);
+          const room = next === -1 ? Infinity : at[next]! - at[i]!;
+          return { ...c, notes: c.notes.map(n => ({ ...n, durationBeats: Math.min(n.durationBeats, room) })) };
+        };
+        return { ...m, right: cut('right'), left: cut('left') };
+      });
+    };
     const rewrittenChords = (moments: Moment[], span: number, keyboard: KeyboardSize): number => {
       const reach = computeHandReach(span, keyboard);
       return rewriteScore(moments, reach, reach, keyboard).moments
@@ -553,9 +582,9 @@ describe('Property 7 — monotonicity', () => {
         .filter((c): c is RewrittenChord => c !== null && c.moves.length > 0).length;
     };
     fc.assert(
-      fc.property(arbMoments, arbSpanPair, arbKeyboard, (moments, [smallSpan, largeSpan], keyboard) =>
+      fc.property(arbMoments.map(notHeldIntoNextChord), arbSpanPair, arbKeyboard, (moments, [smallSpan, largeSpan], keyboard) =>
         rewrittenChords(moments, largeSpan, keyboard) <= rewrittenChords(moments, smallSpan, keyboard)),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 });
@@ -586,7 +615,7 @@ describe('Property 8 — idempotence', () => {
           return JSON.stringify(pOnce) === JSON.stringify(pTwice) && twice.moves.length === 0;
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -595,16 +624,16 @@ describe('Property 8 — idempotence', () => {
     fc.assert(
       fc.property(arbMoments, arbSpanCm, arbKeyboard, (moments, span, keyboard) => {
         const reach    = computeHandReach(span, keyboard);
-        const once     = resolveMoments(rewriteScore(moments, reach, reach, keyboard));
-        const allFit   = once.every(m => (!m.right || chordFits(m.right, reach, keyboard))
-                                      && (!m.left  || chordFits(m.left,  reach, keyboard)));
-        if (!allFit) return true; // idempotence only applies once the first pass fits everything
+        // The rewritten score as written: a held note let go of for the pedal is a shorter note there.
+        const once     = writtenMoments(rewriteScore(moments, reach, reach, keyboard));
+        const allFit   = assessScore(once, { right: reach, left: reach }, keyboard).every(c => c.status !== 'unreachable');
+        if (!allFit) return true; // idempotence only applies once the first pass fits everything, held notes included
 
         const second   = rewriteScore(once, reach, reach, keyboard);
         const noMoves  = second.moments.every(m => (m.right?.moves.length ?? 0) === 0 && (m.left?.moves.length ?? 0) === 0);
-        return noMoves && JSON.stringify(resolveMoments(second)) === JSON.stringify(once);
+        return noMoves && JSON.stringify(writtenMoments(second)) === JSON.stringify(once);
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -653,7 +682,7 @@ describe('Property 9 — duration invariance', () => {
           return true;
         },
       ),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 
@@ -683,7 +712,7 @@ describe('Property 9 — duration invariance', () => {
           return JSON.stringify(actual) === JSON.stringify(expected);
         });
       }),
-      { numRuns: 500 },
+      { numRuns: runs(500) },
     );
   });
 });
@@ -700,7 +729,7 @@ describe('samePitchClasses helper', () => {
     fc.assert(
       fc.property(arbPitchList, arbPitchList, (a, b) =>
         samePitchClasses(a, a) && samePitchClasses(a, b) === samePitchClasses(b, a)),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -719,7 +748,7 @@ describe('samePitchClasses helper', () => {
             && samePitchClasses(pitches, doubled);
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -735,7 +764,7 @@ describe('samePitchClasses helper', () => {
           return samePitchClasses(pitches, [...pitches, extra]) === hasClass;
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 
@@ -849,7 +878,7 @@ describe('third and seventh protection', () => {
           );
         },
       ),
-      { numRuns: 300 },
+      { numRuns: runs(300) },
     );
   });
 });

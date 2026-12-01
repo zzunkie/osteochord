@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Hand, HandReach, KeyboardSize, MidiPitch, ReachStatus } from '../engine/types.ts';
 import { isWhiteKey, keyCenterPositionCm, whiteKeyWidthCm } from '../reach/geometry.ts';
+import { formatCm } from '../reach/reachModel.ts';
 import {
   BLACK_KEY_LENGTH_CM,
   blendPose,
@@ -338,7 +339,7 @@ export default function SkeletonHand(props: SkeletonHandProps) {
                     strokeWidth={px(4)}
                     className="gap-label"
                   >
-                    {shortfallCm.toFixed(1)} cm short
+                    {formatCm(shortfallCm)} cm short
                   </text>
                 </g>
               )}

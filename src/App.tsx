@@ -9,7 +9,7 @@ import XrayView from './views/XrayView.tsx';
  * Holds the app state and opens the Brahms waltz Op. 39 No. 15 on first load at 20.1 cm,
  * the average span of women in the study, so a visitor sees chords that are
  * too wide and the hand that cannot reach them without doing anything. One
- * screen, no routing. No analytics or tracking scripts.
+ * screen, no routing.
  */
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, DEFAULT_PROFILE, initialState);

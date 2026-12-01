@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { KeyboardSize, UserProfile } from '../engine/types.ts';
 import { OCTAVE_WIDTH_CM } from '../reach/geometry.ts';
-import { AVERAGE_SPAN_CM, intervalSpansCm } from '../reach/reachModel.ts';
+import { AVERAGE_SPAN_CM, formatCm, intervalSpansCm } from '../reach/reachModel.ts';
 
 /** Accepted span range in cm (the paper's 16.3–27.4 cm, with a margin). */
 export const MIN_SPAN_CM = 10;
@@ -12,8 +12,8 @@ export const DEFAULT_PROFILE: UserProfile = { span15Cm: AVERAGE_SPAN_CM.woman, k
 
 /** One-press spans: the study's averages for adult pianists. */
 export const SPAN_PRESETS: { label: string; value: number }[] = [
-  { label: `Average woman, ${AVERAGE_SPAN_CM.woman.toFixed(1)} cm`, value: AVERAGE_SPAN_CM.woman },
-  { label: `Average man, ${AVERAGE_SPAN_CM.man.toFixed(1)} cm`, value: AVERAGE_SPAN_CM.man },
+  { label: `Average woman, ${formatCm(AVERAGE_SPAN_CM.woman)} cm`, value: AVERAGE_SPAN_CM.woman },
+  { label: `Average man, ${formatCm(AVERAGE_SPAN_CM.man)} cm`, value: AVERAGE_SPAN_CM.man },
 ];
 
 const KEYBOARDS: { value: KeyboardSize; label: string; note: string }[] = [
@@ -21,6 +21,11 @@ const KEYBOARDS: { value: KeyboardSize; label: string; note: string }[] = [
   { value: 'DS6.0', label: 'DS6.0 (6.0 in)', note: 'Keys about 15/16 as wide. One octave is 15.2 cm.' },
   { value: 'DS5.5', label: 'DS5.5 (5.5 in)', note: 'Keys about 7/8 as wide. One octave is 14.1 cm.' },
 ];
+
+/** "conventional keyboard" or "DS6.0 keyboard": the keyboard in a few words, for the span line at the top. */
+export function keyboardName(keyboard: KeyboardSize): string {
+  return keyboard === 'conventional' ? 'conventional keyboard' : `${keyboard} keyboard`;
+}
 
 /**
  * Reads a span typed by the person. Returns the value in cm, or an error
@@ -32,7 +37,7 @@ export function validateSpan(text: string): { ok: true; value: number } | { ok: 
   const value = Number(trimmed);
   if (!Number.isFinite(value)) return { ok: false, message: 'Enter a number, for example 18.5.' };
   if (value < MIN_SPAN_CM || value > MAX_SPAN_CM) {
-    return { ok: false, message: `Enter a span between ${MIN_SPAN_CM.toFixed(1)} and ${MAX_SPAN_CM.toFixed(1)} cm.` };
+    return { ok: false, message: `Enter a span between ${formatCm(MIN_SPAN_CM)} and ${formatCm(MAX_SPAN_CM)} cm.` };
   }
   return { ok: true, value: Math.round(value * 10) / 10 };
 }
@@ -65,7 +70,7 @@ type HandInputProps = {
 
 export default function HandInput({ onChange, initialProfile = DEFAULT_PROFILE }: HandInputProps) {
   const id = useId();
-  const [text, setText] = useState(initialProfile.span15Cm.toFixed(1));
+  const [text, setText] = useState(formatCm(initialProfile.span15Cm));
   const [keyboard, setKeyboard] = useState<KeyboardSize>(initialProfile.keyboard);
   const [lastValid, setLastValid] = useState(initialProfile.span15Cm);
   const check = validateSpan(text);
@@ -114,7 +119,7 @@ export default function HandInput({ onChange, initialProfile = DEFAULT_PROFILE }
               type="button"
               className="button-small preset"
               aria-pressed={check.ok && check.value === p.value}
-              onClick={() => changeText(p.value.toFixed(1))}
+              onClick={() => changeText(formatCm(p.value))}
             >
               {p.label}
             </button>
@@ -156,8 +161,8 @@ export default function HandInput({ onChange, initialProfile = DEFAULT_PROFILE }
       </fieldset>
 
       <p className="thresholds">
-        On this keyboard ({OCTAVE_WIDTH_CM[keyboard].toFixed(1)} cm octave) an octave needs a span of about{' '}
-        {spans.octave.toFixed(1)} cm, a ninth {spans.ninth.toFixed(1)} cm and a tenth {spans.tenth.toFixed(1)} cm,
+        On this keyboard ({formatCm(OCTAVE_WIDTH_CM[keyboard])} cm octave) an octave needs a span of about{' '}
+        {formatCm(spans.octave)} cm, a ninth {formatCm(spans.ninth)} cm and a tenth {formatCm(spans.tenth)} cm,
         at full stretch. <cite>Source: Boyle, Boyle &amp; Booker, 2015.</cite>
       </p>
     </form>

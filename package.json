@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:long": "FC_RUNS=30000 vitest run --testTimeout=3600000 src/engine src/reach",
     "build:power": "node powers/musicxml-checks/server/build.mjs",
     "report": "vite-node scripts/change-report.ts"
   },

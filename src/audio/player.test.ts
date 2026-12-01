@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { createFakePlayer } from './fakePlayer.ts';
 import { AudioContextSuspendedError, SALAMANDER_PATH, SALAMANDER_SAMPLES, salamanderBaseUrl, schedulePlayback } from './player.ts';
 import type { PlayerAPI } from './player.ts';
-import type { Chord, Hand, Moment, ScoreTiming } from '../engine/types.ts';
+import type { Chord, Hand, Moment, RewriteResult, ScoreTiming } from '../engine/types.ts';
+import { resolveMoments } from '../engine/resolve.ts';
+import { rewriteScore } from '../engine/rewriter.ts';
+import { computeHandReach } from '../reach/reachModel.ts';
 
 const chord = (hand: Hand, beatOffset: number, pitches: number[], durationBeats = 1): Chord => ({
   hand,
@@ -107,7 +110,90 @@ describe('schedulePlayback', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Samples
+// The schedule of a rewrite: rolls, early notes and pedal-held notes
+// ---------------------------------------------------------------------------
+
+describe('schedulePlayback of a rewrite', () => {
+  const timing: ScoreTiming = { bars: [{ bar: 1, beats: 4 }, { bar: 2, beats: 4 }], bpm: 60 };
+  const reach = computeHandReach(15);
+  const rewriteOf = (score: Moment[]): { result: RewriteResult; played: Moment[] } => {
+    const result = rewriteScore(score, reach, reach, 'conventional', timing);
+    return { result, played: resolveMoments(result) };
+  };
+
+  // Brahms Op. 118 No. 2, bar 2: a half-note tenth F#4 A5 over a held A1, rolled at 15 cm.
+  const rolled = (): Moment[] => [
+    { bar: 1, beatOffset: 0, right: chord('right', 0, [66, 81], 2), left: chord('left', 0, [33], 2) },
+  ];
+
+  it('plays a rolled chord bottom to top, about 40 ms per note', () => {
+    const { result, played } = rewriteOf(rolled());
+    const s = schedulePlayback(played, timing, result);
+    const right = s.notes.filter(n => n.hand === 'right');
+    expect(right.map(n => n.pitch)).toEqual([66, 81]);
+    expect(right.map(n => n.beat)).toEqual([0, 0.04]); // 40 ms at 60 bpm is 0.04 beats
+    // The notes still end together, where the written half note ends.
+    expect(right.map(n => n.beat + n.durationBeats)).toEqual([2, 2]);
+    expect(s.notes.find(n => n.hand === 'left')!.beat).toBe(0);
+  });
+
+  it('without the rewrite the same moments play all at once, as before', () => {
+    const { played } = rewriteOf(rolled());
+    expect(schedulePlayback(played, timing).notes.map(n => n.beat)).toEqual([0, 0, 0]);
+  });
+
+  it('keeps the beats the screen follows on the written beats', () => {
+    const { result, played } = rewriteOf(rolled());
+    expect(schedulePlayback(played, timing, result).beats).toEqual(schedulePlayback(played, timing).beats);
+  });
+
+  it('plays an early lowest note a sixteenth before the beat, and not before the hand\'s previous chord', () => {
+    const score: Moment[] = [
+      { bar: 1, beatOffset: 0, right: chord('right', 0, [84], 1), left: chord('left', 0, [29], 1) },
+      { bar: 1, beatOffset: 2, right: chord('right', 2, [56, 60, 67], 1), left: chord('left', 2, [29, 41], 1) },
+    ];
+    const { result, played } = rewriteOf(score);
+    expect(result.moments[1]!.right!.moves).toEqual([expect.objectContaining({ kind: 'roll', bassFirst: 56 })]);
+    const s = schedulePlayback(played, timing, result);
+    const right = s.notes.filter(n => n.hand === 'right' && n.beat >= 1);
+    expect(right.map(n => [n.pitch, n.beat])).toEqual([[56, 1.75], [60, 2], [67, 2]]);
+    const bass = s.notes.find(n => n.pitch === 56)!;
+    expect(bass.beat + bass.durationBeats).toBe(3);
+
+    // A previous chord only 0.1 beat before: the note starts at that chord, not before it.
+    const close: Moment[] = [
+      { bar: 1, beatOffset: 1.9, right: chord('right', 1.9, [84], 0.1), left: null },
+      { bar: 1, beatOffset: 2, right: chord('right', 2, [56, 60, 67], 1), left: chord('left', 2, [29, 41], 1) },
+    ];
+    const second = rewriteOf(close);
+    const early = schedulePlayback(second.played, timing, second.result).notes.find(n => n.pitch === 56)!;
+    expect(early.beat).toBeCloseTo(1.9, 9);
+  });
+
+  it('keeps a pitch let go of for the pedal sounding for its full length', () => {
+    const score: Moment[] = [
+      { bar: 1, beatOffset: 0, right: null, left: chord('left', 0, [48], 4) },
+      { bar: 1, beatOffset: 1, right: null, left: chord('left', 1, [62], 1) },
+    ];
+    const strong = computeHandReach(18);
+    const result = rewriteScore(score, strong, strong, 'conventional', timing);
+    expect(result.moments[1]!.left!.moves.map(m => m.kind)).toEqual(['release-held']);
+    const s = schedulePlayback(resolveMoments(result), timing, result);
+    expect(s.notes.find(n => n.pitch === 48)).toEqual({ beat: 0, durationBeats: 4, pitch: 48, hand: 'left' });
+    expect(s.endBeat).toBe(4);
+  });
+
+  it('the fake player keeps the rewrite it was given and schedules from it', () => {
+    const { result, played } = rewriteOf(rolled());
+    const fake = createFakePlayer();
+    fake.setScore(played, timing, result);
+    expect(fake.score!.rewrite).toBe(result);
+    expect(fake.schedule!.notes.filter(n => n.hand === 'right').map(n => n.beat)).toEqual([0, 0.04]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Salamander samples
 // ---------------------------------------------------------------------------
 
 describe('Salamander samples', () => {

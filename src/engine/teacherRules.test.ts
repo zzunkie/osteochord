@@ -10,10 +10,11 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { ROLL_MIN_BEATS, chordTones, rewriteChord, rewriteScore } from './rewriter.ts';
-import { resolveMoments } from './resolve.ts';
+import { resolveMoments, writtenMoments } from './resolve.ts';
 import { absoluteBeats } from './timing.ts';
 import { chordFits, computeHandReach } from '../reach/reachModel.ts';
 import type { Chord, Hand, KeyboardSize, Moment, MidiPitch, RewriteMove, ScoreTiming } from './types.ts';
+import { runs } from '../testRuns.ts';
 
 const CONVENTIONAL: KeyboardSize = 'conventional';
 const pcOf = (p: MidiPitch) => ((p % 12) + 12) % 12;
@@ -50,13 +51,21 @@ describe('regression — a roll is only used on a sustained chord, and is never 
 
   // Brahms Op. 118 No. 2, bar 2 beat 1: <fis a'>2\arpeggio, a half-note tenth F#4 A5.
   // Round 1 rolled it and then left out F#4, the third of D major. The source asks for a roll only.
-  it('Brahms bar 2 beat 1 (half-note tenth F#4 A5), 15 and 20.3 cm: roll only, both notes kept', () => {
-    for (const span of [15, 18, 20.3]) {
+  it('Brahms bar 2 beat 1 (half-note tenth F#4 A5), 15, 18 and 20.0 cm: roll only, both notes kept', () => {
+    for (const span of [15, 18, 20.0]) {
       const reach = computeHandReach(span, CONVENTIONAL);
       const r = rewriteChord(chord('right', [66, 81], 2), reach, chord('left', [33], 2), reach, CONVENTIONAL);
       expect(kinds(r.moves)).toEqual(['roll']);
       expect(pitchesOf(r.rewritten)).toEqual([66, 81]);
     }
+  });
+
+  // F#4 A5 needs a 20.45 cm span. At 20.3 cm it is 0.15 cm short, inside the 0.25 cm the study
+  // measures to (0.1 inch), so it is at the edge of reach and is left as written.
+  it('Brahms bar 2 beat 1 at 20.3 cm: 0.15 cm short is the edge of reach, so no move', () => {
+    const reach = computeHandReach(20.3, CONVENTIONAL);
+    const r = rewriteChord(chord('right', [66, 81], 2), reach, chord('left', [33], 2), reach, CONVENTIONAL);
+    expect(r.moves).toEqual([]);
   });
 
   it('a quarter-note chord is not rolled when another move can fit it', () => {
@@ -321,8 +330,9 @@ describe('Teacher rules — properties over random scores', () => {
       fc.property(arbScore, arbSpan, (moments, span) => {
         const reach = computeHandReach(span, CONVENTIONAL);
         const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
-        // Held notes as played: a note handed off earlier is held by the hand that took it.
-        const played = resolveMoments(result);
+        // Held notes as the fingers hold them: a note handed off earlier is held by the hand that took it,
+        // and a note let go of for the pedal is not held.
+        const played = writtenMoments(result);
         const beats = absoluteBeats(moments);
         return result.moments.every((m, i) =>
           (['right', 'left'] as const).every(hand => {
@@ -343,7 +353,7 @@ describe('Teacher rules — properties over random scores', () => {
           }),
         );
       }),
-      { numRuns: 400 },
+      { numRuns: runs(400) },
     );
   });
 
@@ -363,7 +373,7 @@ describe('Teacher rules — properties over random scores', () => {
           }),
         );
       }),
-      { numRuns: 400 },
+      { numRuns: runs(400) },
     );
   });
 
@@ -380,7 +390,7 @@ describe('Teacher rules — properties over random scores', () => {
           );
         });
       }),
-      { numRuns: 400 },
+      { numRuns: runs(400) },
     );
   });
 
@@ -399,7 +409,7 @@ describe('Teacher rules — properties over random scores', () => {
           return [third, seventh].every(pc => pc === null || !startedHere.has(pc) || after.has(pc));
         });
       }),
-      { numRuns: 400 },
+      { numRuns: runs(400) },
     );
   });
 
@@ -408,7 +418,7 @@ describe('Teacher rules — properties over random scores', () => {
       fc.property(arbScore, arbSpan, (moments, span) => {
         const reach = computeHandReach(span, CONVENTIONAL);
         const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
-        const played = resolveMoments(result);
+        const played = writtenMoments(result);
         return result.moments.every((m, i) =>
           (['right', 'left'] as const).every(hand => {
             const c = m[hand];
@@ -428,7 +438,7 @@ describe('Teacher rules — properties over random scores', () => {
           }),
         );
       }),
-      { numRuns: 400 },
+      { numRuns: runs(400) },
     );
   });
 });

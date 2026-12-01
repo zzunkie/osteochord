@@ -1,13 +1,14 @@
 # Power check: musicxml-checks on public/samples/
 
-Date: 2026-11-30. Power installed with `kiro-cli powers install ./powers/musicxml-checks` (Kiro CLI 3.7.1).
+Date: 2026-12-01. Power installed with `kiro-cli powers install ./powers/musicxml-checks` (Kiro CLI 3.7.1). Rerun on all five samples after the Rachmaninoff sample gained its staccato marks (the only sample file that changed since the last check).
 
 ## What was run
 
 - Tools offered by the installed power (from `tools/list`): `compare_musicxml_to_midi`, `check_measure_timing`, `chord_reach`.
-- Each of the four files in `public/samples/` was checked with `check_measure_timing` and `compare_musicxml_to_midi` (reference MIDI from `docs/sources/`, first `bars` measures as in `src/score/samples.test.ts`), and one chord from each was checked with `chord_reach` at a 20.1 cm span (the mean female 1-5 span in Boyle, Boyle & Booker, 2015) on the conventional keyboard.
-- The first calls were made by the Kiro agent through the installed power's tools. The text below was captured again by connecting to the installed server (`~/.kiro/powers/installed/musicxml-checks/server/musicxml-checks.mjs`) over stdio with the MCP SDK, so that long outputs are not retyped. The agent's calls returned the same text.
-- `chord_reach` chords were found by listing, for each sample, the notes that start together on one staff and taking the widest set. A staff can hold both hands, so these are not always one-hand chords. They are examples for the tool, not a reach analysis of the piece.
+- Each of the five files in `public/samples/` was checked with `check_measure_timing` and `compare_musicxml_to_midi` (reference MIDI from `docs/sources/`, first `bars` measures as in `src/score/samples.test.ts`), and one chord from each was checked with `chord_reach` at a 20.1 cm span (the mean female 1-5 span in Boyle, Boyle & Booker, 2015) on the conventional keyboard.
+- The Kiro agent made the calls through the installed power's tools (the plugin's tool ids in its resource catalogue). The text below was captured again by connecting to the installed server (`~/.kiro/powers/installed/musicxml-checks/server/musicxml-checks.mjs`) over stdio with the MCP SDK, so that long outputs are not retyped. The agent's calls returned the same text.
+- Result: every sample has no timing problem and every comparison reports `MATCH` (Brahms Op. 39 No. 15 251 notes, Brahms Op. 118 No. 2 242, Chopin Op. 28 No. 15 180, Chopin Op. 28 No. 20 286, Rachmaninoff 442). The staccato marks added to the Rachmaninoff sample change no onset or pitch.
+- `chord_reach` chords are the widest chord one hand plays by itself in each sample, with the hand taken from the voice as the app does (`src/score/musicXmlModel.ts`), found by listing every chord of two or more notes. They are examples for the tool, not a reach analysis of the piece.
 
 ## brahms-op118-no2.xml
 
@@ -43,14 +44,60 @@ XML notes 242, reference MIDI notes 242, grace notes matched 0
 17 measures, 2 staves
 ```
 
-### chord_reach: staff 2, bar 11, beat 2 (the widest chord on that staff)
+### chord_reach: right hand, bar 2, beat 1 (the widest right-hand chord by itself)
 
-Arguments: notes [49,52,59], spanCm 20.1
+Arguments: notes [66,81], spanCm 20.1
 
 ```
-COMFORTABLE for a 20.1 cm span on the conventional keyboard
-Notes (MIDI): 49, 52, 59; width 12.964 cm key centre to key centre
-Needs 13.55 cm to just reach, 15.764 cm to play comfortably
+UNREACHABLE for a 20.1 cm span on the conventional keyboard
+Notes (MIDI): 66, 81; width 20.036 cm key centre to key centre
+Needs 20.45 cm to just reach, 22.836 cm to play comfortably
+Missing 0.35 cm of span to reach it
+Source: Boyle, Boyle & Booker (2015), Pianist hand spans, 12th Australasian Piano Pedagogy Conference
+```
+
+## brahms-op39-no15.xml
+
+### check_measure_timing
+
+```
+OK: 16 measures in 1 part(s)
+Per measure (quarter notes; "after" = cursor position after each move):
+  P1 m1: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m2: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m3: length 3/3; v1 ends 3, v2 ends 3, v5 ends 3; backup 3 -> 0; backup 3 -> 0
+  P1 m4: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m5: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m6: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m7: length 3/3; v1 ends 3, v2 ends 3, v5 ends 3; backup 3 -> 0; backup 3 -> 0
+  P1 m8: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m9: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m10: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m11: length 3/3; v1 ends 3, v2 ends 3, v5 ends 3; backup 3 -> 0; backup 3 -> 0
+  P1 m12: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m13: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m14: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+  P1 m15: length 3/3; v1 ends 3, v2 ends 3, v5 ends 3; backup 3 -> 0; backup 3 -> 0
+  P1 m16: length 3/3; v1 ends 3, v5 ends 3; backup 3 -> 0
+```
+
+### compare_musicxml_to_midi (bars = 16)
+
+```
+MATCH: measures up to number 16
+XML notes 251, reference MIDI notes 251, grace notes matched 0
+16 measures, 2 staves
+```
+
+### chord_reach: left hand, bar 5, beat 3 (the widest chord)
+
+Arguments: notes [44,51,60], spanCm 20.1
+
+```
+UNREACHABLE for a 20.1 cm span on the conventional keyboard
+Notes (MIDI): 44, 51, 60; width 22.393 cm key centre to key centre
+Needs 22.75 cm to just reach, 25.193 cm to play comfortably
+Missing 2.65 cm of span to reach it
 Source: Boyle, Boyle & Booker (2015), Pianist hand spans, 12th Australasian Piano Pedagogy Conference
 ```
 
@@ -63,12 +110,12 @@ OK: 12 measures in 1 part(s)
 Per measure (quarter notes; "after" = cursor position after each move):
   P1 m1: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.5 -> 1.5; backup 4 -> 0; forward 1 -> 1; forward 1 -> 4
   P1 m2: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.5 -> 0.5; backup 4 -> 0; forward 1 -> 4
-  P1 m3: length 4/4; v1 ends 4, v2 ends 4, v3 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.25 -> 0.75; forward 0.5 -> 4; backup 4 -> 0; forward 1 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 0.25 -> 1; forward 0.5 -> 1.5; forward 0.5 -> 3.5; backup 4 -> 0; forward 0.5 -> 0.5; forward 1 -> 2.5; forward 0.5 -> 4
-  P1 m4: length 4/4; v1 ends 4, v2 ends 4, v3 ends 4, v5 ends 4; backup 4 -> 0; forward 0.5 -> 1; forward 0.5 -> 2; forward 0.5 -> 3; forward 0.5 -> 4; backup 4 -> 0; forward 2 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 0.5 -> 1.5; forward 0.5 -> 2.5; forward 0.5 -> 3.5
+  P1 m3: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4, v7 ends 4, v8 ends 4; backup 4 -> 0; forward 0.5 -> 1.5; backup 4 -> 0; forward 1 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 1 -> 2.5; forward 0.5 -> 4; backup 4 -> 0
+  P1 m4: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; backup 4 -> 0; forward 2 -> 4
   P1 m5: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.5 -> 1.5; backup 4 -> 0; forward 1 -> 1
   P1 m6: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.5 -> 0.5; backup 4 -> 0; forward 1 -> 4
-  P1 m7: length 4/4; v1 ends 4, v2 ends 4, v3 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; forward 0.25 -> 0.75; forward 0.5 -> 4; backup 4 -> 0; forward 1 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 0.25 -> 1; forward 0.5 -> 1.5; forward 0.5 -> 3.5; backup 4 -> 0; forward 0.5 -> 0.5; forward 1 -> 2.5; forward 0.5 -> 4
-  P1 m8: length 4/4; v1 ends 4, v2 ends 4, v3 ends 4, v5 ends 4; backup 4 -> 0; forward 0.5 -> 1; forward 0.5 -> 2; forward 2 -> 4; backup 4 -> 0; forward 2 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 0.5 -> 1.5
+  P1 m7: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4, v7 ends 4, v8 ends 4; backup 4 -> 0; forward 0.5 -> 1.5; backup 4 -> 0; forward 1 -> 4; backup 4 -> 0; forward 0.5 -> 0.5; forward 1 -> 2.5; forward 0.5 -> 4; backup 4 -> 0
+  P1 m8: length 4/4; v1 ends 4, v5 ends 4, v6 ends 4; backup 4 -> 0; backup 4 -> 0; forward 2 -> 4
   P1 m9: length 4/4; v1 ends 4, v5 ends 4; backup 4 -> 0
   P1 m10: length 4/4; v1 ends 4, v5 ends 4; backup 4 -> 0
   P1 m11: length 4/4; v1 ends 4, v5 ends 4; backup 4 -> 0
@@ -83,15 +130,15 @@ XML notes 180, reference MIDI notes 180, grace notes matched 4
 12 measures, 2 staves
 ```
 
-### chord_reach: staff 1, bar 4, beat 1 (the widest on that staff; some notes belong to the left hand)
+### chord_reach: left hand, bar 9, beat 4 (the widest chord)
 
-Arguments: notes [60,68,77], spanCm 20.1
+Arguments: notes [49,59,65], spanCm 20.1
 
 ```
 UNREACHABLE for a 20.1 cm span on the conventional keyboard
-Notes (MIDI): 60, 68, 77; width 23.571 cm key centre to key centre
-Needs 23.9 cm to just reach, 26.371 cm to play comfortably
-Missing 3.8 cm of span to reach it
+Notes (MIDI): 49, 59, 65; width 22.393 cm key centre to key centre
+Needs 22.75 cm to just reach, 25.193 cm to play comfortably
+Missing 2.65 cm of span to reach it
 Source: Boyle, Boyle & Booker (2015), Pianist hand spans, 12th Australasian Piano Pedagogy Conference
 ```
 
@@ -125,7 +172,7 @@ XML notes 286, reference MIDI notes 286, grace notes matched 0
 13 measures, 2 staves
 ```
 
-### chord_reach: staff 1, bar 2, beat 3 (the widest on that staff)
+### chord_reach: right hand, bar 2, beat 3 (the widest chord)
 
 Arguments: notes [49,51,55,60,63], spanCm 20.1
 
@@ -167,15 +214,14 @@ XML notes 442, reference MIDI notes 442, grace notes matched 0
 13 measures, 2 staves
 ```
 
-### chord_reach: staff 1, bar 8, beat 1 (the widest on that staff; two hands in practice)
+### chord_reach: left hand, bar 1, beat 1 (the widest chord)
 
-Arguments: notes [56,64,71,76], spanCm 20.1
+Arguments: notes [33,45], spanCm 20.1
 
 ```
-UNREACHABLE for a 20.1 cm span on the conventional keyboard
-Notes (MIDI): 56, 64, 71, 76; width 27.107 cm key centre to key centre
-Needs 27.35 cm to just reach, 29.907 cm to play comfortably
-Missing 7.25 cm of span to reach it
+COMFORTABLE for a 20.1 cm span on the conventional keyboard
+Notes (MIDI): 33, 45; width 16.5 cm key centre to key centre
+Needs 17 cm to just reach, 19.3 cm to play comfortably
 Source: Boyle, Boyle & Booker (2015), Pianist hand spans, 12th Australasian Piano Pedagogy Conference
 ```
 

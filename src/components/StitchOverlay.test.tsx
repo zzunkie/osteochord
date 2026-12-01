@@ -44,7 +44,7 @@ describe('StitchOverlay', () => {
   });
 
   it('labels a change in a few words', () => {
-    expect(stitchLabel(annotations[1]!, 'flats')).toBe('omit Ab2');
+    expect(stitchLabel(annotations[1]!, 'flats')).toBe('omit A♭2');
   });
 });
 

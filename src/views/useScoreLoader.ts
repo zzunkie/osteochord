@@ -13,7 +13,7 @@ function firstChord(score: LoadedScore, profile: UserProfile): string | null {
 
 /**
  * Opens built-in samples (fetched from this site by path) and files the person
- * chooses (read with the File API, never uploaded). A newer request wins over
+ * chooses (read with the File API). A newer request wins over
  * one still loading.
  */
 export function useScoreLoader(dispatch: Dispatch<AppAction>, profile: () => UserProfile) {

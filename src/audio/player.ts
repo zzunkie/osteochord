@@ -7,13 +7,13 @@
  *
  * Tone.js is imported on demand. It is loaded when a score is set, and the
  * piano samples are fetched the first time `play()` is called. Everything is
- * served from this site (`samples/audio/salamander/` under the base path); nothing is sent
- * anywhere.
+ * served from this site (`samples/audio/salamander/` under the base path).
  */
 
 import type * as ToneModule from 'tone';
+import { performedNotes } from '../engine/performance.ts';
 import { absoluteBeats, DEFAULT_BPM } from '../engine/timing.ts';
-import type { Hand, MidiPitch, Moment, ScoreTiming } from '../engine/types.ts';
+import type { Hand, MidiPitch, Moment, RewriteResult, ScoreTiming } from '../engine/types.ts';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -23,8 +23,11 @@ export interface PlayerAPI {
   /**
    * Load a score into the player. Must be called before `play()`. Bar lengths
    * and tempo come from `timing`; without it bars are 4/4 and the tempo is 80.
+   * Give the `rewrite` the moments came from when they are a rewritten score:
+   * rolled chords are then played from the bottom up and an early lowest note
+   * before the beat (see engine/performance.ts).
    */
-  setScore(moments: Moment[], timing?: ScoreTiming): void;
+  setScore(moments: Moment[], timing?: ScoreTiming, rewrite?: RewriteResult): void;
 
   /**
    * Start playback from the beginning. Call it from a click or tap, because
@@ -82,8 +85,15 @@ export type PlaybackSchedule = {
   bpm: number;
 };
 
-/** Turns moments into positions in time. Pure; the player and its tests share it. */
-export function schedulePlayback(moments: Moment[], timing?: ScoreTiming): PlaybackSchedule {
+/**
+ * Turns moments into positions in time. Pure; the player and its tests share it.
+ *
+ * With `rewrite` (the result the moments were made from), the notes are the
+ * rewrite as it is played: a rolled chord from the bottom up, about 40 ms per
+ * note, and an early lowest note a sixteenth before the beat. The `beats` the
+ * screen follows stay on the written beats.
+ */
+export function schedulePlayback(moments: Moment[], timing?: ScoreTiming, rewrite?: RewriteResult): PlaybackSchedule {
   const at = absoluteBeats(moments, timing);
   const notes: ScheduledNote[] = [];
   const beats: ScheduledBeat[] = [];
@@ -96,12 +106,16 @@ export function schedulePlayback(moments: Moment[], timing?: ScoreTiming): Playb
       seen.add(key);
       beats.push({ beat, bar: moment.bar, beatOffset: moment.beatOffset });
     }
+    if (rewrite) return;
     for (const hand of ['right', 'left'] as const) {
       for (const note of moment[hand]?.notes ?? []) {
         notes.push({ beat, durationBeats: note.durationBeats, pitch: note.pitch, hand });
       }
     }
   });
+  if (rewrite) {
+    for (const n of performedNotes(rewrite, timing)) notes.push({ beat: n.beat, durationBeats: n.durationBeats, pitch: n.pitch, hand: n.hand });
+  }
 
   notes.sort((a, b) => a.beat - b.beat || a.pitch - b.pitch);
   beats.sort((a, b) => a.beat - b.beat);
@@ -216,10 +230,10 @@ export function createPlayer(options: PlayerOptions = {}): PlayerAPI {
   };
 
   return {
-    setScore(moments, timing) {
+    setScore(moments, timing, rewrite) {
       session += 1;
       silence();
-      schedule = schedulePlayback(moments, timing);
+      schedule = schedulePlayback(moments, timing, rewrite);
       // Start loading Tone now, so play() can ask for audio inside the click that called it.
       loadTone().catch(() => undefined);
     },

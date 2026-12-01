@@ -72,8 +72,6 @@ export default function SourcesDialog() {
           </a>
           .
         </p>
-        <h3>Your data</h3>
-        <p>Your span and your scores stay in this browser. Nothing is uploaded.</p>
         <form method="dialog">
           <button type="submit" className="button-primary">
             Close

@@ -29,9 +29,9 @@ describe('problemBars', () => {
       chord(3, 0, 'right', 'unreachable', 2, true),
     ]);
     expect(out).toEqual([
-      { bar: 1, hand: 'right', status: 'strain', chordId: '1:0:right', chordCount: 1, shortfallCm: 0 },
-      { bar: 1, hand: 'right', status: 'unreachable', chordId: '1:2:right', chordCount: 2, shortfallCm: 1.2 },
-      { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0 },
+      { bar: 1, hand: 'right', status: 'strain', chordId: '1:0:right', chordCount: 1, shortfallCm: 0, held: [] },
+      { bar: 1, hand: 'right', status: 'unreachable', chordId: '1:2:right', chordCount: 2, shortfallCm: 1.2, held: [] },
+      { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0, held: [] },
     ]);
   });
 });
@@ -41,10 +41,10 @@ describe('ProblemList', () => {
     const { container } = render(
       <ProblemList
         problems={[
-          { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 2, shortfallCm: 0 },
-          { bar: 3, hand: 'right', status: 'unreachable', chordId: '3:0:right', chordCount: 2, shortfallCm: 1.43 },
-          { bar: 5, hand: 'left', status: 'strain', chordId: '5:0:left', chordCount: 1, shortfallCm: 0 },
-          { bar: 6, hand: 'right', status: 'unreachable', chordId: '6:0:right', chordCount: 1, shortfallCm: 0.35 },
+          { bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 2, shortfallCm: 0, held: [] },
+          { bar: 3, hand: 'right', status: 'unreachable', chordId: '3:0:right', chordCount: 2, shortfallCm: 1.43, held: [] },
+          { bar: 5, hand: 'left', status: 'strain', chordId: '5:0:left', chordCount: 1, shortfallCm: 0, held: [] },
+          { bar: 6, hand: 'right', status: 'unreachable', chordId: '6:0:right', chordCount: 1, shortfallCm: 0.35, held: [] },
         ]}
       />,
     );
@@ -52,7 +52,7 @@ describe('ProblemList', () => {
     const items = within(tooWide.parentElement!).getAllByRole('listitem');
     expect(items.map(i => i.textContent)).toEqual([
       'Bar 3, right handtoo wide, 1.4 cm short, 2 chords',
-      'Bar 6, right handtoo wide, 0.3 cm short',
+      'Bar 6, right handtoo wide, 0.4 cm short',
     ]);
     const details = container.querySelector('details')!;
     expect(details.open).toBe(false);
@@ -68,12 +68,34 @@ describe('ProblemList', () => {
   it('opens the stretches when one of them is the chosen chord', () => {
     const { container } = render(
       <ProblemList
-        problems={[{ bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0 }]}
+        problems={[{ bar: 2, hand: 'left', status: 'strain', chordId: '2:0:left', chordCount: 1, shortfallCm: 0, held: [] }]}
         selectedId="2:0:left"
       />,
     );
     expect(container.querySelector('details')!.open).toBe(true);
     expect(screen.queryByRole('heading', { name: /Too wide/ })).toBeNull();
+  });
+
+  it('says which note is held when a problem comes from a held note', () => {
+    render(
+      <ProblemList
+        problems={[
+          { bar: 2, hand: 'left', status: 'unreachable', chordId: '2:1:left', chordCount: 1, shortfallCm: 1.3, held: [48] },
+          { bar: 4, hand: 'right', status: 'strain', chordId: '4:0:right', chordCount: 1, shortfallCm: 0, held: [61, 70] },
+        ]}
+        spelling="flats"
+      />,
+    );
+    expect(screen.getAllByRole('listitem')[0]!.textContent).toBe('Bar 2, left handtoo wide, 1.3 cm short, while C3 is still held');
+    const stretch = screen.getByText('Reachable with strain (1)').closest('details')!;
+    expect(stretch.textContent).toContain('a stretch, reachable with strain, while D♭4 and B♭4 are still held');
+  });
+
+  it('problemBars carries the held note of the chord it shows', () => {
+    const held: AssessedChord = { ...chord(2, 1, 'left', 'unreachable', 1.3), held: [48] };
+    expect(problemBars([chord(2, 0, 'left', 'unreachable', 0.5), held])).toEqual([
+      { bar: 2, hand: 'left', status: 'unreachable', chordId: '2:1:left', chordCount: 2, shortfallCm: 1.3, held: [48] },
+    ]);
   });
 
   it('says when the score fits', () => {
@@ -86,7 +108,7 @@ describe('ProblemList', () => {
     const onSelect = vi.fn();
     render(
       <ProblemList
-        problems={[{ bar: 3, hand: 'right', status: 'unreachable', chordId: '3:1:right', chordCount: 1, shortfallCm: 1 }]}
+        problems={[{ bar: 3, hand: 'right', status: 'unreachable', chordId: '3:1:right', chordCount: 1, shortfallCm: 1, held: [] }]}
         onSelect={onSelect}
       />,
     );

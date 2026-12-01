@@ -44,6 +44,8 @@ import { child, childText, elementChildren } from './xml.ts';
 export type SourceNote = {
   /** The `<note>` elements: the attack first, then each tied continuation. */
   pieces: Element[];
+  /** Quarter notes each piece lasts, in the same order as `pieces`. They add up to `durationBeats`. */
+  pieceBeats: number[];
   /** Bar number as printed (see `barNumbers`). */
   bar: number;
   /** Quarter notes from the start of the bar. */
@@ -56,6 +58,8 @@ export type SourceNote = {
   pitch: MidiPitch;
   /** Quarter notes. A tied chain counts its full length. */
   durationBeats: number;
+  /** The attack carries a staccato or staccatissimo mark and is not tied on. */
+  staccato: boolean;
 };
 
 export type ScoreModel = {
@@ -130,6 +134,15 @@ function hasTie(note: Element, type: 'start' | 'stop'): boolean {
   return elementChildren(note)
     .filter(c => c.tagName === 'notations')
     .some(n => elementChildren(n).some(t => t.tagName === 'tied' && t.getAttribute('type') === type));
+}
+
+/** True when the note carries a staccato or staccatissimo mark. */
+function hasStaccato(note: Element): boolean {
+  return elementChildren(note)
+    .filter(c => c.tagName === 'notations')
+    .some(n => elementChildren(n)
+      .filter(a => a.tagName === 'articulations')
+      .some(a => elementChildren(a).some(m => m.tagName === 'staccato' || m.tagName === 'staccatissimo')));
 }
 
 function positiveNumber(text: string | null): number | null {
@@ -295,17 +308,20 @@ export function readScoreModel(doc: Document): ScoreModel {
 
             if (continued) {
               continued.pieces.push(el);
+              continued.pieceBeats.push(durationBeats);
               continued.durationBeats = roundBeat(continued.durationBeats + durationBeats);
               if (!hasTie(el, 'start')) openTies.delete(key);
             } else {
               const note: RawNote = {
                 pieces: [el],
+                pieceBeats: [durationBeats],
                 bar,
                 beatOffset: roundBeat(start / divisions),
                 staff,
                 voice,
                 pitch,
                 durationBeats,
+                staccato: hasStaccato(el) && !hasTie(el, 'start'),
               };
               raw.push(note);
               if (hasTie(el, 'start')) openTies.set(key, note);
@@ -381,7 +397,7 @@ export function buildMoments(notes: SourceNote[], barOrder: number[]): Moment[] 
       : {
           hand,
           beatOffset,
-          notes: group.map(n => ({ pitch: n.pitch, durationBeats: n.durationBeats })),
+          notes: group.map(n => (n.staccato ? { pitch: n.pitch, durationBeats: n.durationBeats, staccato: true } : { pitch: n.pitch, durationBeats: n.durationBeats })),
         };
 
   return Array.from(byMoment.values())
