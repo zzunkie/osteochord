@@ -44,6 +44,33 @@ describe('appReducer', () => {
   });
 });
 
+describe('the hand shown at the selected beat', () => {
+  const loaded = appReducer(start, { type: 'load-done', score, selectedId: '1:1:right' });
+
+  it('starts as the hand the selection implies (null) and is set by the hand buttons without moving the selection', () => {
+    expect(loaded.shownHand).toBeNull();
+    const left = appReducer(loaded, { type: 'show-hand', hand: 'left' });
+    expect(left).toMatchObject({ selectedId: '1:1:right', shownHand: 'left' });
+    expect(appReducer(left, { type: 'show-hand', hand: 'left' })).toBe(left);
+  });
+
+  it('is cleared by choosing a chord, unless the caller names the hand (playback follows the hand it is on)', () => {
+    const left = appReducer(loaded, { type: 'show-hand', hand: 'left' });
+    expect(appReducer(left, { type: 'select', id: '1:1:right' })).toMatchObject({ selectedId: '1:1:right', shownHand: null });
+    expect(appReducer(left, { type: 'select', id: '2:0:right', hand: 'left' })).toMatchObject({ selectedId: '2:0:right', shownHand: 'left' });
+    expect(appReducer(loaded, { type: 'select', id: '1:1:right' })).toBe(loaded);
+  });
+
+  it('is cleared when the version changes, a chord is stitched again or undone, and when a score opens', () => {
+    const stitchedState = appReducer(appReducer(start, { type: 'load-done', score, selectedId: '1:1:right' }), { type: 'stitch' });
+    const left = appReducer(stitchedState, { type: 'show-hand', hand: 'left' });
+    expect(appReducer(left, { type: 'view', view: 'original' }).shownHand).toBeNull();
+    expect(appReducer(left, { type: 'undo', id: '1:1:right' }).shownHand).toBeNull();
+    expect(appReducer(appReducer(left, { type: 'undo', id: 'a' }), { type: 'redo', id: 'a' }).shownHand).toBeNull();
+    expect(appReducer(left, { type: 'load-done', score, selectedId: null }).shownHand).toBeNull();
+  });
+});
+
 describe('defaultSelection', () => {
   const c = (id: string, status: AssessedChord['status'], shortfallCm = 0): AssessedChord => ({ id, bar: 1, beatOffset: 0, hand: 'right', status, shortfallCm, rolled: false });
   it('prefers the chord that misses by most, then a stretch, then the first chord', () => {

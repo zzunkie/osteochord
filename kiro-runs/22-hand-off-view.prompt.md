@@ -1,0 +1,11 @@
+The skeleton-hand panel does not show what a hand-off change does. To see it: open Brahms's Intermezzo, Op. 118 No. 2, set the span to 18.0 cm, press Stitch, and select the change "Bar 1, right hand, beat 2 · L.H. takes A3".
+
+1. The panel then says "Right hand, bar 1: no notes here in this version." with an empty keyboard. The right hand is still holding D5 at that beat, so this is wrong: the panel should show D5 held, with the hand at rest over it.
+2. The note that moved is not shown anywhere. When a hand-off change is selected, the panel should show the hand that now plays the moved notes at that beat (here the left hand with A3, together with any note it is still holding), and the caption should say that the left hand takes A3 so the right hand can keep holding D5. The Right hand / Left hand buttons should still let you look at the other hand at the same beat.
+3. Pressing "Left hand" after selecting that change jumps to "bar 0, beat 1" (the pickup) instead of staying at bar 1, beat 2. Switching hands should keep the selected bar and beat. Wherever the interface names the pickup bar, write "pickup" instead of "bar 0".
+
+Check the same for every hand-off in the five samples at 15.0, 18.0, 20.1 and 22.6 cm, and for the change list rows that point at those chords. Add tests for the selection and the captions, and keep every existing test and property.
+
+A dev server is already running at http://localhost:5174 and reloads on save; use it and do not start another. With the Playwright MCP browser at 1440x900, follow the steps above, look at the panel after each step, fix what is wrong and look again. When it is right, select the change "Bar 1, right hand, beat 2" in the stitched view and save the screen as docs/screenshots/hand-off.png. Then retake docs/screenshots/after-stitch.png the way run 17 did (default page, press Stitch, select the first change) in case the panel changed. Read the console each time.
+
+Update the spec (requirements, design and a new task in tasks.md) and README.md where they describe the hand panel or list the screenshots. Run the full suite and `npm run build`. Commit nothing. Report what changed, what the panel shows for the Op. 118 hand-off after the fix, the console messages you saw, and anything left.

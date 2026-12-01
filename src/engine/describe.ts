@@ -5,7 +5,7 @@
  * No React, no browser APIs.
  */
 
-import type { Hand, MidiPitch, RewriteMove } from './types.ts';
+import type { Hand, MidiPitch, RewriteMove, ScoreTiming } from './types.ts';
 
 /** How to spell black keys: with sharps (C♯) or flats (D♭). */
 export type Spelling = 'sharps' | 'flats';
@@ -32,6 +32,58 @@ export function asciiAccidentals(text: string): string {
 /** Spelling that suits a key signature given as MusicXML `<fifths>`. */
 export function spellingForFifths(fifths: number | null): Spelling {
   return fifths !== null && fifths < 0 ? 'flats' : 'sharps';
+}
+
+/**
+ * Whether `bar` is the pickup: the bar numbered 0, or a first bar that is
+ * shorter than the one after it (a Rachmaninoff-style pickup numbered 1).
+ */
+export function isPickupBar(bar: number, timing?: ScoreTiming): boolean {
+  if (bar === 0) return true;
+  const [first, second] = timing?.bars ?? [];
+  return first !== undefined && second !== undefined && first.bar === bar && first.beats < second.beats - 1e-6;
+}
+
+/** How the screen names a bar: "bar 3", or "pickup" for the pickup bar. */
+export function barName(bar: number, timing?: ScoreTiming): string {
+  return isPickupBar(bar, timing) ? 'pickup' : `bar ${bar}`;
+}
+
+/** {@link barName} to begin a sentence or a list entry: "Bar 3", "Pickup". */
+export function barNameCapital(bar: number, timing?: ScoreTiming): string {
+  const name = barName(bar, timing);
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+}
+
+/** "A3", "A3 and F♯3", "A3, C4 and E4". */
+function nameList(pitches: MidiPitch[], spelling: Spelling): string {
+  const names = [...new Set(pitches)].sort((a, b) => a - b).map(p => noteName(p, spelling));
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+type HandOffMove = Extract<RewriteMove, { kind: 'hand-off' }>;
+
+/**
+ * The sentence under the hand for the hand-offs of one chord, from either
+ * hand's side: "The left hand takes A3, so the right hand can keep holding D5,
+ * the melody." Hand-offs with the same reason are named together.
+ */
+export function handOffCaption(moves: RewriteMove[], spelling: Spelling = 'sharps'): string {
+  const groups = new Map<string, HandOffMove[]>();
+  for (const m of moves) {
+    if (m.kind !== 'hand-off') continue;
+    const key = `${m.toHand}|${m.underHeld ?? ''}`;
+    groups.set(key, [...(groups.get(key) ?? []), m]);
+  }
+  return [...groups.values()]
+    .map(group => {
+      const first = group[0]!;
+      const names = nameList(group.map(m => m.pitch), spelling);
+      return first.underHeld !== undefined
+        ? `The ${handName(first.toHand)} takes ${names}, so the ${handName(otherHandOf(first.toHand))} can keep holding ${noteName(first.underHeld, spelling)}, the melody.`
+        : `The ${handName(first.toHand)} takes ${names}, since it is free here and can reach it.`;
+    })
+    .join(' ');
 }
 
 const handName = (hand: Hand): string => (hand === 'right' ? 'right hand' : 'left hand');

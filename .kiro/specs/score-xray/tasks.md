@@ -904,6 +904,29 @@ score and the skeleton hand in the middle, problems and changes on the right.
     the report starts with a note on the two faults fixed before it.
   - _Requirements: 28.1–28.3_
 
+- [x] 50. Show a hand-off in the hand panel (run 22)
+  - Fault: with "Bar 1, right hand, beat 2 · L.H. takes A3" selected (Brahms
+    Op. 118 No. 2, 18.0 cm, stitched), the panel said "Right hand, bar 1: no
+    notes here in this version." over an empty keyboard, did not show the moved
+    note, and Left hand jumped to the first chord of the score ("bar 0").
+  - The selection is a bar and a beat. `src/engine/handView.ts`
+    (`shownVersion`, `handAtMoment`, `defaultHand`, `handCaption`) says what any
+    hand strikes, holds, gives and takes there; `appState` keeps `shownHand`
+    (`show-hand`; `select` takes an optional `hand`); `XrayView` shows the hand
+    that takes the notes first, the Right hand / Left hand buttons keep the bar
+    and beat, and the score marks the chord of the hand shown.
+  - `describe.ts`: `handOffCaption`, `barName`, `barNameCapital`, `isPickupBar`;
+    the change list, problem list, score marks, stitch marks, playing line,
+    export and parse errors write "pickup" for the pickup bar.
+  - Tests: `src/engine/handView.test.ts`, `src/views/handOffView.test.ts` (every
+    hand-off in the five samples at 15.0, 18.0, 20.1 and 22.6 cm),
+    `src/views/handPanel.test.tsx` (the steps above on screen, every hand-off
+    row of the change list, the pickup), and reducer tests in
+    `appState.test.ts`. Every earlier test and property is unchanged.
+  - Checked in the Playwright MCP browser at 1440x900 after each step; saved
+    `docs/screenshots/hand-off.png` and retook `after-stitch.png`.
+  - _Requirements: 8.2, 8.7–8.10, 27.8_
+
 ---
 
 ## Notes
@@ -948,7 +971,8 @@ score and the skeleton hand in the middle, problems and changes on the right.
     { "id": 19, "tasks": ["40"] },
     { "id": 20, "tasks": ["41", "42", "43"] },
     { "id": 21, "tasks": ["44", "45"] },
-    { "id": 22, "tasks": ["46"] }
+    { "id": 22, "tasks": ["46"] },
+    { "id": 23, "tasks": ["50"] }
   ]
 }
 ```

@@ -52,7 +52,7 @@ import type {
   RewriteResult,
   ScoreTiming,
 } from '../engine/types.ts';
-import { moveLabel, spellingForFifths } from '../engine/describe.ts';
+import { barName, moveLabel, spellingForFifths } from '../engine/describe.ts';
 import { LEFT_HAND_TRACK_NAME, RIGHT_HAND_TRACK_NAME } from './midiParser.ts';
 import { momentKey, readScoreModel, type SourceNote } from './musicXmlModel.ts';
 import { child, childText, elementChildren, nextElement, parseXml, previousElement } from './xml.ts';
@@ -474,7 +474,7 @@ function signature(notes: Pick<Note, 'pitch' | 'durationBeats'>[]): string {
 }
 
 function where(bar: number, beatOffset: number, hand: Hand): string {
-  return `bar ${bar}, beat ${beatOffset + 1}, ${hand} hand`;
+  return `${barName(bar)}, beat ${beatOffset + 1}, ${hand} hand`;
 }
 
 /** The staff a hand's notes are on in a two-staff score. */

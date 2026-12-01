@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { OpenSheetMusicDisplay, VexFlowGraphicalNote } from 'opensheetmusicdisplay';
-import type { Spelling } from '../engine/describe.ts';
+import { barName, type Spelling } from '../engine/describe.ts';
 import { absoluteBeats } from '../engine/timing.ts';
 import type { Hand, Moment, ReachStatus, ScoreTiming } from '../engine/types.ts';
 import { chordId, type AssessedChord } from '../engine/xray.ts';
@@ -24,8 +24,8 @@ const statusWords: Record<ReachStatus, string> = {
 };
 
 /** "too wide, bar 3, right hand": the text for a coloured chord. */
-export function chordMarkLabel(c: Pick<AssessedChord, 'status' | 'bar' | 'hand'>): string {
-  return `${statusWords[c.status]}, bar ${c.bar}, ${c.hand} hand`;
+export function chordMarkLabel(c: Pick<AssessedChord, 'status' | 'bar' | 'hand'>, timing?: ScoreTiming): string {
+  return `${statusWords[c.status]}, ${barName(c.bar, timing)}, ${c.hand} hand`;
 }
 
 type ChordMarksProps = {
@@ -33,6 +33,7 @@ type ChordMarksProps = {
   boxes: ChordBoxes;
   selectedId: string | null;
   playingIds: ReadonlySet<string>;
+  timing?: ScoreTiming;
 };
 
 /**
@@ -40,7 +41,7 @@ type ChordMarksProps = {
  * too wide (solid for too wide, dashed for a stretch, so colour is not the only
  * cue), a ring round the chosen chord, and a glow on the chord that is playing.
  */
-export function ChordMarks({ chords, boxes, selectedId, playingIds }: ChordMarksProps) {
+export function ChordMarks({ chords, boxes, selectedId, playingIds, timing }: ChordMarksProps) {
   const selected = selectedId ? boxes.get(selectedId) : undefined;
   return (
     <div className="chord-marks">
@@ -65,8 +66,8 @@ export function ChordMarks({ chords, boxes, selectedId, playingIds }: ChordMarks
             className={`chord-mark ${c.status}`}
             style={{ left: box.x - 2, top: box.y + box.height + 3, width: box.width + 4 }}
             role="img"
-            aria-label={chordMarkLabel(c)}
-            title={chordMarkLabel(c)}
+            aria-label={chordMarkLabel(c, timing)}
+            title={chordMarkLabel(c, timing)}
           />
         );
       })}
@@ -284,6 +285,8 @@ type ScoreViewerProps = {
   /** Reach status of every chord shown. */
   overlays: AssessedChord[];
   selectedId: string | null;
+  /** The chord marked as chosen, when it is the other hand's chord at the selected beat. Defaults to `selectedId`. */
+  markedId?: string | null;
   /** Chords sounding now, highlighted during playback. */
   playingIds: ReadonlySet<string>;
   stitches: StitchAnnotation[];
@@ -293,7 +296,7 @@ type ScoreViewerProps = {
 };
 
 export default function ScoreViewer(props: ScoreViewerProps) {
-  const { xmlString, moments, timing, barOrder, singleStaff, voiceHands, overlays, selectedId, playingIds, stitches, spelling, onSelect, onRenderError } = props;
+  const { xmlString, moments, timing, barOrder, singleStaff, voiceHands, overlays, selectedId, markedId, playingIds, stitches, spelling, onSelect, onRenderError } = props;
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -502,8 +505,8 @@ export default function ScoreViewer(props: ScoreViewerProps) {
           ) : (
             <div ref={hostRef} className="osmd-host" />
           )}
-          <ChordMarks chords={overlays} boxes={boxes} selectedId={selectedId} playingIds={playingIds} />
-          <StitchOverlay annotations={stitches} boxes={boxes} spelling={spelling} selectedId={selectedId} onSelect={onSelect} />
+          <ChordMarks chords={overlays} boxes={boxes} selectedId={markedId ?? selectedId} playingIds={playingIds} timing={timing} />
+          <StitchOverlay annotations={stitches} boxes={boxes} spelling={spelling} timing={timing} selectedId={selectedId} onSelect={onSelect} />
         </div>
       </div>
       {moreBelow && (

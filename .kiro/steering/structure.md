@@ -20,7 +20,7 @@ osteochord/
 │   ├── sources/                  # Mutopia LilyPond + MIDI sources, credits (README.md)
 │   │   └── holdout/              # 20 more Mutopia pieces (MIDI + LilyPond) the engine was not built around (README.md lists them)
 │   ├── review/                   # change report, holdout report and review, voicing reviews, power check, long property run
-│   └── screenshots/              # desktop, tablet, phone, after-stitch (Playwright MCP)
+│   └── screenshots/              # desktop, tablet, phone, after-stitch, hand-off (Playwright MCP)
 ├── kiro-runs/                    # prompt and result of each Kiro CLI run (README.md has the table)
 ├── powers/musicxml-checks/       # Kiro power: two skills and an MCP server for MusicXML checks
 ├── public/
@@ -38,7 +38,8 @@ osteochord/
 │   │   ├── performance.ts        # when each note sounds: rolls, early lowest notes, released notes
 │   │   ├── timing.ts             # bar lengths, absolute beats, notes still held
 │   │   ├── xray.ts               # statuses for the screen, undo, rewrite summary
-│   │   ├── describe.ts           # note names (♭, ♯), move reasons and short labels
+│   │   ├── describe.ts           # note names (♭, ♯), move reasons and short labels, bar names ("pickup")
+│   │   ├── handView.ts           # what the hand panel shows for one hand at one beat: struck and held notes, hand-offs, caption
 │   │   ├── types.ts              # shared data types (Chord, Note, RewriteResult, …)
 │   │   └── *.test.ts             # property-based and example tests
 │   ├── score/                    # score I/O (browser DOM APIs, no React)
@@ -66,7 +67,7 @@ osteochord/
 │   │   └── SourcesDialog.tsx     # credits: study, scores, piano sounds
 │   ├── views/                    # the one screen and its state
 │   │   ├── XrayView.tsx          # layout: left panel, score + hand, right panel
-│   │   ├── appState.ts           # reducer (pure)
+│   │   ├── appState.ts           # reducer (pure): selection and the hand shown at it
 │   │   ├── useScoreLoader.ts     # fetch samples, read files
 │   │   ├── usePlayback.ts        # original / stitched / both playback
 │   │   ├── version.ts            # 'original' | 'stitched'

@@ -9,7 +9,7 @@
  */
 
 import type { Version } from './version.ts';
-import type { UserProfile } from '../engine/types.ts';
+import type { Hand, UserProfile } from '../engine/types.ts';
 import type { AssessedChord } from '../engine/xray.ts';
 import type { LoadedScore } from '../score/loadScore.ts';
 
@@ -29,6 +29,13 @@ export type AppState = {
   /** The version the score and the hand show. */
   view: Version;
   selectedId: string | null;
+  /**
+   * The hand the person chose to look at with the Right hand / Left hand
+   * buttons, at the selected chord's bar and beat. Null shows the hand the
+   * selection implies: the chord's own hand, or the hand that takes the notes
+   * when the chord hands notes off.
+   */
+  shownHand: Hand | null;
 };
 
 export type AppAction =
@@ -41,7 +48,8 @@ export type AppAction =
   | { type: 'undo'; id: string }
   | { type: 'redo'; id: string }
   | { type: 'view'; view: Version }
-  | { type: 'select'; id: string | null };
+  | { type: 'select'; id: string | null; hand?: Hand }
+  | { type: 'show-hand'; hand: Hand };
 
 export function initialState(profile: UserProfile): AppState {
   return {
@@ -54,6 +62,7 @@ export function initialState(profile: UserProfile): AppState {
     undone: new Set(),
     view: 'original',
     selectedId: null,
+    shownHand: null,
   };
 }
 
@@ -75,29 +84,35 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         undone: new Set(),
         view: 'original',
         selectedId: action.selectedId,
+        shownHand: null,
       };
     case 'load-failed':
       return { ...state, loading: null, loadError: action.message };
     case 'render-failed':
       return { ...state, renderError: action.message };
     case 'stitch':
-      return state.score ? { ...state, stitched: true, undone: new Set(), view: 'stitched', renderError: null } : state;
+      return state.score ? { ...state, stitched: true, undone: new Set(), view: 'stitched', shownHand: null, renderError: null } : state;
     case 'undo': {
       if (state.undone.has(action.id)) return state;
       const undone = new Set(state.undone);
       undone.add(action.id);
-      return { ...state, undone, selectedId: action.id, renderError: null };
+      return { ...state, undone, selectedId: action.id, shownHand: null, renderError: null };
     }
     case 'redo': {
       if (!state.undone.has(action.id)) return state;
       const undone = new Set(state.undone);
       undone.delete(action.id);
-      return { ...state, undone, selectedId: action.id, renderError: null };
+      return { ...state, undone, selectedId: action.id, shownHand: null, renderError: null };
     }
     case 'view':
-      return state.stitched || action.view === 'original' ? { ...state, view: action.view, renderError: null } : state;
-    case 'select':
-      return state.selectedId === action.id ? state : { ...state, selectedId: action.id };
+      return state.stitched || action.view === 'original' ? { ...state, view: action.view, shownHand: null, renderError: null } : state;
+    case 'select': {
+      // Choosing a chord shows the hand the chord implies, unless the caller names the hand.
+      const shownHand = action.hand ?? null;
+      return state.selectedId === action.id && state.shownHand === shownHand ? state : { ...state, selectedId: action.id, shownHand };
+    }
+    case 'show-hand':
+      return state.shownHand === action.hand ? state : { ...state, shownHand: action.hand };
   }
 }
 

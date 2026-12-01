@@ -299,7 +299,9 @@ piano keyboard diagram, so that I can visually understand the reach problem.
    controls.
 2. WHILE a chord is selected or playback is active, THE SkeletonHand SHALL
    move to the notes of the current chord of the shown hand, including any
-   HeldNotes it still covers.
+   HeldNotes it still covers. THE selection names a bar and a beat, not a
+   chord that has to exist: THE SkeletonHand SHALL show a hand at that beat
+   whether or not the hand strikes a note there (see criteria 8-10).
 3. WHEN the SkeletonHand spans a chord whose `ReachStatus` is `unreachable`,
    THE SkeletonHand SHALL display a strain indicator on the bones.
 4. WHEN the SkeletonHand spans a chord whose `ReachStatus` is `strain`, THE
@@ -316,6 +318,28 @@ piano keyboard diagram, so that I can visually understand the reach problem.
    shortfall in cm); the caption SHALL name a HeldNote that widens the chord,
    and SHALL say when a chord is rolled, has its lowest note taken early, or
    releases a held note to the pedal.
+8. WHEN the selected chord hands notes to the other hand (a `hand-off` in the
+   stitched version, not undone), THE SkeletonHand SHALL first show the hand
+   that takes them, on the notes it strikes there and every note it still
+   holds, and THE caption SHALL say which hand takes which notes and why ("The
+   left hand takes A3, so the right hand can keep holding D5, the melody."). In
+   the original version, and after the change is undone, it SHALL show the
+   chord's own hand as written. This holds for every hand-off in the five
+   samples at 15.0, 18.0, 20.1 and 22.6 cm, and for the change list row,
+   problem list item or score mark that selects the chord.
+9. WHEN the shown hand strikes no note at the selected beat but still holds
+   one with a finger (the right hand holding D5 while the left hand takes the
+   notes under it), THE SkeletonHand SHALL draw the hand over the held notes and
+   THE caption SHALL name them ("no new notes, still holding F♯4, D5") and,
+   for a hand-off, who takes the other notes. THE caption SHALL say "no notes
+   here in this version" only when the hand neither strikes nor holds a note
+   at that beat.
+10. WHEN the user presses Right hand or Left hand, THE App SHALL show that hand
+    at the same bar and beat as the selection, whether or not it has a chord
+    there, and SHALL keep the selected change marked in the change list;
+    choosing a chord again from a list or the score SHALL show the hand that
+    chord implies (criterion 8). WHILE playback is active, THE hand SHALL follow
+    the hand that is shown.
 
 ---
 
@@ -795,6 +819,9 @@ searching.
    from a list SHALL first bring the score back into view.
 7. THE App SHALL write note names on screen with the flat and sharp signs
    (A♭2, F♯3), and THE change report file SHALL write them in ASCII (Ab2, F#3).
+8. WHEREVER the screen or an error message names the pickup bar (the bar
+   numbered 0, or a first bar shorter than the one after it), THE App SHALL
+   write "pickup" (or "Pickup" at the start of a line), never "bar 0".
 
 ---
 

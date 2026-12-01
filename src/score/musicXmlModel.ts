@@ -35,6 +35,7 @@
  * A one-staff score splits at middle C.
  */
 
+import { barNameCapital } from '../engine/describe.ts';
 import type { Hand, MidiPitch, Moment, ScoreTiming } from '../engine/types.ts';
 import { DEFAULT_BPM } from '../engine/timing.ts';
 import { ParseError } from './parseError.ts';
@@ -119,11 +120,11 @@ function pitchToMidi(pitch: Element, bar: number): MidiPitch {
   const octave = Number(childText(pitch, 'octave'));
   const alter = Number(childText(pitch, 'alter') ?? '0');
   if (!(step in STEP_SEMITONES) || !Number.isInteger(octave) || Number.isNaN(alter)) {
-    throw new ParseError(`Bar ${bar}: a note has a pitch that cannot be read.`);
+    throw new ParseError(`${barNameCapital(bar)}: a note has a pitch that cannot be read.`);
   }
   const midi = (octave + 1) * 12 + STEP_SEMITONES[step]! + Math.round(alter);
   if (midi < 0 || midi > 127) {
-    throw new ParseError(`Bar ${bar}: a note is outside the range a piano or MIDI file can hold.`);
+    throw new ParseError(`${barNameCapital(bar)}: a note is outside the range a piano or MIDI file can hold.`);
   }
   return midi;
 }
@@ -272,22 +273,22 @@ export function readScoreModel(doc: Document): ScoreModel {
         }
         case 'backup':
         case 'forward': {
-          if (divisions === null) throw new ParseError(`Bar ${bar}: the score does not say how long a beat is (no <divisions>).`);
+          if (divisions === null) throw new ParseError(`${barNameCapital(bar)}: the score does not say how long a beat is (no <divisions>).`);
           const amount = Number(childText(el, 'duration') ?? '');
-          if (!Number.isFinite(amount)) throw new ParseError(`Bar ${bar}: a ${el.tagName} has no duration.`);
+          if (!Number.isFinite(amount)) throw new ParseError(`${barNameCapital(bar)}: a ${el.tagName} has no duration.`);
           cursor += el.tagName === 'backup' ? -amount : amount;
           if (cursor < 0) {
-            throw new ParseError(`Bar ${bar}: the voices do not line up (a backup goes past the start of the bar).`);
+            throw new ParseError(`${barNameCapital(bar)}: the voices do not line up (a backup goes past the start of the bar).`);
           }
           maxCursor = Math.max(maxCursor, cursor);
           break;
         }
         case 'note': {
           if (child(el, 'grace')) break; // takes no time, ignored for reach
-          if (divisions === null) throw new ParseError(`Bar ${bar}: the score does not say how long a beat is (no <divisions>).`);
+          if (divisions === null) throw new ParseError(`${barNameCapital(bar)}: the score does not say how long a beat is (no <divisions>).`);
           const duration = Number(childText(el, 'duration') ?? '');
           if (!Number.isFinite(duration) || duration < 0) {
-            throw new ParseError(`Bar ${bar}: a note has no usable duration.`);
+            throw new ParseError(`${barNameCapital(bar)}: a note has no usable duration.`);
           }
           const isChord = child(el, 'chord') !== null;
           const start = isChord ? lastStart : cursor;

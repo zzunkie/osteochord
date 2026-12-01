@@ -86,11 +86,16 @@ AppState
   ├─ stitched: boolean                // Stitch has been pressed for this score
   ├─ undone: ReadonlySet<string>      // "bar:beatOffset:hand" ids of undone changes
   ├─ view: 'original' | 'stitched'    // version shown and played
-  └─ selectedId: string | null        // chord the hand shows
+  ├─ selectedId: string | null        // the bar and beat the hand shows (a chord id, which need not exist)
+  └─ shownHand: Hand | null           // hand chosen with Right hand / Left hand; null = the hand the selection implies
 ```
 
 Actions: `profile`, `load-start`, `load-done` (with the chord to select first),
-`load-failed`, `render-failed`, `stitch`, `undo`, `redo`, `view`, `select`.
+`load-failed`, `render-failed`, `stitch`, `undo`, `redo`, `view`, `select` (with an
+optional `hand`) and `show-hand`. `select`, `undo`, `redo`, `stitch`, `view` and
+`load-done` clear `shownHand`, except that `select` with a `hand` sets it (playback
+uses this to stay on the hand it follows). `show-hand` changes only the hand, so
+the selected bar, beat and change stay where they are.
 
 The rewrite itself is not stored. Reach limits, statuses, the rewrite (run
 again when the span or keyboard changes after Stitch), the version with undone
@@ -297,7 +302,27 @@ it is played. Playback and the MIDI export both use it (Requirement 25).
   change report file), `spellingForFifths`, `moveReason` (one sentence per
   move), `moveLabel` (a few words for the score: "roll", "L.H. takes E4",
   "drop C4", "G♯4 octave up", "omit A♭2", "C3 early", "release C3 to pedal"),
-  `releaseCaption`, `heldNoteText`, `earlyNoteCaption`.
+  `releaseCaption`, `heldNoteText`, `earlyNoteCaption`, `handOffCaption`
+  (the sentence for a chord's hand-offs, from either hand's side), and
+  `barName` / `barNameCapital` / `isPickupBar` ("pickup" for bar 0 and for a
+  first bar shorter than the second; "bar 3" otherwise).
+- `src/engine/handView.ts` answers what the hand panel shows for any hand at any
+  bar and beat of the version on screen:
+  - `shownVersion(moments, rewrite, chords, reach, keyboard, timing)`: the notes
+    as played, the notes each hand still holds per moment (`heldWithFingers` on
+    `writtenMoments`, so a note let go of for the pedal is not held), the
+    assessed chords and the rewrite with undone changes put back (null for the
+    original).
+  - `handAtMoment(version, bar, beatOffset, hand)` gives `struck`, `held`,
+    `pitches` (what the hand is drawn on), the chord when there is one, status,
+    shortfall, `rolled`, and `gives` / `takes`, the hand-offs that leave or
+    reach this hand at this beat. `pitches` is the struck notes plus every held
+    note when the hand gives, takes or strikes nothing, and otherwise the chord
+    plus the held note that widens it, as before. A hand with only held notes is
+    assessed on those notes, so a held D5 is a hand at rest.
+  - `defaultHand(version, bar, beatOffset, hand)`: the hand that takes the notes
+    when the chord hands any off, else `hand`.
+  - `handCaption(view, spanCm, spelling, timing)` and `parseChordId`.
 
 ---
 
@@ -557,11 +582,29 @@ the widest gap and the gap is labelled with the shortfall ("1.4 cm short"). A
 tendon line between thumb and little finger sags at rest and is taut at the
 limit. Poses blend over 240 ms; with reduced motion the hand jumps.
 
-The caption (built in `XrayView`) names the hand, bar, beat and notes, then one
-of: the release sentence (`releaseCaption`), the lowest-note-early sentence
-(`earlyNoteCaption`), the roll sentence, "This chord is too wide while A♭3 is
-still held. Your span of 20.1 cm is 2.7 cm short.", the stretch sentence, or
-"Fits your 20.1 cm span comfortably."
+The caption (`handCaption` in `handView.ts`) names the hand, bar ("pickup" for
+the pickup), beat and notes, then one of: the release sentence
+(`releaseCaption`), the lowest-note-early sentence (`earlyNoteCaption`), the roll
+sentence, "This chord is too wide while A♭3 is still held. Your span of 20.1 cm
+is 2.7 cm short.", the stretch sentence, or "Fits your 20.1 cm span
+comfortably." For a hand-off it adds `handOffCaption` before that: the receiving
+hand reads "Left hand, bar 1, beat 2: A3. The left hand takes A3, so the right
+hand can keep holding D5, the melody. Fits your 18.0 cm span comfortably." (with
+"Still holding C3." after the notes when it holds something), and the giving hand
+reads "Right hand, bar 1, beat 2: no new notes, still holding F♯4, D5. The left
+hand takes A3, so the right hand can keep holding D5, the melody." A hand with
+nothing to play or hold reads "Left hand, bar 2, beat 1: no notes here in this
+version."
+
+`XrayView` reads the selection with `parseChordId`, picks the hand
+(`state.shownHand ?? defaultHand(...)`), and passes `handAtMoment`'s pitches,
+status, shortfall and rolled flag to `SkeletonHand`. Before this change the hand
+was drawn only for a selected chord that existed in the version shown, so a
+change whose right-hand chord had handed every note away looked empty, and
+pressing Left hand with that chord selected jumped to the first chord of the
+score (the pickup). The score marks the chord of the hand that is shown
+(`ScoreViewer`'s `markedId`) while the change list and stitch marks keep the
+selected change.
 
 ### `src/components/ProblemList.tsx`
 
@@ -1003,6 +1046,7 @@ These have no number but run with the others:
 | Samples | `samples.test.ts`, `sampleReach.test.ts`, `problemBarsProperty.test.ts`, `src/views/samples.test.ts` |
 | `src/audio/player.ts` | `src/audio/player.test.ts` (the schedule; the Tone.js player is not run) |
 | Components | `HandInput.test.tsx`, `ProblemList.test.tsx`, `ScoreViewer.test.tsx`, `SkeletonHand.test.tsx`, `StitchOverlay.test.tsx`, `handPose.test.ts` |
+| Hand panel | `src/engine/handView.test.ts` (one hand at one beat, captions, bar names), `src/views/handOffView.test.ts` (every hand-off in the five samples at 15.0, 18.0, 20.1 and 22.6 cm), `src/views/handPanel.test.tsx` (the screen: selection, buttons, pickup) |
 | Views | `appState.test.ts`, `usePlayback.test.tsx`, `src/App.test.tsx` |
 
 `src/reach/` and `src/engine/` tests run in Node. Tests that need `DOMParser`
@@ -1059,7 +1103,10 @@ also `docs/review/voicing-review.md`).
 Kiro opened the app with the Playwright MCP server
 (`.kiro/settings/mcp.json`, headless, isolated profile) at 1440×900, 1024×768
 and 390×844 and saved `docs/screenshots/desktop.png`, `tablet.png`,
-`phone.png` and `after-stitch.png`.
+`phone.png` and `after-stitch.png`. In run 22 it reproduced the hand-off fault
+(Brahms Op. 118 No. 2 at 18.0 cm, "Bar 1, right hand, beat 2 · L.H. takes A3"),
+looked at the panel after each fix, and saved `docs/screenshots/hand-off.png`
+(that change selected in the stitched view) and a new `after-stitch.png`.
 
 ### musicxml-checks power
 

@@ -1,5 +1,5 @@
-import { moveLabel, moveReason, type Spelling } from '../engine/describe.ts';
-import type { Hand, RewriteMove } from '../engine/types.ts';
+import { barName, moveLabel, moveReason, type Spelling } from '../engine/describe.ts';
+import type { Hand, RewriteMove, ScoreTiming } from '../engine/types.ts';
 import type { ChordBoxes } from './scoreLayout.ts';
 
 /** One rewritten chord, as the screen shows it. */
@@ -22,6 +22,8 @@ type StitchOverlayProps = {
   annotations: StitchAnnotation[];
   boxes: ChordBoxes;
   spelling: Spelling;
+  /** Bar lengths, to tell which bar is the pickup. */
+  timing?: ScoreTiming;
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
@@ -41,7 +43,7 @@ export function StitchGlyph() {
  * the reasons; the change list next to the score has the same text and the
  * undo buttons. Undone changes have no mark.
  */
-export default function StitchOverlay({ annotations, boxes, spelling, selectedId, onSelect }: StitchOverlayProps) {
+export default function StitchOverlay({ annotations, boxes, spelling, timing, selectedId, onSelect }: StitchOverlayProps) {
   return (
     <div className="stitch-layer">
       {annotations.map(a => {
@@ -51,7 +53,7 @@ export default function StitchOverlay({ annotations, boxes, spelling, selectedId
         const box = boxes.get(a.id) ?? boxes.get(`${a.bar}:${a.beatOffset}:${a.hand === 'right' ? 'left' : 'right'}`);
         if (!box) return null;
         const reasons = a.moves.map(m => moveReason(m, spelling));
-        const label = `Stitched, bar ${a.bar}, ${a.hand} hand: ${stitchLabel(a, spelling)}`;
+        const label = `Stitched, ${barName(a.bar, timing)}, ${a.hand} hand: ${stitchLabel(a, spelling)}`;
         return (
           <span
             key={a.id}

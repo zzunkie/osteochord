@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
-import { heldNoteText, type Spelling } from '../engine/describe.ts';
+import { barNameCapital, heldNoteText, type Spelling } from '../engine/describe.ts';
 import type { AssessedChord } from '../engine/xray.ts';
-import type { Hand, MidiPitch } from '../engine/types.ts';
+import type { Hand, MidiPitch, ScoreTiming } from '../engine/types.ts';
 import { formatCm } from '../reach/reachModel.ts';
 
 /** The chords of one bar and hand that share a status: too wide, or a stretch. */
@@ -75,9 +75,11 @@ type ProblemListProps = {
   emptyText?: string;
   /** How black keys are spelled in the names of held notes. */
   spelling?: Spelling;
+  /** Bar lengths, to tell which bar is the pickup. */
+  timing?: ScoreTiming;
 };
 
-function Items({ problems, selectedId, onSelect, spelling }: Required<Pick<ProblemListProps, 'problems'>> & Pick<ProblemListProps, 'selectedId' | 'onSelect' | 'spelling'>) {
+function Items({ problems, selectedId, onSelect, spelling, timing }: Required<Pick<ProblemListProps, 'problems'>> & Pick<ProblemListProps, 'selectedId' | 'onSelect' | 'spelling' | 'timing'>) {
   return (
     <ul className="problem-list">
       {problems.map(p => {
@@ -85,7 +87,7 @@ function Items({ problems, selectedId, onSelect, spelling }: Required<Pick<Probl
           <>
             <span className={`status-dot ${p.status}`} aria-hidden="true" />
             <span className="problem-where">
-              Bar {p.bar}, {p.hand} hand
+              {barNameCapital(p.bar, timing)}, {p.hand} hand
             </span>
             <span className="problem-what">
               {problemText(p, spelling)}
@@ -126,6 +128,7 @@ export default function ProblemList({
   onSelect,
   emptyText = 'No problem chords. This score fits your span.',
   spelling = 'sharps',
+  timing,
 }: ProblemListProps) {
   const tooWide = problems.filter(p => p.status === 'unreachable');
   const strain = problems.filter(p => p.status === 'strain');
@@ -146,13 +149,13 @@ export default function ProblemList({
           <h3 id={headingId} className="problem-heading unreachable">
             Too wide ({chordTotal(tooWide)})
           </h3>
-          <Items problems={tooWide} selectedId={selectedId} onSelect={onSelect} spelling={spelling} />
+          <Items problems={tooWide} selectedId={selectedId} onSelect={onSelect} spelling={spelling} timing={timing} />
         </section>
       )}
       {strain.length > 0 && (
         <details className="problem-group strain-group" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
           <summary className="problem-heading strain">Reachable with strain ({chordTotal(strain)})</summary>
-          <Items problems={strain} selectedId={selectedId} onSelect={onSelect} spelling={spelling} />
+          <Items problems={strain} selectedId={selectedId} onSelect={onSelect} spelling={spelling} timing={timing} />
         </details>
       )}
     </div>

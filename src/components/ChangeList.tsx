@@ -1,9 +1,12 @@
-import { moveReason, type Spelling } from '../engine/describe.ts';
+import { barName, barNameCapital, moveReason, type Spelling } from '../engine/describe.ts';
+import type { ScoreTiming } from '../engine/types.ts';
 import { StitchGlyph, stitchLabel, type StitchAnnotation } from './StitchOverlay.tsx';
 
 type ChangeListProps = {
   annotations: StitchAnnotation[];
   spelling: Spelling;
+  /** Bar lengths, to tell which bar is the pickup. */
+  timing?: ScoreTiming;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onUndo: (id: string) => void;
@@ -13,7 +16,7 @@ type ChangeListProps = {
 const beatText = (beatOffset: number): string => `beat ${Math.round((beatOffset + 1) * 100) / 100}`;
 
 /** Every change the stitch made, with its reasons and its own undo button. */
-export default function ChangeList({ annotations, spelling, selectedId, onSelect, onUndo, onRedo }: ChangeListProps) {
+export default function ChangeList({ annotations, spelling, timing, selectedId, onSelect, onUndo, onRedo }: ChangeListProps) {
   if (annotations.length === 0) {
     return <p className="empty">No changes were needed.</p>;
   }
@@ -29,7 +32,7 @@ export default function ChangeList({ annotations, spelling, selectedId, onSelect
           >
             <span className="change-where">
               <StitchGlyph />
-              Bar {a.bar}, {a.hand} hand, {beatText(a.beatOffset)}
+              {barNameCapital(a.bar, timing)}, {a.hand} hand, {beatText(a.beatOffset)}
               {a.undone && <span className="change-state">, undone</span>}
             </span>
             <span className="change-label">{stitchLabel(a, spelling)}</span>
@@ -43,7 +46,7 @@ export default function ChangeList({ annotations, spelling, selectedId, onSelect
             <button
               type="button"
               className="button-small"
-              aria-label={`Stitch bar ${a.bar}, ${a.hand} hand again`}
+              aria-label={`Stitch ${barName(a.bar, timing)}, ${a.hand} hand again`}
               onClick={() => onRedo(a.id)}
             >
               Stitch again
@@ -52,7 +55,7 @@ export default function ChangeList({ annotations, spelling, selectedId, onSelect
             <button
               type="button"
               className="button-small"
-              aria-label={`Undo the change in bar ${a.bar}, ${a.hand} hand`}
+              aria-label={`Undo the change in ${barName(a.bar, timing)}, ${a.hand} hand`}
               onClick={() => onUndo(a.id)}
             >
               Undo

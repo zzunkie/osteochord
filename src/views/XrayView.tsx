@@ -9,7 +9,8 @@ import ScoreViewer from '../components/ScoreViewer.tsx';
 import SkeletonHand from '../components/SkeletonHand.tsx';
 import SourcesDialog from '../components/SourcesDialog.tsx';
 import { StitchGlyph, type StitchAnnotation } from '../components/StitchOverlay.tsx';
-import { earlyNoteCaption, heldNoteText, noteName, releaseCaption } from '../engine/describe.ts';
+import { barName } from '../engine/describe.ts';
+import { defaultHand, handAtMoment, handCaption, parseChordId, shownVersion } from '../engine/handView.ts';
 import { resolveMoments } from '../engine/resolve.ts';
 import { rewriteScore } from '../engine/rewriter.ts';
 import type { Hand, Moment } from '../engine/types.ts';
@@ -20,7 +21,6 @@ import {
   chordId,
   summarizeRewrite,
   withUndone,
-  type AssessedChord,
   type HandsReach,
   type RewriteSummary,
 } from '../engine/xray.ts';
@@ -62,22 +62,6 @@ function download(data: BlobPart, type: string, name: string): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** The chord of `hand` at or nearest after the given moment. */
-function nearestChord(chords: AssessedChord[], bar: number, beatOffset: number, hand: Hand): string | null {
-  const exact = chords.find(c => c.hand === hand && c.bar === bar && c.beatOffset === beatOffset);
-  if (exact) return exact.id;
-  const at = chords.findIndex(c => c.bar === bar && c.beatOffset >= beatOffset);
-  const after = chords.slice(Math.max(0, at)).find(c => c.hand === hand);
-  return after?.id ?? [...chords].reverse().find(c => c.hand === hand)?.id ?? null;
-}
-
-function chordAtMoment(moments: Moment[], id: string | null): { moment: Moment; hand: Hand } | null {
-  if (!id) return null;
-  const [bar, beat, hand] = id.split(':');
-  const moment = moments.find(m => m.bar === Number(bar) && m.beatOffset === Number(beat));
-  return moment && (hand === 'right' || hand === 'left') ? { moment, hand } : null;
 }
 
 /**
@@ -157,15 +141,19 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
   const chordIds = useMemo(() => new Set(shownChords.map(c => c.id)), [shownChords]);
 
   // --- selection and the hand ------------------------------------------------
-  const selected = shownChords.find(c => c.id === selectedId) ?? null;
-  const at = chordAtMoment(shownMoments, selectedId);
-  const focusHand: Hand = at?.hand ?? selected?.hand ?? 'right';
-  const struck = at ? (at.moment[at.hand]?.notes.map(n => n.pitch) ?? null) : null;
-  // The hand is drawn on what it covers: the chord and the held note that widens it.
-  const pitches = struck ? [...struck, ...(selected?.held ?? [])] : null;
-  const sortedPitches = pitches ? [...new Set(pitches)].sort((a, b) => a - b) : null;
+  // The selection names a bar and a beat. The hand panel shows one hand there: the one the person chose with
+  // the buttons, else the hand the selection implies (the hand that takes the notes of a hand-off).
+  const version = useMemo(
+    () => shownVersion(shownMoments, showing === 'stitched' ? effective : null, shownChords, reach, keyboard, timing),
+    [shownMoments, showing, effective, shownChords, reach, keyboard, timing],
+  );
+  const anchor = parseChordId(selectedId);
+  const focusHand: Hand = anchor ? (state.shownHand ?? defaultHand(version, anchor.bar, anchor.beatOffset, anchor.hand)) : 'right';
+  const handView = anchor ? handAtMoment(version, anchor.bar, anchor.beatOffset, focusHand) : null;
+  // The score marks the chord of the hand that is shown, when that hand strikes one there.
+  const markedId = anchor && chordIds.has(chordId(anchor.bar, anchor.beatOffset, focusHand)) ? chordId(anchor.bar, anchor.beatOffset, focusHand) : selectedId;
 
-  const select = useCallback((id: string | null) => dispatch({ type: 'select', id }), [dispatch]);
+  const select = useCallback((id: string | null, hand?: Hand) => dispatch(hand ? { type: 'select', id, hand } : { type: 'select', id }), [dispatch]);
 
   // On a phone or tablet the lists sit below the score, so choosing from a list brings the score back into sight;
   // the score viewer then scrolls the chord into view inside it.
@@ -195,30 +183,19 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
     section.querySelector<HTMLInputElement>('input.span-input')?.focus({ preventScroll: true });
   };
 
-  const caption = (() => {
-    if (!score) return 'Choose a piece to see the hand play it.';
-    if (!at || !sortedPitches || sortedPitches.length === 0) {
-      return at ? `${at.hand === 'right' ? 'Right' : 'Left'} hand, bar ${at.moment.bar}: no notes here in this version.` : 'Choose a chord in the score or in the list.';
-    }
-    const where = `${at.hand === 'right' ? 'Right' : 'Left'} hand, bar ${at.moment.bar}, ${beatText(at.moment.beatOffset)}`;
-    const notes = sortedPitches.map(p => noteName(p, spelling)).join(', ');
-    const span = `${formatCm(profile.span15Cm)} cm`;
-    const holding = selected?.held?.length ? ` ${heldNoteText(selected.held, spelling)}` : '';
-    let what: string;
-    if (selected?.released?.length) what = releaseCaption(selected.released, spelling);
-    else if (selected?.rolled && selected.earlyNote !== undefined) what = earlyNoteCaption(selected.earlyNote, spelling);
-    else if (selected?.rolled) what = 'Rolled: play the notes from the bottom up, and the hand moves across without stretching.';
-    else if (selected?.status === 'unreachable') what = `This chord is too wide${holding}. Your span of ${span} is ${formatCm(selected.shortfallCm)} cm short.`;
-    else if (selected?.status === 'strain') what = `Reachable at full stretch with your ${span} span, but not comfortably${holding ? `,${holding}` : ''}.`;
-    else what = `Fits your ${span} span comfortably.`;
-    return `${where}: ${notes}. ${what}`;
-  })();
+  const caption = !score
+    ? 'Choose a piece to see the hand play it.'
+    : handView
+      ? handCaption(handView, profile.span15Cm, spelling, timing)
+      : 'Choose a chord in the score or in the list.';
 
   const switchHand = (hand: Hand) => {
-    const base = selected ?? shownChords[0];
-    if (!base) return;
-    const id = nearestChord(shownChords, base.bar, base.beatOffset, hand);
-    if (id) select(id);
+    if (anchor) {
+      dispatch({ type: 'show-hand', hand });
+      return;
+    }
+    const first = shownChords.find(c => c.hand === hand);
+    if (first) select(first.id, hand);
   };
 
   // --- playback --------------------------------------------------------------
@@ -232,7 +209,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
     // The hand follows the music: it moves to the chord its own hand plays at each moment.
     onBeat: (_v, bar, beat) => {
       const id = chordId(bar, beat, focusHand);
-      if (chordIds.has(id)) select(id);
+      if (chordIds.has(id)) select(id, focusHand);
     },
   });
 
@@ -268,7 +245,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
 
   const currentSample = score?.file.source === 'builtin' ? SAMPLES.find(s => s.file.startsWith(score.file.name))?.file ?? null : null;
   const playingLabel = playback.state
-    ? `Playing the ${playback.state.version === 'stitched' ? 'stitched' : 'original'} version${position ? `: bar ${position.bar}, ${beatText(position.beat)}` : '…'}`
+    ? `Playing the ${playback.state.version === 'stitched' ? 'stitched' : 'original'} version${position ? `: ${barName(position.bar, timing)}, ${beatText(position.beat)}` : '…'}`
     : '';
 
   return (
@@ -401,6 +378,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
                 voiceHands={voiceHands}
                 overlays={shownChords}
                 selectedId={selectedId}
+                markedId={markedId}
                 playingIds={playingIds}
                 stitches={showing === 'stitched' ? annotations : []}
                 spelling={spelling}
@@ -423,13 +401,13 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
                   ))}
                 </div>
               }
-              pitches={sortedPitches}
+              pitches={handView?.pitches ?? null}
               hand={focusHand}
               reach={reach[focusHand]}
               keyboard={keyboard}
-              status={selected?.status ?? 'comfortable'}
-              rolled={selected?.rolled ?? false}
-              shortfallCm={selected?.shortfallCm ?? 0}
+              status={handView?.status ?? 'comfortable'}
+              rolled={handView?.rolled ?? false}
+              shortfallCm={handView?.shortfallCm ?? 0}
               caption={caption}
             />
           </section>
@@ -441,6 +419,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
             <ProblemList
               problems={problems}
               spelling={spelling}
+              timing={timing}
               selectedId={selectedId}
               onSelect={selectFromList}
               emptyText={
@@ -458,6 +437,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
               <ChangeList
                 annotations={annotations}
                 spelling={spelling}
+                timing={timing}
                 selectedId={selectedId}
                 onSelect={id => {
                   dispatch({ type: 'view', view: 'stitched' });
