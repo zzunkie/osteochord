@@ -967,7 +967,7 @@ These have no number but run with the others:
   (100 to 500). The environment variable `FC_RUNS`, when it is a positive whole
   number, replaces every `n`.
 - `npm run test:long` runs `src/engine` and `src/reach` with `FC_RUNS=30000`.
-  The recorded run (2026-12-01, 52 properties, all pass) is in
+  The latest recorded run (2026-12-01, 54 properties, all pass) is in
   `docs/review/long-property-run.md` (Requirement 26).
 - The properties in `src/score/`, `src/components/` and `src/audio/` pass a
   fixed `numRuns` (200 or 300) and run at that count in every mode.
@@ -1043,13 +1043,16 @@ reviews are in `docs/review/voicing-review*.md`. Its prompt carries the two
 teacher rules (Requirement 28). With them, round 8 (run 19) rejected 2 rows,
 the five-note roll in Chopin Op. 28 No. 20 bar 2 beat 3 at 15.0 and 18.0 cm,
 which led to the octave-shift rule for a key the same hand strikes again and
-sustains; round 9 rejected none (`docs/review/voicing-review.md`). The same
+sustains; round 9 rejected none (`docs/review/voicing-review-round-9.md`). The same
 report generator runs on 20 holdout pieces from MIDI (`--midi`); the latest
 measurement is `docs/review/holdout-report.md` and `holdout-review.md` (run 20),
 the run-19 one is kept as `holdout-report-run19.md` and `holdout-review-run19.md`,
 the run-18 one as `holdout-report-run18.md` and `holdout-review-run18.md`.
 Round 10 (run 20) rejected none, after the held-melody octave-shift ceiling and
 the fewer-releases hand-off (`docs/review/voicing-review-round-10.md`).
+Round 11 reran the reviewer on the same report (`npm run report` run by the
+agent) and rejected none of 373 changes (`docs/review/voicing-review-round-11.md`,
+also `docs/review/voicing-review.md`).
 
 ### Browser check with Playwright MCP
 
@@ -1111,8 +1114,9 @@ keyboard).
 - **Bars:** 1–13, with the pickup as measure 1. 4/4, four sharps.
 - **Reach:** no chord is too wide by itself. Every problem is a long bass or
   inner note the hand still holds while it strikes chords above it, such as C♯1
-  held from bar 2 under the left-hand chord at bar 3, beat 1.5. 91 chords are
-  too wide at 17.0 and 18.0 cm, 89 at 20.1 cm and 79 at 22.6 cm.
+  held from bar 2 under the left-hand chord at bar 3, beat 1.5. 64 chords are
+  too wide at 18.0 cm, 63 at 20.1 cm and 62 at 22.6 cm, and 148 at 15.0 cm
+  (`docs/review/change-report.md`).
 
 ### `chopin-op28-no20.xml`
 

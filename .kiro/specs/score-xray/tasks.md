@@ -718,7 +718,7 @@ score and the skeleton hand in the middle, problems and changes on the right.
     environment variable `FC_RUNS` overrides it.
   - `npm run test:long` (`FC_RUNS=30000 vitest run --testTimeout=3600000
     src/engine src/reach`) runs the engine and reach properties at 30,000
-    runs each. The recorded run (2026-12-01, 52 properties, all pass) is in
+    runs each. The latest recorded run (2026-12-01, 54 properties, all pass) is in
     `docs/review/long-property-run.md`.
   - The chord-count monotonicity property runs on scores where no hand holds
     a note into its own next chord; with held notes, a property checks that
