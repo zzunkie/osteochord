@@ -217,7 +217,10 @@ this order and the rewrite of a chord stops as soon as it fits (Requirement 9):
    fewest pitch classes lost, then the fewest notes left out, then the fewest
    notes shifted. The melody (highest right-hand note) and bass (lowest
    left-hand note) never move. A shifted note stays on the keyboard, below the
-   melody or above the bass, does not land on a pitch already sounding, does
+   melody or above the bass (when the right hand holds a note above everything
+   the chord strikes, that held note is the melody and the ceiling: an inner
+   note may go up past the highest struck note, as far as the held melody; run
+   20), does not land on a pitch already sounding, does
    not cross the other hand, and does not land on a key struck again while it
    is held, unless the same hand strikes that key again with a note that lasts
    to where the shifted note would end (the two then join into one sound; run
@@ -232,11 +235,13 @@ When nothing above fits:
   would help lets go of the right hand's held melody, **hand off from under the
   melody** (`handOffUnderHeld`, a `hand-off` with `underHeld`): the struck
   notes go to the left hand, from the lowest up and as few as it takes, when
-  the left hand starts nothing at that moment and can reach them and what it
-  plays while it holds them. When the left hand holds notes it struck itself,
-  it lets go of them for the pedal as it takes the notes (a `release-held` with
-  `hand: 'left'`, recorded on the right-hand chord, so one undo takes back
-  both). The right-hand chord may then strike nothing. If that does not help
+  the left hand starts nothing at that moment and can reach them, together with
+  the notes it keeps holding, and what it plays while it holds them. The left
+  hand lets go for the pedal of as few of the notes it struck itself as it
+  needs, the lowest first, and of none when the notes it takes fit beside
+  everything it holds (run 20; before, it let go of all of them). Each is a
+  `release-held` with `hand: 'left'`, recorded on the right-hand chord, so one
+  undo takes back both. The right-hand chord may then strike nothing. If that does not help
   either, the chord is left as it is (Requirement 28.2). This is the Brahms
   Op. 118 No. 2 inner voice: D4 A3 F#3 under the half-note D5, printed on the
   bass staff, played by the left hand over its pedalled bass.
@@ -1040,8 +1045,11 @@ the five-note roll in Chopin Op. 28 No. 20 bar 2 beat 3 at 15.0 and 18.0 cm,
 which led to the octave-shift rule for a key the same hand strikes again and
 sustains; round 9 rejected none (`docs/review/voicing-review.md`). The same
 report generator runs on 20 holdout pieces from MIDI (`--midi`); the latest
-measurement is `docs/review/holdout-report.md` and `holdout-review.md`, the
-run-18 one is kept as `holdout-report-run18.md` and `holdout-review-run18.md`.
+measurement is `docs/review/holdout-report.md` and `holdout-review.md` (run 20),
+the run-19 one is kept as `holdout-report-run19.md` and `holdout-review-run19.md`,
+the run-18 one as `holdout-report-run18.md` and `holdout-review-run18.md`.
+Round 10 (run 20) rejected none, after the held-melody octave-shift ceiling and
+the fewer-releases hand-off (`docs/review/voicing-review-round-10.md`).
 
 ### Browser check with Playwright MCP
 

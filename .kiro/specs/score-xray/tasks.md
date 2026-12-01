@@ -868,6 +868,42 @@ score and the skeleton hand in the middle, problems and changes on the right.
     (left as written), which the melody rule now produces in the holdout.
   - _Requirements: 28.1–28.3_
 
+- [x] 47. Fix the two faults the run-19 holdout measurement found (run 20)
+  - Octave shift and omit under a held melody: the ceiling for a shifted note
+    is the right hand's held melody (`heldMelody`), not the highest struck
+    note, so an inner note may go up past the struck top note as far as the
+    held melody. The struck top note is still the chord's own melody for the
+    rest (never shifted, never omitted), so the Brahms Op. 118 No. 2 inner
+    voice still goes to the left hand.
+  - Hand off from under a held melody: `handOffUnderHeld` takes the notes the
+    right hand cannot reach, then lets go of the fewest notes the left hand
+    holds that it struck itself (lowest first among sets of the same size),
+    and none when the notes it takes fit beside everything it holds.
+  - Tests from small examples in `src/engine/teacherRules.test.ts` (an inner
+    note moved past the struck top note under a held D5; the left hand letting
+    go of none, one, or two notes, and the lower of two equal choices). Three
+    properties were updated, not dropped: the octave-shift ceiling includes
+    the held melody, a hand-off may go to a hand that keeps notes it holds when
+    the notes fit together, and the release property now checks that the
+    other hand's kept notes and the notes it takes fit and that holding any
+    released note again would not.
+  - `npm run test:long` passes at 30,000 runs
+    (`docs/review/long-property-run.md`).
+  - _Requirements: 9.9, 28.2, 28.5_
+
+- [x] 48. Review round 10 on the five samples (run 20)
+  - The change report is unchanged by the two fixes. Round 10 rejected none;
+    saved as `docs/review/voicing-review-round-10.md` and `voicing-review.md`
+    (round 9 is kept as `voicing-review-round-9.md`). The reviewer's prompt
+    describes the two changed moves.
+  - _Requirements: 28.4_
+
+- [x] 49. Holdout measurement again (run 20)
+  - Same 20 pieces and spans, nothing tuned to them. The run-19 files are kept
+    as `docs/review/holdout-report-run19.md` and `holdout-review-run19.md`;
+    the report starts with a note on the two faults fixed before it.
+  - _Requirements: 28.1–28.3_
+
 ---
 
 ## Notes

@@ -85,3 +85,27 @@ The release-minimality property in `heldNotes.test.ts` now also covers the other
 `src/engine/teacherRules.test.ts` has the drop-double property that found one more case on the way: both hands dropped their copy of F#, because a right-hand chord that fits by itself was taken as certain to stay, though the held melody kept it out of reach. `oppositeKeeps` now counts the other hand's chord as kept only when it fits together with the notes that hand holds.
 
 The note at the end of the second run, that the melody is still released to the pedal, no longer applies.
+
+## Fourth run, after the two holdout fixes (run 20)
+
+| | |
+|---|---|
+| Command | `npm run test:long` |
+| Date | 2026-12-01, 22:37 KST (took 45.2 s; 136 s of test time across workers) |
+| Runs per property | 30,000 |
+| Properties run at that count | 54 (the same as in the third run; none added, three adjusted) |
+| Property runs in total | 1,620,000 |
+| Test files | 10 passed of 10 |
+| Tests | 201 passed of 201 (ten new example tests in `teacherRules.test.ts`) |
+| Result | **Pass** |
+
+The engine changed in two places (the fixes for the two faults the run-19 holdout measurement found):
+
+- The octave-shift and omit search takes the right hand's held melody as the ceiling for a shifted note, so an inner note may go up past the highest struck note, as far as the held melody.
+- The hand-off from under a held melody lets the left hand go of as few of its held notes as it needs, the lowest first, and none when the notes it takes fit beside what it holds.
+
+Three properties were adjusted so that they state what the moves now do. None was dropped, and the first run of each at the new engine was a failure that showed the old statement no longer fit:
+
+- **Octave shift stays inside the hand** (`teacherRules.test.ts`). The ceiling is the highest of the chord's own notes and the notes the right hand holds with its fingers there, not only the chord's own highest note. Counterexample (19.05 cm): R.H. C5 held for four beats, then A3 and B3 struck on beat 1.5 with the left hand on E1; A3 goes up to A4, above B3 and below C5.
+- **A note is handed off only to a hand that is free then** (`teacherRules.test.ts`). A hand-off from under a held melody may go to a hand that keeps a note it holds, when the notes it takes fit together with it (and with what it plays while it holds them). Counterexample: R.H. G5 held for four beats, L.H. Bb2 held, R.H. D4 struck on beat 2; the left hand takes D4 and keeps Bb2, which a tenth reaches at 22.5 cm. Before, it let go of Bb2.
+- **Release minimality** (`heldNotes.test.ts`). The other hand's kept notes plus the notes it takes fit, and holding any one of the notes it let go of again would not. Before it said the other hand holds nothing afterwards.

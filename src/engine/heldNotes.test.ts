@@ -385,7 +385,7 @@ describe('Held notes — properties over random scores', () => {
   });
 
   // Feature: reach-fixes, Property: release is used only when it alone makes the chord fit, and with the fewest notes
-  it('a chord that lets go of held notes fits afterwards, and would not fit if one of them were held again; a hand that lets go to take notes from under the melody is free then', () => {
+  it('a chord that lets go of held notes fits afterwards, and would not fit if one of them were held again; a hand that lets go to take notes from under the melody lets go of as few as it needs', () => {
     fc.assert(
       fc.property(arbOrderedScore, arbSpan, (moments, span) => {
         const reach = reachOf(span);
@@ -397,13 +397,16 @@ describe('Held notes — properties over random scores', () => {
             const c = m[hand];
             const moves = (c?.moves ?? []).flatMap(mv => (mv.kind === 'release-held' ? [mv] : []));
             const released = moves.filter(mv => mv.hand === undefined).map(mv => mv.pitch);
-            // The other hand lets go of what it holds to take notes from under this hand's held melody: it is free
-            // then (holds nothing with its fingers), and the notes it takes fit (Requirement 28.2).
+            // The other hand takes notes from under this hand's held melody. The notes it takes fit together
+            // with the notes it keeps under its fingers (Requirement 28.2), and it let go of as few as it
+            // could: holding any one of them again, they would no longer fit.
             const freed = moves.filter(mv => mv.hand !== undefined && mv.hand !== hand);
             if (freed.length > 0) {
               const other = hand === 'right' ? 'left' : 'right';
               const taken = (written[i]![other]?.notes ?? []).map(n => n.pitch);
-              if (held[i]![other].length > 0 || assessChord(taken, reach[other], KB) === 'unreachable') return false;
+              const kept = held[i]![other];
+              if (assessChord([...taken, ...kept], reach[other], KB) === 'unreachable') return false;
+              if (freed.some(mv => assessChord([...taken, ...kept, mv.pitch], reach[other], KB) !== 'unreachable')) return false;
             }
             if (!c || released.length === 0) return true;
             const struck = c.rewritten.notes.map(n => n.pitch);

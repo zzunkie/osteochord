@@ -396,6 +396,118 @@ describe('regression — the right hand never lets go of its held melody to the 
   });
 });
 
+describe('regression — under a held melody, an inner note is moved up past the struck top note, not left out (run 20)', () => {
+  // Holdout review of run 19: the octave-shift search kept a shifted note below the highest note the hand
+  // *strikes*, so under a held melody an inner note that would only fit above the struck top note was left out.
+  // The melody is the held note; an inner note may go up as far as it, and no further.
+  // R.H. holds D5 (a whole note) and strikes B3 and A4 on beat 2; the left hand strikes C2 there, so it cannot
+  // take a note. B3 to D5 is a minor tenth wider than the hand can hold with D5; B3 up to B4 keeps it all.
+  const held = (struck: MidiPitch[]): Moment[] => [
+    moment(1, 0, chord('right', [74], 4), null),
+    moment(1, 1, chord('right', struck, 1), chord('left', [36], 1)),
+  ];
+  const rightAt = (span: number, moments: Moment[]) => {
+    const reach = computeHandReach(span, CONVENTIONAL);
+    return rewriteScore(moments, reach, reach, CONVENTIONAL).moments[1]!.right!;
+  };
+
+  it('18 cm: B3 goes up to B4, below the held D5 and above the struck A4; nothing is left out', () => {
+    const c = rightAt(18, held([59, 69]));
+    expect(c.moves).toEqual([expect.objectContaining({ kind: 'octave-shift', pitch: 59, semitones: 12 })]);
+    expect(pitchesOf(c.rewritten).sort((a, b) => a - b)).toEqual([69, 71]);
+  });
+
+  it('the struck top note is not the melody there, but it still stays where it is', () => {
+    const c = rightAt(18, held([59, 69]));
+    expect(c.rewritten.notes.map(n => n.pitch)).toContain(69);
+    expect(c.moves.some(m => m.kind === 'omit' || m.kind === 'drop-double')).toBe(false);
+  });
+
+  it('a note is never moved up to the held melody or past it', () => {
+    // G3 G4 under the held D5: whatever the engine does at these spans, no note lands on or above D5.
+    for (const span of [14, 16, 18, 20.1]) {
+      const c = rightAt(span, held([55, 67]));
+      for (const m of c.moves) {
+        if (m.kind === 'octave-shift') expect(m.pitch + m.semitones).toBeLessThan(74);
+      }
+    }
+  });
+
+  it('with no held melody the ceiling is still the struck top note (the melody of the chord)', () => {
+    const reach = computeHandReach(18, CONVENTIONAL);
+    const r = rewriteChord(chord('right', [59, 69], 1), reach, chord('left', [36], 1), reach, CONVENTIONAL);
+    expect(Math.max(...pitchesOf(r.rewritten))).toBe(69);
+  });
+});
+
+describe('regression — the left hand lets go of as few notes as it needs when it takes notes from under the melody (run 20)', () => {
+  // Holdout review of run 19: the hand-off from under a held melody made the left hand let go of everything
+  // it held, even when the notes it takes fit beside some of them. It now lets go of the fewest, lowest first.
+  // R.H. holds D5 for four beats and strikes F#3 on beat 2: F#3 to D5 is too wide for the right hand.
+  const under = (leftHeld: MidiPitch[]): Moment[] => [
+    moment(1, 0, chord('right', [74], 4), chord('left', leftHeld, 4)),
+    moment(1, 1, chord('right', [54], 1), null),
+  ];
+  const run = (span: number, moments: Moment[]) => {
+    const reach = computeHandReach(span, CONVENTIONAL);
+    const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
+    return { result, played: resolveMoments(result), moves: result.moments[1]!.right!.moves };
+  };
+  const releases = (moves: RewriteMove[]) =>
+    moves.flatMap(m => (m.kind === 'release-held' ? [m.pitch] : []));
+
+  it('lets go of nothing when the note it takes fits beside everything it holds', () => {
+    // G2 E3 (43, 52) with F#3 (54): 43 to 54 is a seventh, which the hand reaches at 18 cm.
+    const { moves, played } = run(18, under([43, 52]));
+    expect(kinds(moves)).toEqual(['hand-off']);
+    expect(moves[0]).toEqual(expect.objectContaining({ pitch: 54, toHand: 'left', underHeld: 74 }));
+    expect(played[1]!.right).toBeNull();
+    expect(pitchesOf(played[1]!.left)).toEqual([54]);
+  });
+
+  it('lets go of one held note, the one that is too far, and keeps the others under the fingers', () => {
+    // C2 G2 E3 (36, 43, 52) with F#3 (54): C2 to F#3 is a tritone beyond the octave; without C2 it fits.
+    const { moves } = run(18, under([36, 43, 52]));
+    expect(kinds(moves)).toEqual(['hand-off', 'release-held']);
+    expect(releases(moves)).toEqual([36]);
+    expect(moves[1]).toEqual(expect.objectContaining({ hand: 'left', pitch: 36, atBeatOffset: 1 }));
+  });
+
+  it('lets go of two when one is not enough, lowest first, and keeps the one nearest the note it takes', () => {
+    // A1 C2 G2 E3 (33, 36, 43, 52) with F#3: letting go of A1 alone still leaves C2 too far (36 to 54 is 18
+    // semitones), so A1 and C2 go; G2 and E3 stay.
+    const { moves } = run(18, under([33, 36, 43, 52]));
+    expect(releases(moves)).toEqual([33, 36]);
+  });
+
+  it('with two choices of the same size, lets go of the lower one', () => {
+    // The left hand holds E2 (40) and G#4 (68) and takes F#3 (54), under a held D6. Either one alone leaves a
+    // ninth (14 semitones), which fits at 20.1 cm. The bass is what the pedal carries best, so E2 goes.
+    const moments = [
+      moment(1, 0, chord('right', [86], 4), chord('left', [40, 68], 4)),
+      moment(1, 1, chord('right', [54], 1), null),
+    ];
+    const { moves } = run(20.1, moments);
+    expect(releases(moves)).toEqual([40]);
+  });
+
+  it('a released note keeps its full length, and the other held notes are still under the left hand', () => {
+    const { result } = run(18, under([36, 43, 52]));
+    const sounding = resolveMoments(result);
+    expect(sounding[0]!.left!.notes.map(n => n.durationBeats)).toEqual([4, 4, 4]);
+    const fingers = heldWithFingers(writtenMoments(result));
+    expect([...fingers[1]!.left].sort((a, b) => a - b)).toEqual([43, 52]);
+  });
+
+  it('the left hand still must start nothing then: with a note of its own at that moment the chord is left as written', () => {
+    const moments = [
+      moment(1, 0, chord('right', [74], 4), chord('left', [43], 4)),
+      moment(1, 1, chord('right', [54], 1), chord('left', [45], 1)),
+    ];
+    expect(run(18, moments).moves).toEqual([]);
+  });
+});
+
 describe('regression — an octave shift stays below the melody and above the bass', () => {
   // C minor prelude bar 3 beat 3: shifting Ab3 up to Ab4 would put it above the melody G4.
   it('does not move an inner note above the right-hand melody', () => {
@@ -510,8 +622,15 @@ describe('Teacher rules — properties over random scores', () => {
             const handed = (c?.moves ?? []).filter(mv => mv.kind === 'hand-off');
             if (handed.length === 0) return true;
             const other = hand === 'right' ? 'left' : 'right';
-            if (moments[i]![other] || heldBefore(played, i, other).length > 0) return false;
+            if (moments[i]![other]) return false;
             const notes = handed.map(mv => c!.original.notes.find(n => n.pitch === mv.pitch)!);
+            // The other hand holds nothing, unless the notes are taken from under a held melody: it then keeps
+            // the notes it did not need to let go of, and reaches the notes it takes together with them.
+            const keptByOther = heldBefore(played, i, other);
+            if (keptByOther.length > 0) {
+              if (!handed.every(mv => mv.kind === 'hand-off' && mv.underHeld !== undefined)) return false;
+              if (!chordFits(chord(other, [...notes.map(n => n.pitch), ...keptByOther]), reach, CONVENTIONAL)) return false;
+            }
             // Every later onset of the receiving hand while a handed note still sounds.
             return moments.every((later, j) => {
               if (j <= i || !later[other]) return true;
@@ -596,7 +715,9 @@ describe('Teacher rules — properties over random scores', () => {
             const other = hand === 'right' ? 'left' : 'right';
             const otherPitches = [...pitchesOf(moments[i]![other]), ...heldBefore(played, i, other)];
             const orig = pitchesOf(c.original);
-            const melodyOrBass = hand === 'right' ? Math.max(...orig) : Math.min(...orig);
+            // The right hand's melody is also the note it holds above the chord, when there is one.
+            const heldAbove = hand === 'right' ? heldBefore(played, i, 'right') : [];
+            const melodyOrBass = hand === 'right' ? Math.max(...orig, ...heldAbove) : Math.min(...orig);
             return c.moves.every(mv => {
               if (mv.kind !== 'octave-shift') return true;
               const to = mv.pitch + mv.semitones;

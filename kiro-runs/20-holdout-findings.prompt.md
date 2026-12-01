@@ -1,0 +1,8 @@
+The holdout check in run 19 (docs/review/holdout-review.md) found two faults in the moves added for the teacher rules. Both are general faults of those moves, not features of the holdout pieces, so fix them in general:
+
+1. When the right hand keeps a held melody note, the octave-shift and omit search still protects notes up to the struck top note instead of up to the held melody, so an inner note gets left out where a teacher would move it or keep it (Scriabin 1029 bars 22, 36, 37).
+2. When the left hand takes the notes under the melody, it lets go of all the notes it holds, even when letting go of fewer would be enough (Scriabin 1029 bar 8, Joplin 441 bars 50 and 66). It should let go of as few as it needs, starting with those a teacher would let go first.
+
+Add tests for both from small examples you write yourself (do not copy the holdout bars into the tests), keep every property, and check that the five samples' review still passes: regenerate the report and run the voicing-reviewer on it (save the round as the next docs/review/voicing-review-round-N.md and as voicing-review.md). Then measure the holdout again with the same 20 pieces and spans, keeping the run-19 files as holdout-report-run19.md and holdout-review-run19.md, and put a short note at the top of holdout-report.md that says which two faults the previous measurement found and were fixed before this one. Update tasks.md, design.md and the steering file if the moves change.
+
+Run the full suite, `npm run test:long` (update docs/review/long-property-run.md) and `npm run build`. Do not start a dev server or a browser. Commit nothing. Report what changed, the review result, the new holdout numbers next to run 18's and run 19's, and anything left.

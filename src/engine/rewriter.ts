@@ -19,8 +19,8 @@
  *   neither is the right hand's melody (its highest note at that moment,
  *   struck or held): a teacher never hangs the tune on the pedal. When only
  *   the melody's release would help, the left hand takes the notes struck
- *   under it instead (`handOffUnderHeld`), letting go of its own held notes
- *   for the pedal if it must.
+ *   under it instead (`handOffUnderHeld`), letting go of as few of its own
+ *   held notes for the pedal as it needs, the lowest first.
  * - A note is handed off only to a hand that is free at that moment: it
  *   starts no note there and holds none from earlier.
  * - A doubled note is dropped only when another copy of it still sounds at
@@ -34,7 +34,9 @@
  *   when nothing of that hand still sounds in the sixteenth before the beat;
  *   otherwise the chord is rolled.
  * - An octave shift never takes a note past the other hand, nor past its own
- *   hand's melody or bass.
+ *   hand's melody or bass. The right hand's melody is the note it holds above
+ *   everything the chord strikes, when there is one, so an inner note may go
+ *   up past the highest struck note, as far as that held melody.
  * - The third and seventh are those of the harmony at that moment, both hands
  *   and held notes included, not of one hand's notes alone.
  *
@@ -515,10 +517,16 @@ function dropThenRelease(chord: Chord, s: Situation): { chord: Chord; moves: Rew
  * that it cannot reach with the melody held. Letting go of the melody to the
  * pedal is not what a teacher writes (the tune would hang on the pedal), so
  * the left hand plays the struck notes instead, from the lowest up, as few as
- * it takes. The left hand must start nothing at this moment. If it holds
- * notes with its fingers, it lets go of them for the pedal as it takes the
- * notes (it must have struck them itself), so it is free then. It must reach
- * the notes it takes, and still reach what it plays while it holds them.
+ * it takes. The left hand must start nothing at this moment, and must reach
+ * the notes it takes together with the notes it keeps holding, and still
+ * reach what it plays while it holds them.
+ *
+ * The left hand lets go of as few of the notes it holds as it needs, for the
+ * pedal (it must have struck them itself). A teacher lets go of the lowest
+ * first: the bass is what the pedal carries best, and the fingers stay on
+ * the notes nearest the ones they take. Among sets of the same size the one
+ * with the lowest notes is taken. When the notes it takes fit beside
+ * everything it holds, it lets go of nothing.
  *
  * This is how Brahms's Op. 118 No. 2 is played: the inner voice's D4 A3 F#3
  * under the right hand's half-note D5 is printed on the bass staff, and the
@@ -531,7 +539,8 @@ function handOffUnderHeld(
   const melody = heldMelody(chord, s);
   if (melody === null) return null;
   if (s.opposite && s.opposite.notes.length > 0) return null;
-  const otherReleasable = s.context.otherReleasable ?? [];
+  // Notes the left hand holds that it did not strike cannot be let go of: it must be free of them.
+  const otherReleasable = [...(s.context.otherReleasable ?? [])].sort((a, b) => a.pitch - b.pitch);
   const stillHeld = [...s.context.otherHeld];
   for (const r of otherReleasable) {
     const k = stillHeld.indexOf(r.pitch);
@@ -547,17 +556,7 @@ function handOffUnderHeld(
     if (current.notes.length === 0) return null;
     const pitch = Math.min(...chordPitches(current));
     const idx = indexOfPitch(current, pitch);
-    const note = current.notes[idx]!;
-    const receiving: Chord = { hand: toHand, beatOffset: chord.beatOffset, notes: [...received, note] };
-    if (!chordFits(receiving, s.oppositeReach, s.keyboard)) return null;
-    const laterFits = s.context.otherLater.every(later => {
-      const held = receiving.notes.filter(n => fingerBeats(n) > later.after + BEAT_EPSILON).map(n => n.pitch);
-      if (held.length === 0) return true;
-      const pitches = [...held, ...later.pitches];
-      return chordFits({ hand: toHand, beatOffset: 0, notes: pitches.map(p => ({ pitch: p, durationBeats: 0 })) }, s.oppositeReach, s.keyboard);
-    });
-    if (!laterFits) return null;
-    received.push({ ...note });
+    received.push({ ...current.notes[idx]! });
     current = withoutIndex(current, idx);
     moves.push({
       kind: 'hand-off',
@@ -567,7 +566,35 @@ function handOffUnderHeld(
       reason: `Moved to ${toHand} hand, so the right hand keeps holding the melody`,
     });
   }
-  for (const r of otherReleasable) {
+
+  // While the left hand holds a taken note, it must still reach what it plays next.
+  const laterFits = s.context.otherLater.every(later => {
+    const held = received.filter(n => fingerBeats(n) > later.after + BEAT_EPSILON).map(n => n.pitch);
+    if (held.length === 0) return true;
+    return assessChord([...held, ...later.pitches], s.oppositeReach, s.keyboard) !== 'unreachable';
+  });
+  if (!laterFits) return null;
+
+  // The fewest held notes to let go of, the lowest first: combinations in order of size, then lowest notes first.
+  const taken = received.map(n => n.pitch);
+  const n = otherReleasable.length;
+  const combos: number[][] = [];
+  const build = (from: number, size: number, picked: number[]) => {
+    if (picked.length === size) {
+      combos.push([...picked]);
+      return;
+    }
+    for (let k = from; k < n; k++) build(k + 1, size, [...picked, k]);
+  };
+  for (let size = 0; size <= n; size++) build(0, size, []);
+  const letGo = combos.find(combo => {
+    const kept = otherReleasable.filter((_, k) => !combo.includes(k)).map(r => r.pitch);
+    return assessChord([...taken, ...kept], s.oppositeReach, s.keyboard) !== 'unreachable';
+  });
+  if (!letGo) return null;
+
+  for (const k of letGo) {
+    const r = otherReleasable[k]!;
     moves.push({
       kind: 'release-held',
       hand: toHand,
@@ -606,6 +633,10 @@ type Choice = { kind: 'keep' } | { kind: 'shift'; semitones: number } | { kind: 
  */
 function shiftOrOmit(chord: Chord, s: Situation): { chord: Chord; moves: RewriteMove[] } | null {
   const keep = protectedPitch(chord);
+  // The outer voice a shifted note stays inside: the melody (right hand) or bass (left hand). When the right
+  // hand holds a melody note above everything the chord strikes, that held note is the melody: an inner note
+  // may be moved up past the highest struck note, as far as the held melody and no further.
+  const limit = heldMelody(chord, s) ?? keep;
   // The melody or bass never moves. If it is already too far from a held note, no change to the others helps.
   if (keep !== null && !fits({ ...chord, notes: [{ pitch: keep, durationBeats: 0 }] }, s)) return null;
   const sounding = soundingPitches(chord, s);
@@ -640,7 +671,7 @@ function shiftOrOmit(chord: Chord, s: Situation): { chord: Chord; moves: Rewrite
       if (to < LOWEST_KEY || to > HIGHEST_KEY || original.has(to) || crossesOtherHand(to, s)) continue;
       if (alreadySounding.has(to) || struckWhileHeld(to, duration)) continue;
       // Stay inside the hand's own outer voices: below the melody, above the bass.
-      if (keep !== null && (s.hand === 'right' ? to >= keep : to <= keep)) continue;
+      if (limit !== null && (s.hand === 'right' ? to >= limit : to <= limit)) continue;
       options.push({ kind: 'shift', semitones });
     }
     if (isOmittable(pitch, chord, sounding) || doubledElsewhere(chord, idx, s)) options.push({ kind: 'remove' });

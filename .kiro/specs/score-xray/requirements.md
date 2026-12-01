@@ -364,7 +364,10 @@ editing notation.
       octave and leaving notes out, preferring the fewest pitch classes lost,
       then the fewest notes left out, then the fewest notes shifted. The
       melody (highest right-hand note) and the bass (lowest left-hand note)
-      never move, the third and seventh of the harmony at that moment are never
+      never move, a shifted note stays below the melody (when the right hand
+      holds a note above everything it strikes, that held note is the melody,
+      and an inner note may go up past the highest struck note as far as it),
+      the third and seventh of the harmony at that moment are never
       omitted, no shift takes a note past the other hand, and no shift lands
       on a key struck again while the note is held unless the same hand
       strikes it again with a note lasting to where the shifted note would
@@ -813,11 +816,13 @@ changes are ones my teacher would write into my copy.
    as few as needed, to the left hand (a `hand-off` with `underHeld`, "The
    left hand takes A3, so the right hand can keep holding D5, the melody."),
    provided the left hand starts no note at that moment, can reach the notes
-   and still reach what it plays while it holds them. WHEN the left hand holds
-   notes it struck itself, it SHALL let go of them for the pedal as it takes
-   the notes (a `release-held` with `hand: 'left'`, recorded on the right-hand
-   chord, so undoing that chord undoes both). Otherwise the chord SHALL be
-   left as written.
+   together with the notes it keeps holding, and still reach what it plays
+   while it holds them. WHEN the left hand holds notes it struck itself that
+   are in the way, it SHALL let go of as few of them as it needs for the pedal,
+   the lowest first, as it takes the notes (a `release-held` with
+   `hand: 'left'`, recorded on the right-hand chord, so undoing that chord
+   undoes both), and of none when the notes it takes fit beside everything it
+   holds. Otherwise the chord SHALL be left as written.
 3. THE RewriteEngine SHALL take a lowest note early (a `roll` with
    `bassFirst`) only when every note the same hand played before has stopped
    sounding a sixteenth (`EARLY_BASS_BEATS`) before the beat; otherwise the
