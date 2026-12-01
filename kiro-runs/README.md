@@ -30,4 +30,4 @@ The stream-json logs themselves (`NN-name.jsonl`, with `NN-name.err`) are not co
 | 16b | claude-sonnet-5.5 | Resume run 16 and fix the Property 10 failure it left | 58.9 |
 | 17 | claude-opus-5.5 | Screen fixes (panel heading, one summary, save controls in sight, Open by the title, span line, score scrolling, ♭ and ♯), docs in line with the app, this table, new screenshots | 15.2 (retry; the first attempt's log was overwritten) |
 | 18 | claude-sonnet-5.5 | Voicing-reviewer permissions (why the shell was blocked), a prompt in line with the engine, review rounds 6 and 7 and the fixes they led to (staccato marks, drop then release), and a holdout check on 20 Mutopia pieces | 118.6 |
-
+| 19 | claude-opus-5.5 | Make the two teacher rules permanent (no melody released to the pedal, no lowest note early onto the previous chord), change the engine to follow them, review rounds 8 and 9, and the holdout measurement again | (not written yet: the result file is copied from the log after the run) |

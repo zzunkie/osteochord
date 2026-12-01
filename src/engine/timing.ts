@@ -24,6 +24,13 @@ export function fingerBeats(note: Pick<Note, 'durationBeats' | 'staccato'>): num
 /** Tempo used when the score does not say one. */
 export const DEFAULT_BPM = 80;
 
+/**
+ * How far before the beat the lowest note of an early-bass chord is played: a
+ * sixteenth note. The rewrite takes a lowest note early only when the same
+ * hand has nothing sounding in that sixteenth; playback plays it there.
+ */
+export const EARLY_BASS_BEATS = 0.25;
+
 /** Bar length in quarter notes assumed when a score gives no timing (4/4). */
 export const DEFAULT_BAR_BEATS = 4;
 

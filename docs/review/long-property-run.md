@@ -59,3 +59,29 @@ Properties in other folders (`src/score`, `src/components`, `src/audio`, `src/vi
 
 The engine had changed since the first run: a staccato note counts as held for half its length, and a doubled note that a held note was hiding is dropped before the held note is released (`dropThenRelease`). A first attempt at keeping the right hand's melody out of the pedal (and handing the notes under it to the left hand) was dropped because it made Properties 2 and 7 fail on scores with a held top note; the melody is still released to the pedal where a held top note is in the way (see `docs/review/voicing-review-round-7-first-prompt.md`).
 
+
+## Third run, after the teacher rules (run 19)
+
+| | |
+|---|---|
+| Command | `npm run test:long` |
+| Date | 2026-12-01, 21:59 KST (took 44.6 s; 132 s of test time across workers) |
+| Runs per property | 30,000 |
+| Properties run at that count | 54 (`fc.assert` calls with `numRuns: runs(...)`): the 52 before, and two new ones in `teacherRules.test.ts` |
+| Property runs in total | 1,620,000 |
+| Test files | 10 passed of 10 |
+| Tests | 191 passed of 191 |
+| Result | **Pass** |
+
+The engine now follows the two teacher rules (Requirement 28): no `release-held` move lets go of the right hand's melody, and a lowest note is taken early only when nothing of that hand sounds in the sixteenth before the beat. When only the melody's release would help, the left hand takes the notes struck under it (`handOffUnderHeld`). The two new properties check the rules on random scores.
+
+Two properties could not hold as stated any more. They were narrowed, not dropped, and each counterexample is also an example test:
+
+- **Property 2, melody preservation, score form** (`rewriter.test.ts`). It said: the highest note the right hand strikes at each moment is still played by the right hand. Counterexample (Brahms Op. 118 No. 2, bar 1, 18.0 cm): the right hand holds F#4 D5 from beat 1 and strikes A3 on beat 2; A3-D5 is an eleventh. Before, the engine let go of D5 to the pedal; now the left hand, free, plays A3, and the right hand strikes nothing on beat 2. What holds and is tested: the highest note the right hand strikes is still played by the right hand, unless the right hand still holds a higher note with its fingers there (in the rewrite as written). That higher note is the melody, and it stays under the finger. The fast-check run found the same pattern on a random score: R.H. C3 half note and C#4 sixteenth on beat 2.5 (C3 shifted up to C4), C3 sixteenth on beat 3.5, at 14 cm.
+- **Held-notes monotonicity** (`heldNotes.test.ts`). It said: a larger span never leaves more chords too wide than a smaller span, not counting rolled chords. Counterexample (14.0 and 17.9 cm): R.H. G3 half note on beat 1; G3 eighth and G#5 half note on beat 1.5; G#4 and G3 eighths on beat 2. On beat 2, at 14.0 cm, G3-G#4 is too wide by itself and the chord is rolled, which the count leaves out. At 17.9 cm the struck notes fit, but the hand still holds G3 and the melody G#5, nothing may let go of G#5, and the left hand gets nothing to take because the held G3 is just as low: the chord is left too wide. What holds and is tested: the same count, also leaving out right-hand chords whose struck notes fit by themselves under a held melody. A first try that left out only chords that would fit without the melody failed at 20,000 runs (a held inner note shifted above the old top note, so two held notes were in the way), which is why the exclusion is the wider one.
+
+The release-minimality property in `heldNotes.test.ts` now also covers the other hand's release: when the left hand lets go of its notes to take one from under the melody, it holds nothing with its fingers afterwards and the notes it takes fit.
+
+`src/engine/teacherRules.test.ts` has the drop-double property that found one more case on the way: both hands dropped their copy of F#, because a right-hand chord that fits by itself was taken as certain to stay, though the held melody kept it out of reach. `oppositeKeeps` now counts the other hand's chord as kept only when it fits together with the notes that hand holds.
+
+The note at the end of the second run, that the melody is still released to the pedal, no longer applies.

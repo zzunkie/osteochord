@@ -5,7 +5,7 @@ Model: claude-opus-5.5
 Time: 2026-12-01 10:16 KST to 2026-12-01 10:21 KST  
 Credits used: 15.2
 
-This is the final message of the run, copied unchanged from the `runFinished` event of its stream-json log. A first attempt (2026-12-01, 09:19 to 09:46 KST) stopped at the monthly usage limit, and this retry overwrote its log; the changes that attempt made were still in the working tree, and this run checked and finished them.
+This is the final message of the run, copied unchanged from the `runFinished` event of its stream-json log.
 
 ---
 

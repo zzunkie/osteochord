@@ -807,6 +807,67 @@ score and the skeleton hand in the middle, problems and changes on the right.
     got a shorter score area and hand panel and one row of playback buttons.
   - _Requirements: 27.1–27.7_
 
+- [x] 41. Make the two teacher rules permanent (run 19)
+  - The voicing-reviewer's prompt (`.kiro/agents/voicing-reviewer.json`), the
+    engine steering file (`.kiro/steering/music-engine.md`, "Teacher rules")
+    and Requirement 28 state both rules: a melody note is never let go to the
+    pedal, and a lowest note is never taken early while the same hand's
+    previous chord still sounds.
+  - _Requirements: 28.4_
+
+- [x] 42. Never release the right hand's melody; hand the notes under it to the left hand (run 19)
+  - `releaseHeld` and `dropThenRelease` skip the right hand's held melody
+    (`heldMelody`, `releasableNow` in `src/engine/rewriter.ts`).
+  - New fallback `handOffUnderHeld`: the struck notes under the held melody go
+    to the left hand, from the lowest up, when it starts nothing then; it lets
+    go of its own held notes for the pedal (`release-held` with `hand`).
+  - `writtenMoments`, `assessRewrite`, `summarizeRewrite` (melody kept when
+    the right hand still holds a higher note), the MusicXML export (pedal mark
+    where the right-hand chord was struck, even when it handed all its notes
+    off), the change report and the move sentences follow the releasing hand.
+  - `oppositeKeeps` counts the other hand's chord as kept only when it fits
+    with the notes that hand holds (a drop-double property failure showed both
+    hands dropping their copy).
+  - Brahms Op. 118 No. 2 bars 1, 5, 9, 13: the left hand plays D4 A3 F#3 (the
+    `\m` notes on the bass staff) and D5 stays under the finger.
+  - _Requirements: 9.10, 23.3, 28.1, 28.2_
+
+- [x] 43. No lowest note early onto the previous chord (run 19)
+  - `bassFirst` is used only when every note the hand played before has
+    stopped a sixteenth (`EARLY_BASS_BEATS`, now in `timing.ts`) before the
+    beat (`soundsUntil` in the context); otherwise the chord is rolled.
+  - Round 8 rejected the resulting five-note roll in Chopin Op. 28 No. 20 bar 2
+    beat 3; an octave shift may now land on a key the same hand strikes again
+    while the note is held, when that later note lasts to where the shifted
+    note would end (Db3 -> Db4, with the melody's Db4 on beat 3.75).
+  - _Requirements: 9.10, 28.3_
+
+- [x] 44. Properties for the rules, and the two that had to be narrowed (run 19)
+  - New properties in `src/engine/teacherRules.test.ts`: no released
+    right-hand note is the right hand's highest note at that moment; a lowest
+    note is taken early only when nothing of that hand sounds in the sixteenth
+    before the beat. Examples for the Brahms and Chopin passages.
+  - Property 2 (score form) and the held-notes monotonicity property no
+    longer hold as stated; design.md and `docs/review/long-property-run.md`
+    give the counterexamples and the narrower properties now tested
+    (Requirements 14.4, 17.4).
+  - `npm run test:long` passes at 30,000 runs.
+  - _Requirements: 14.4, 17.4, 26.2, 28.5_
+
+- [x] 45. Review rounds 8 and 9 with the full prompt (run 19)
+  - Round 8 rejected 2 rows (the Chopin bar 2 beat 3 roll at 15.0 and 18.0 cm),
+    round 9 none. Saved as `docs/review/voicing-review-round-8.md`,
+    `-round-9.md` and `voicing-review.md`; round 7, the previous
+    `voicing-review.md`, is kept as `voicing-review-round-7.md`.
+  - _Requirements: 28.4_
+
+- [x] 46. Holdout measurement with the changed engine (run 19)
+  - Same 20 pieces and spans, nothing tuned to them. The run-18 files are kept
+    as `docs/review/holdout-report-run18.md` and `holdout-review-run18.md`.
+  - The change report lists the chords still too wide after the rewrite
+    (left as written), which the melody rule now produces in the holdout.
+  - _Requirements: 28.1–28.3_
+
 ---
 
 ## Notes
@@ -848,7 +909,10 @@ score and the skeleton hand in the middle, problems and changes on the right.
     { "id": 16, "tasks": ["31"] },
     { "id": 17, "tasks": ["33", "34", "35", "36", "37.1", "37.2", "38"] },
     { "id": 18, "tasks": ["39"] },
-    { "id": 19, "tasks": ["40"] }
+    { "id": 19, "tasks": ["40"] },
+    { "id": 20, "tasks": ["41", "42", "43"] },
+    { "id": 21, "tasks": ["44", "45"] },
+    { "id": 22, "tasks": ["46"] }
   ]
 }
 ```

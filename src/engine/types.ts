@@ -66,7 +66,12 @@ export type HandReach = {
 
 /** Specific rewrite operations the engine may apply to a chord. */
 export type RewriteMove =
-  | { kind: 'hand-off'; pitch: MidiPitch; toHand: Hand; reason: string }
+  /**
+   * Move the note to the other hand. With `underHeld`, the note is struck
+   * while this hand holds `underHeld` above it, the melody, which a teacher
+   * never lets go of to the pedal; the other hand plays the note instead.
+   */
+  | { kind: 'hand-off'; pitch: MidiPitch; toHand: Hand; reason: string; underHeld?: MidiPitch }
   | { kind: 'drop-double'; pitch: MidiPitch; reason: string }
   /**
    * Arpeggiate. With `bassFirst`, only that lowest note is taken just before
@@ -81,9 +86,15 @@ export type RewriteMove =
    * go of the held note as this chord is struck and the sustain pedal keeps it
    * sounding. The chord that struck the held note keeps its note as it sounds;
    * it is written shorter, ending `keptBeats` after it began.
+   *
+   * `hand` is set when the hand that lets go is not the hand of the chord
+   * that records the move: the other hand lets go of its held notes to take
+   * a note this chord hands to it (a hand-off with `underHeld`).
    */
   | {
       kind: 'release-held';
+      /** The hand that lets go, when it is the other hand. */
+      hand?: Hand;
       /** The held note, as it is in the rewrite (after any octave shift). */
       pitch: MidiPitch;
       /** Where the held note was struck. */

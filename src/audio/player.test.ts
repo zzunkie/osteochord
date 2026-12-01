@@ -147,7 +147,7 @@ describe('schedulePlayback of a rewrite', () => {
     expect(schedulePlayback(played, timing, result).beats).toEqual(schedulePlayback(played, timing).beats);
   });
 
-  it('plays an early lowest note a sixteenth before the beat, and not before the hand\'s previous chord', () => {
+  it('plays an early lowest note a sixteenth before the beat; a chord whose hand still sounds just before the beat is rolled instead', () => {
     const score: Moment[] = [
       { bar: 1, beatOffset: 0, right: chord('right', 0, [84], 1), left: chord('left', 0, [29], 1) },
       { bar: 1, beatOffset: 2, right: chord('right', 2, [56, 60, 67], 1), left: chord('left', 2, [29, 41], 1) },
@@ -160,14 +160,18 @@ describe('schedulePlayback of a rewrite', () => {
     const bass = s.notes.find(n => n.pitch === 56)!;
     expect(bass.beat + bass.durationBeats).toBe(3);
 
-    // A previous chord only 0.1 beat before: the note starts at that chord, not before it.
+    // A previous chord only 0.1 beat before, still sounding up to the beat: the lowest note is not taken
+    // early onto it (a teacher's rule), so the chord is rolled on the beat from its lowest note.
     const close: Moment[] = [
       { bar: 1, beatOffset: 1.9, right: chord('right', 1.9, [84], 0.1), left: null },
       { bar: 1, beatOffset: 2, right: chord('right', 2, [56, 60, 67], 1), left: chord('left', 2, [29, 41], 1) },
     ];
     const second = rewriteOf(close);
-    const early = schedulePlayback(second.played, timing, second.result).notes.find(n => n.pitch === 56)!;
-    expect(early.beat).toBeCloseTo(1.9, 9);
+    expect(second.result.moments[1]!.right!.moves).toEqual([expect.objectContaining({ kind: 'roll' })]);
+    expect(second.result.moments[1]!.right!.moves[0]).not.toHaveProperty('bassFirst');
+    const notes = schedulePlayback(second.played, timing, second.result).notes.filter(n => n.hand === 'right' && n.beat >= 1.95);
+    expect(notes.map(n => n.pitch)).toEqual([56, 60, 67]);
+    expect(notes[0]!.beat).toBeCloseTo(2, 9);
   });
 
   it('keeps a pitch let go of for the pedal sounding for its full length', () => {

@@ -85,6 +85,25 @@ describe('summarizeRewrite', () => {
     expect(summary.bassKept).toBe(true);
   });
 
+  it('counts the melody as kept when notes under the held melody go to the left hand (Brahms Op. 118 No. 2, bar 1)', () => {
+    const long = (hand: Hand, pitches: number[], beatOffset: number, durationBeats: number): Chord =>
+      ({ hand, beatOffset, notes: pitches.map(pitch => ({ pitch, durationBeats })) });
+    const brahms: Moment[] = [
+      { bar: 1, beatOffset: 0, right: long('right', [66, 74], 0, 2), left: long('left', [33], 0, 1) },
+      { bar: 1, beatOffset: 0.5, right: long('right', [62], 0.5, 0.5), left: null },
+      { bar: 1, beatOffset: 1, right: long('right', [57], 1, 0.5), left: null },
+    ];
+    const reach = reachOf(15);
+    const result = rewriteScore(brahms, reach.right, reach.left, 'conventional');
+    expect(resolveMoments(result)[1]!.right).toBeNull();
+    const summary = summarizeRewrite(brahms, result);
+    expect(summary.melodyKept).toBe(true);
+    expect(summary.bassKept).toBe(true);
+    // The left hand's chord at beat 1.5 says it let go of A1 for the pedal.
+    const atHalf = assessRewrite(result, reach, 'conventional').find(c => c.id === chordId(1, 0.5, 'left'))!;
+    expect(atHalf.released?.map(m => m.kind === 'release-held' && m.pitch)).toEqual([33]);
+  });
+
   it('reports nothing changed for a score that fits', () => {
     const reach = reachOf(28);
     const summary = summarizeRewrite(score, rewriteScore(score, reach.right, reach.left));

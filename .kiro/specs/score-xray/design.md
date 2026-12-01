@@ -202,7 +202,8 @@ this order and the rewrite of a chord stops as soon as it fits (Requirement 9):
    the chord, the doubled notes are dropped as if the held notes were gone and
    the fewest held notes are then released (`dropThenRelease` in
    `src/engine/rewriter.ts`). A note the hand received from the other hand is
-   never released (Requirement 23.3).
+   never released (Requirement 23.3), and neither is the right hand's melody,
+   its highest note at that moment, struck or held (Requirement 28.1).
 3. **Drop doubled octave** (`drop-double`). An outer note is removed when
    another copy of its pitch class still sounds at that moment (in this chord or
    the other hand's chord there) and removing it narrows the grip. The melody
@@ -216,20 +217,37 @@ this order and the rewrite of a chord stops as soon as it fits (Requirement 9):
    fewest pitch classes lost, then the fewest notes left out, then the fewest
    notes shifted. The melody (highest right-hand note) and bass (lowest
    left-hand note) never move. A shifted note stays on the keyboard, below the
-   melody or above the bass, does not land on a pitch already sounding, and
-   does not cross the other hand. The third and seventh of the harmony at that
+   melody or above the bass, does not land on a pitch already sounding, does
+   not cross the other hand, and does not land on a key struck again while it
+   is held, unless the same hand strikes that key again with a note that lasts
+   to where the shifted note would end (the two then join into one sound; run
+   19, from review round 8). The third and seventh of the harmony at that
    moment (both hands and held notes) are never left out. A removed note whose
    pitch class still sounds is recorded as `drop-double`, otherwise as `omit`.
 
 When nothing above fits:
 
 - If the struck notes fit by themselves (only held notes are in the way), the
-  release is tried again after the narrowing moves; if it still does not help,
-  the chord is left as it is.
+  release is tried again after the narrowing moves. If the only release that
+  would help lets go of the right hand's held melody, **hand off from under the
+  melody** (`handOffUnderHeld`, a `hand-off` with `underHeld`): the struck
+  notes go to the left hand, from the lowest up and as few as it takes, when
+  the left hand starts nothing at that moment and can reach them and what it
+  plays while it holds them. When the left hand holds notes it struck itself,
+  it lets go of them for the pedal as it takes the notes (a `release-held` with
+  `hand: 'left'`, recorded on the right-hand chord, so one undo takes back
+  both). The right-hand chord may then strike nothing. If that does not help
+  either, the chord is left as it is (Requirement 28.2). This is the Brahms
+  Op. 118 No. 2 inner voice: D4 A3 F#3 under the half-note D5, printed on the
+  bass staff, played by the left hand over its pedalled bass.
 - Otherwise **lowest note early** (a `roll` move with `bassFirst`): the lowest
   note is taken just before the beat and held with the pedal, and the rest
   sounds together on the beat. Used when the chord without its lowest note fits,
-  after dropping doubled octaves from it if needed.
+  after dropping doubled octaves from it if needed, and only when every note the
+  same hand played before has stopped a sixteenth (`EARLY_BASS_BEATS`) before
+  the beat (`soundsUntil` in the context; Requirement 28.3). The Chopin
+  Op. 28 No. 20 quarter chords of bars 2 and 3 are legato into the beat, so
+  they are rolled instead.
 - Otherwise the chord is rolled anyway, keeping every note.
 
 `rewriteChord(chord, reach, opposite, oppositeReach, keyboard, context)` rewrites
@@ -370,7 +388,10 @@ the moves:
   keeps its voice in time; a tied note is cut along its whole tie; a note that
   shares its chord with other notes moves to a voice of its own to be
   shortened. A pedal-down mark goes just before the chord that is struck, and a
-  pedal-up mark where the released note used to end (Requirement 23.4).
+  pedal-up mark where the released note used to end (Requirement 23.4). A
+  release with `hand` shortens that hand's note; the pedal-down mark goes where
+  the right-hand chord that records it was struck, even when that chord handed
+  all its notes to the left hand.
 
 A tied note is edited along its whole tie. Each rewritten chord gets one
 `<direction><words>` before it with the `moveLabel` of each move, spelled for the
@@ -686,13 +707,15 @@ type ReachStatus = 'comfortable' | 'strain' | 'unreachable';
 type HandReach = { justReachableCm: number; comfortableCm: number };  // both the user's span
 
 type RewriteMove =
-  | { kind: 'hand-off'; pitch: MidiPitch; toHand: Hand; reason: string }
+  | { kind: 'hand-off'; pitch: MidiPitch; toHand: Hand; reason: string;
+      underHeld?: MidiPitch }   // the held right-hand melody the note was struck under
   | { kind: 'drop-double'; pitch: MidiPitch; reason: string }
   | { kind: 'roll'; reason: string; bassFirst?: MidiPitch }   // bassFirst: lowest note early
   | { kind: 'octave-shift'; pitch: MidiPitch; semitones: number; reason: string }
   | { kind: 'omit'; pitch: MidiPitch; reason: string }
   | {
       kind: 'release-held';
+      hand?: Hand;               // the hand that lets go, when it is the other hand
       pitch: MidiPitch;          // the held note, after any octave shift
       fromBar: number;           // where it was struck
       fromBeatOffset: number;
@@ -764,10 +787,30 @@ is too wide to hold except one the rewrite rolls.
 
 *For any* right-hand chord, its highest note is kept when it fits alone. *For
 any* score, the original highest right-hand note at each moment is still played
-by the right hand.
+by the right hand, **unless the right hand still holds a higher note with its
+fingers at that moment** (in the rewrite as written), which is then the melody
+and stays under the finger.
 
-**Tested in:** `src/engine/rewriter.test.ts`.
-**Validates: Requirements 14.1, 14.3**
+The score-level form without the "unless" held until run 19 and no longer
+holds, on purpose. A teacher never lets go of a held melody to the pedal
+(Requirement 28.1), so when the right hand cannot reach the notes it strikes
+under its held melody, the left hand plays them (Requirement 28.2), and the
+right hand strikes nothing at that moment.
+
+Counterexample to the old form (Brahms Op. 118 No. 2, bar 1, 18.0 cm,
+conventional keyboard): the right hand holds F#4 D5 (half notes from beat 1)
+and strikes A3 on beat 2; the left hand struck A1 on beat 1 for a quarter and
+is free. A3 to D5 is an eleventh. Before run 19 the engine let go of D5 to the
+pedal and the right hand played A3; now the left hand plays A3 and the right
+hand keeps D5. The highest note the right hand strikes on beat 2, A3, is not
+played by the right hand, but the melody D5 is. A random case the property test
+found: R.H. C3 half note and C#4 sixteenth on beat 2.5 (C3 is shifted up to C4),
+then C3 sixteenth on beat 3.5, at 14 cm; the left hand takes C3 under the held
+C4.
+
+**Tested in:** `src/engine/rewriter.test.ts` (the narrower property and the
+Brahms case as an example).
+**Validates: Requirements 14.1, 14.3, 14.4**
 
 ### Property 3: Bass preservation
 
@@ -817,7 +860,24 @@ and `comfortableCm` never decrease as the span grows, on every keyboard.
 
 **Tested in:** `src/engine/rewriter.test.ts`, `src/reach/reachModel.test.ts`.
 Scores with held notes are covered by the held-notes monotonicity property below.
-**Validates: Requirements 17.1, 17.2, 17.3**
+**Validates: Requirements 17.1, 17.2, 17.3, 17.4**
+
+The held-notes form, "a larger span never leaves more chords too wide than a
+smaller span, not counting rolled chords", was narrowed in run 19. With the
+melody rule (Requirement 28.1), a right-hand chord whose own notes fit but that
+its held melody keeps out of reach is left as written when the left hand cannot
+take the notes under the melody. At a smaller span the same notes can be too
+wide by themselves, and the engine rolls them, which the count leaves out.
+
+Counterexample (14.0 and 17.9 cm, conventional keyboard; kept as an example in
+`src/engine/heldNotes.test.ts`): R.H. G3 half note on beat 1; G3 eighth and
+G#5 half note on beat 1.5; G#4 and G3 eighths on beat 2. On beat 2, at 14.0 cm
+G3-G#4 (a minor ninth) is too wide by itself and the chord is rolled; at
+17.9 cm it fits, but the hand still holds G3 and G#5, and G#5 is the melody, so
+the chord is left too wide. The larger span leaves one more chord too wide.
+What holds, and is tested at 30,000 runs: a larger span never leaves more
+chords too wide, not counting rolled chords and right-hand chords whose struck
+notes fit by themselves under a held melody.
 
 ### Property 8: Idempotence
 
@@ -887,10 +947,10 @@ These have no number but run with the others:
 | Held notes | A chord that releases held notes fits, and would not fit with one of them held again | `src/engine/heldNotes.test.ts` |
 | Held notes | A released note keeps its full length in the sounding score and is written shorter, to where the finger lets go | `src/engine/heldNotes.test.ts` |
 | Held notes | A score where every chord, held notes included, is within reach is returned unchanged | `src/engine/heldNotes.test.ts` |
-| Held notes | A larger span never leaves more chords too wide, held notes included | `src/engine/heldNotes.test.ts` |
+| Held notes | A larger span never leaves more chords too wide, held notes included, not counting rolled chords and right-hand chords whose own notes fit under a held melody (narrowed in run 19, see Property 7) | `src/engine/heldNotes.test.ts` |
 | Performance | Every note is played once and ends where it was written to end; rolled notes start in pitch order one roll step apart; an early lowest note starts at most a sixteenth early and never before the hand's previous chord; chords without a roll start on the beat | `src/engine/performance.test.ts` |
 | Reach model | A shortfall of at most 0.25 cm is strain on every keyboard; every chord has a span at which it is comfortable, and every larger span too; comfortable never exceeds just-reachable; a single note is always comfortable; `formatCm` rounds to the nearest tenth, ties up | `src/reach/reachModel.test.ts` |
-| Teacher rules | Hand-off only to a free hand that can still reach what it plays next; a roll only on a sustained chord or as the last resort; a drop-double note still sounds in another octave; the third and seventh of the harmony at each moment (both hands) still sound; an octave shift stays inside the hand and does not cross the other hand | `src/engine/teacherRules.test.ts` |
+| Teacher rules | No released right-hand note is the right hand's highest note at that moment (the melody); a lowest note is taken early only when nothing of that hand sounds in the sixteenth before the beat; hand-off only to a free hand (free once it has let go of its held notes for the pedal) that can still reach what it plays next; a roll only on a sustained chord or as the last resort; a drop-double note still sounds in another octave; the third and seventh of the harmony at each moment (both hands) still sound; an octave shift stays inside the hand and does not cross the other hand | `src/engine/teacherRules.test.ts` |
 | Undo and statuses | Undoing every change gives back the original score; rolled chords are marked and every other chord is within reach | `src/engine/xray.test.ts` |
 | Hand pose | Distinct fingers in order, thumb first; the view holds every bone and the gap; every coordinate is finite | `src/components/handPose.test.ts` |
 | Player | Every note of every chord is in the schedule, in order of onset | `src/audio/player.test.ts` |
@@ -974,7 +1034,14 @@ the moves and their reasons. Note names in this file are ASCII (Ab2, F#3)
 through `asciiAccidentals`; the screen uses ♭ and ♯ (Requirement 27.7). The
 read-only custom agent `.kiro/agents/voicing-reviewer.json` judges every change
 in the report against the LilyPond sources, as a piano teacher would; its
-reviews are in `docs/review/voicing-review*.md`.
+reviews are in `docs/review/voicing-review*.md`. Its prompt carries the two
+teacher rules (Requirement 28). With them, round 8 (run 19) rejected 2 rows,
+the five-note roll in Chopin Op. 28 No. 20 bar 2 beat 3 at 15.0 and 18.0 cm,
+which led to the octave-shift rule for a key the same hand strikes again and
+sustains; round 9 rejected none (`docs/review/voicing-review.md`). The same
+report generator runs on 20 holdout pieces from MIDI (`--midi`); the latest
+measurement is `docs/review/holdout-report.md` and `holdout-review.md`, the
+run-18 one is kept as `holdout-report-run18.md` and `holdout-review-run18.md`.
 
 ### Browser check with Playwright MCP
 

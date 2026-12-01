@@ -166,6 +166,39 @@ describe('exportMusicXml: release-held', () => {
 // MIDI: rolls, early notes and pedal-held notes as they are played
 // ---------------------------------------------------------------------------
 
+describe('exportMusicXml: a note handed from under the held melody, the left hand letting go of its bass', () => {
+  // Brahms Op. 118 No. 2, bar 1, shortened to 4/4: the right hand holds F#4 D5 for two beats (voice 1) and its inner
+  // voice plays F#4 D4 A3 F#3 in eighths (voice 2); the left hand strikes A1 for a beat (voice 3). At 15 cm D4, A3 and
+  // F#3 go to the left hand, which lets go of A1 for the pedal as it takes D4.
+  const brahms = twoStaves([
+    {
+      right:
+        n('F', 4, 8, { alter: 1, voice: 1 }) + n('D', 5, 8, { voice: 1, chord: true }) + rest(8, 1, 1) +
+        `<backup><duration>16</duration></backup>` +
+        n('F', 4, 2, { alter: 1, voice: 2 }) + n('D', 4, 2, { voice: 2 }) + n('A', 3, 2, { voice: 2 }) + n('F', 3, 2, { alter: 1, voice: 2 }) + rest(8, 2, 1),
+      left: n('A', 1, 4, { voice: 3, staff: 2 }) + rest(12, 3, 2),
+    },
+  ]);
+
+  it('reads back as the written rewrite: the left hand plays D4 A3 F#3, A1 is an eighth, D5 stays a half note', () => {
+    const { result } = rewrite(brahms, 15);
+    expect(result.moments[1]!.right!.moves.map(m => m.kind)).toEqual(['hand-off', 'release-held']);
+    const out = exportMusicXml(result, brahms);
+    const again = parseMusicXml(out);
+    expect(normalize(again.moments)).toEqual(normalize(writtenMoments(result)));
+    expect(normalize(again.moments)).toEqual([
+      '1@0 R[66/0.5,66/2,74/2] L[33/0.5]',
+      '1@0.5 R[-] L[62/0.5]',
+      '1@1 R[-] L[57/0.5]',
+      '1@1.5 R[-] L[54/0.5]',
+    ]);
+    // One pedal down, where D4 is struck (before the left hand's D4), and one pedal up.
+    expect(count(out, '<pedal type="start"')).toBe(1);
+    expect(count(out, '<pedal type="stop"')).toBe(1);
+    expect(out).not.toContain('<!--strike-->');
+  });
+});
+
 describe('exportMidi: the rewrite as it is played', () => {
   const timing: ScoreTiming = { bars: [{ bar: 1, beats: 4 }, { bar: 2, beats: 4 }], bpm: 60 };
   const chordOf = (hand: Hand, beatOffset: number, notes: [number, number][]): Chord => ({

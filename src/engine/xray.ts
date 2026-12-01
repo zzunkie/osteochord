@@ -150,7 +150,11 @@ export type RewriteSummary = {
   chordsChanged: number;
   /** Notes left out (omit and drop-double moves). */
   notesLeftOut: number;
-  /** The highest right-hand note at every moment is unchanged. */
+  /**
+   * The melody is kept: the highest right-hand note at every moment is still
+   * played by the right hand, or, when the right hand still holds a higher
+   * note with its fingers there, the right hand keeps holding that note.
+   */
   melodyKept: boolean;
   /** The lowest left-hand note at every moment is unchanged. */
   bassKept: boolean;
@@ -164,10 +168,13 @@ function extreme(moment: Moment, hand: Hand): number | null {
 
 /**
  * Compares the rewrite, as it will be played (handed-off notes in the hand
- * that plays them), with the original moments.
+ * that plays them), with the original moments. `timing` gives the bar
+ * lengths, for the notes the right hand holds (without it bars are 4/4).
  */
-export function summarizeRewrite(original: Moment[], result: RewriteResult): RewriteSummary {
+export function summarizeRewrite(original: Moment[], result: RewriteResult, timing?: ScoreTiming): RewriteSummary {
   const played = resolveMoments(result);
+  // Held under the fingers in the rewrite as written: a note let go of for the pedal is not held.
+  const heldAfter = heldWithFingers(writtenMoments(result), timing);
   let melodyKept = true;
   let bassKept = true;
   original.forEach((m, i) => {
@@ -176,7 +183,9 @@ export function summarizeRewrite(original: Moment[], result: RewriteResult): Rew
     // A hand that was silent may receive a handed-off note; that is not a change of melody or bass.
     const melody = extreme(m, 'right');
     const bass = extreme(m, 'left');
-    if (melody !== null && melody !== extreme(after, 'right')) melodyKept = false;
+    // Notes struck under a melody the right hand still holds are not the melody (see melodyKept).
+    const underHeld = melody !== null && (heldAfter[i]?.right ?? []).some(p => p > melody);
+    if (melody !== null && melody !== extreme(after, 'right') && !underHeld) melodyKept = false;
     if (bass !== null && bass !== extreme(after, 'left')) bassKept = false;
   });
   const changes = changedChords(result);
@@ -204,11 +213,15 @@ export function assessRewrite(result: RewriteResult, reach: HandsReach, keyboard
   for (const c of changedChords(result)) {
     for (const move of c.chord.moves) if (move.kind === 'roll' && move.bassFirst !== undefined) early.set(c.id, move.bassFirst);
   }
-  const released = new Map(
-    changedChords(result)
-      .map(c => [c.id, c.chord.moves.filter(move => move.kind === 'release-held')] as const)
-      .filter(([, moves]) => moves.length > 0),
-  );
+  // A release belongs to the chord of the hand that lets go: the other hand's, for a hand-off from under a held melody.
+  const released = new Map<string, RewriteMove[]>();
+  for (const c of changedChords(result)) {
+    for (const move of c.chord.moves) {
+      if (move.kind !== 'release-held') continue;
+      const id = chordId(c.bar, c.beatOffset, move.hand ?? c.hand);
+      released.set(id, [...(released.get(id) ?? []), move]);
+    }
+  }
   // A roll only matters for a chord still too wide to hold; when later moves made it fit, it is held.
   return assessScore(writtenMoments(result), reach, keyboard, timing).map(c => {
     const withRelease = released.has(c.id) ? { ...c, released: released.get(c.id)! } : c;

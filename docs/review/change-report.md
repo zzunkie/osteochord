@@ -12,9 +12,10 @@ How to read the tables:
 - **Rewritten notes** are what this hand plays at that moment after the rewrite, including any notes the other hand handed to it.
 - **Other hand** columns show the other hand at the same moment: the notes it starts in the original, the notes it is still holding from an earlier beat, and what it plays after the rewrite (handed-off notes included).
 - A rolled chord keeps all its notes; the roll is listed under Moves.
-- **This hand, still held from earlier** lists the notes the same hand struck before and still holds with its fingers when this chord is struck. The chord is checked together with them. **release held note to pedal** lets go of one of them as this chord is struck and keeps it sounding with the pedal (the reason names the note and the beat).
+- **This hand, still held from earlier** lists the notes the same hand struck before and still holds with its fingers when this chord is struck. The chord is checked together with them. **release held note to pedal** lets go of one of them as this chord is struck and keeps it sounding with the pedal (the reason names the note and the beat). The right hand never lets go of its melody (its highest note there) this way.
+- **hand off** with the reason "so the right hand can keep holding" is for notes the right hand strikes under a melody note it still holds and cannot reach with it: the left hand plays them. When the left hand is still holding a note it struck, it lets go of it for the pedal as it takes them (**L.H. releases ... to pedal** in the reason). The right hand then strikes nothing there (Rewritten notes is —).
 - A chord at most 0.25 cm (0.1 inch, the precision of the study) beyond the span counts as a stretch, not too wide.
-- **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign.
+- **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign. It is used only when nothing of that hand sounds in the sixteenth before the beat; otherwise the chord is rolled on the beat.
 
 ## Summary
 
@@ -22,10 +23,10 @@ Per sample and span: chords **too wide** and chords that are **a stretch** in th
 
 | Sample | Span | Too wide | A stretch | Rewritten | Still too wide | Held |
 |---|---|---|---|---|---|---|
-| brahms-op118-no2.xml | 15.0 cm | 34 | 11 | 28 | 0 | 21 |
-| brahms-op118-no2.xml | 18.0 cm | 10 | 24 | 8 | 0 | 20 |
-| brahms-op118-no2.xml | 20.1 cm | 10 | 0 | 8 | 0 | 8 |
-| brahms-op118-no2.xml | 22.6 cm | 8 | 2 | 4 | 0 | 8 |
+| brahms-op118-no2.xml | 15.0 cm | 34 | 11 | 32 | 0 | 21 |
+| brahms-op118-no2.xml | 18.0 cm | 10 | 24 | 10 | 0 | 20 |
+| brahms-op118-no2.xml | 20.1 cm | 10 | 0 | 10 | 0 | 8 |
+| brahms-op118-no2.xml | 22.6 cm | 8 | 2 | 8 | 0 | 8 |
 | brahms-op39-no15.xml | 15.0 cm | 14 | 32 | 14 | 0 | 4 |
 | brahms-op39-no15.xml | 18.0 cm | 6 | 8 | 6 | 0 | 0 |
 | brahms-op39-no15.xml | 20.1 cm | 6 | 0 | 6 | 0 | 0 |
@@ -34,7 +35,7 @@ Per sample and span: chords **too wide** and chords that are **a stretch** in th
 | chopin-op28-no15.xml | 18.0 cm | 9 | 4 | 5 | 0 | 12 |
 | chopin-op28-no15.xml | 20.1 cm | 1 | 8 | 1 | 0 | 8 |
 | chopin-op28-no15.xml | 22.6 cm | 0 | 1 | 0 | 0 | 0 |
-| chopin-op28-no20.xml | 15.0 cm | 86 | 9 | 84 | 0 | 7 |
+| chopin-op28-no20.xml | 15.0 cm | 86 | 9 | 83 | 0 | 7 |
 | chopin-op28-no20.xml | 18.0 cm | 3 | 83 | 3 | 0 | 3 |
 | chopin-op28-no20.xml | 20.1 cm | 0 | 3 | 0 | 0 | 0 |
 | chopin-op28-no20.xml | 22.6 cm | 0 | 0 | 0 | 0 | 0 |
@@ -47,10 +48,10 @@ Moves used, counted over all samples:
 
 | Span | hand off | drop doubled octave | roll | octave shift | omit | release held note to pedal | lowest note early |
 |---|---|---|---|---|---|---|---|
-| 15.0 cm | 0 | 251 | 2 | 2 | 0 | 36 | 2 |
-| 18.0 cm | 0 | 7 | 2 | 2 | 0 | 32 | 1 |
-| 20.1 cm | 0 | 7 | 2 | 0 | 0 | 28 | 0 |
-| 22.6 cm | 0 | 0 | 0 | 0 | 0 | 25 | 0 |
+| 15.0 cm | 12 | 251 | 3 | 3 | 0 | 31 | 0 |
+| 18.0 cm | 8 | 7 | 2 | 3 | 0 | 26 | 0 |
+| 20.1 cm | 8 | 7 | 2 | 0 | 0 | 22 | 0 |
+| 22.6 cm | 8 | 0 | 0 | 0 | 0 | 21 | 0 |
 
 ## 2. Intermezzo, Op. 118, No. 2: Johannes Brahms (1833–1897)
 
@@ -58,29 +59,33 @@ File: `public/samples/brahms-op118-no2.xml`. Bars 0–16. Note names use sharps.
 
 ### 15.0 cm span
 
-28 chords changed.
+32 chords changed.
 
 | Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1.5 | right | D4 | F#4 D5 | D4 | — | A1 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
-| 1 | 2.5 | right | F#3 | F#4 D5 | F#3 | — | — | — | release held note to pedal | release F#4 to pedal: Release F#4 on beat 2.5 and hold it with the pedal. |
+| 1 | 1.5 | right | D4 | F#4 D5 | — | — | A1 | D4 | hand off, release held note to pedal | L.H. takes D4: The left hand takes D4, so the right hand can keep holding D5, the melody. L.H. releases A1 to pedal: Release A1 in the left hand on beat 1.5 and hold it with the pedal. |
+| 1 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 1 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
 | 3 | 1.75 | right | E5 | E4 G#4 | E5 | — | B3 | — | release held note to pedal | release E4 to pedal: Release E4 on beat 1.75 and hold it with the pedal. |
 | 3 | 2 | right | E4 A4 E5 | — | A4 E5 | C#3 E3 | — | C#3 E3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 5 | 1.5 | right | D4 | A4 D5 | D4 | — | F#2 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
-| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2 and hold it with the pedal. |
+| 5 | 1.5 | right | D4 | A4 D5 | — | — | F#2 | D4 | hand off, release held note to pedal | L.H. takes D4: The left hand takes D4, so the right hand can keep holding D5, the melody. L.H. releases F#2 to pedal: Release F#2 in the left hand on beat 1.5 and hold it with the pedal. |
+| 5 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 5 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 6 | 1 | right | A4 B4 F#5 A5 | — | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
 | 7 | 2 | right | E4 C#5 E5 | — | C#5 E5 | A2 F#3 | — | A2 F#3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
 | 8 | 1 | right | A3 D#4 A4 | — | D#4 A4 | E2 E2 | — | E2 E2 | drop doubled octave | drop A3: Left out A3, which doubles another note an octave away. That note still sounds. |
 | 8 | 2 | right | G#3 E4 G#4 | — | E4 G#4 | — | E2 B2 | — | drop doubled octave | drop G#3: Left out G#3, which doubles another note an octave away. That note still sounds. |
 | 8 | 2.5 | left | E3 | E2 | E3 | — | G#3 E4 G#4 | — | release held note to pedal | release E2 to pedal: Release E2 on beat 2.5 and hold it with the pedal. |
-| 9 | 1.5 | right | D4 | F#4 D5 | D4 | — | A1 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
-| 9 | 2.5 | right | F#3 | F#4 D5 | F#3 | — | — | — | release held note to pedal | release F#4 to pedal: Release F#4 on beat 2.5 and hold it with the pedal. |
+| 9 | 1.5 | right | D4 | F#4 D5 | — | — | A1 | D4 | hand off, release held note to pedal | L.H. takes D4: The left hand takes D4, so the right hand can keep holding D5, the melody. L.H. releases A1 to pedal: Release A1 in the left hand on beat 1.5 and hold it with the pedal. |
+| 9 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 9 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
 | 11 | 1.75 | right | E4 E5 | G#4 | E5 | — | B3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
 | 11 | 2 | right | E4 G#4 E5 | — | G#4 E5 | C#3 E3 B3 | — | C#3 E3 B3 | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
-| 13 | 1.5 | right | D4 | A4 D5 | D4 | — | F#2 | — | release held note to pedal | release D5 to pedal: Release D5 on beat 1.5 and hold it with the pedal. |
-| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2 and hold it with the pedal. |
+| 13 | 1.5 | right | D4 | A4 D5 | — | — | F#2 | D4 | hand off, release held note to pedal | L.H. takes D4: The left hand takes D4, so the right hand can keep holding D5, the melody. L.H. releases F#2 to pedal: Release F#2 in the left hand on beat 1.5 and hold it with the pedal. |
+| 13 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 13 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 14 | 1 | right | A4 B4 F#5 A5 | — | B4 F#5 A5 | D#2 | — | D#2 | drop doubled octave | drop A4: Left out A4, which doubles another note an octave away. That note still sounds. |
 | 15 | 1.5 | left | G#3 | G#2 | G#3 | — | F#4 B4 D#5 | — | release held note to pedal | release G#2 to pedal: Release G#2 on beat 1.5 and hold it with the pedal. |
 | 15 | 1.75 | right | E4 C5 E5 | — | C5 E5 | — | G#2 G#3 | — | drop doubled octave | drop E4: Left out E4, which doubles another note an octave away. That note still sounds. |
@@ -93,44 +98,52 @@ File: `public/samples/brahms-op118-no2.xml`. Bars 0–16. Note names use sharps.
 
 ### 18.0 cm span
 
-8 chords changed.
+10 chords changed.
 
 | Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 1 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 1 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 5 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
-| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 5 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 5 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 9 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 9 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 | 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 13 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
+| 13 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 13 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 
 ### 20.1 cm span
 
+10 chords changed.
+
+| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 1 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 5 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 5 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 9 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 9 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
+| 13 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 13 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+
+### 22.6 cm span
+
 8 chords changed.
 
 | Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 2 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 5 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
-| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 10 | 1 | right | F#4 A5 | — | F#4 A5 | A1 | — | A1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
-| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 13 | 2.5 | right | F#3 | A4 D5 | F#3 | — | — | — | release held note to pedal | release A4 to pedal: Release A4 on beat 2.5 and hold it with the pedal. |
-
-### 22.6 cm span
-
-4 chords changed.
-
-| Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 5 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 9 | 2 | right | A3 | F#4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
-| 13 | 2 | right | A3 | A4 D5 | A3 | — | — | — | release held note to pedal | release D5 to pedal: Release D5 on beat 2 and hold it with the pedal. |
+| 1 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 1 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 5 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 5 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 9 | 2 | right | A3 | F#4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 9 | 2.5 | right | F#3 | F#4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
+| 13 | 2 | right | A3 | A4 D5 | — | — | — | A3 | hand off | L.H. takes A3: The left hand takes A3, so the right hand can keep holding D5, the melody. |
+| 13 | 2.5 | right | F#3 | A4 D5 | — | — | — | F#3 | hand off | L.H. takes F#3: The left hand takes F#3, so the right hand can keep holding D5, the melody. |
 
 ## Waltz in A-flat major, Op. 39, No. 15: Johannes Brahms (1833–1897)
 
@@ -235,7 +248,7 @@ File: `public/samples/chopin-op28-no20.xml`. Bars 1–13. Note names use flats.
 
 ### 15.0 cm span
 
-84 chords changed.
+83 chords changed.
 
 | Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -251,16 +264,15 @@ File: `public/samples/chopin-op28-no20.xml`. Bars 1–13. Note names use flats.
 | 2 | 1 | left | Ab1 Ab2 | — | Ab1 | Eb3 Ab3 C4 Eb4 | — | Ab3 C4 Eb4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
 | 2 | 2 | right | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | Db1 Db2 | — | Db1 | drop doubled octave | drop F3: Left out F3, which doubles another note an octave away. That note still sounds. |
 | 2 | 2 | left | Db1 Db2 | — | Db1 | F3 Ab3 Db4 F4 | — | Ab3 Db4 F4 | drop doubled octave | drop Db2: Left out Db2, which doubles another note an octave away. That note still sounds. |
-| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | Db3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 | drop doubled octave, lowest note early | drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
-| 2 | 3 | left | Eb1 Eb2 | — | Eb1 | Db3 Eb3 G3 C4 Eb4 | — | Db3 G3 C4 Eb4 | drop doubled octave | drop Eb2: Left out Eb2, which doubles another note an octave away. That note still sounds. |
-| 2 | 3.75 | right | Bb3 Db4 | Db3 Eb3 G3 | Bb3 Db4 | — | Eb1 Eb2 | — | release held note to pedal | release Db3 to pedal: Release Db3 on beat 3.75 and hold it with the pedal. |
+| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | G3 C4 Db4 Eb4 | Eb1 Eb2 | — | Eb1 | octave shift, drop doubled octave | Db3 octave up: Moved Db3 up an octave to Db4 to narrow the chord. drop Eb3: Left out Eb3, which doubles another note an octave away. That note still sounds. |
+| 2 | 3 | left | Eb1 Eb2 | — | Eb1 | Db3 Eb3 G3 C4 Eb4 | — | G3 C4 Db4 Eb4 | drop doubled octave | drop Eb2: Left out Eb2, which doubles another note an octave away. That note still sounds. |
 | 2 | 4 | right | C3 Eb3 Ab3 C4 | — | Eb3 Ab3 C4 | Ab1 Ab2 | — | Ab1 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
 | 2 | 4 | left | Ab1 Ab2 | — | Ab1 | C3 Eb3 Ab3 C4 | — | Eb3 Ab3 C4 | drop doubled octave | drop Ab2: Left out Ab2, which doubles another note an octave away. That note still sounds. |
 | 3 | 1 | right | D3 F3 B3 D4 | — | F3 B3 D4 | G1 G2 | — | G1 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
 | 3 | 1 | left | G1 G2 | — | G1 | D3 F3 B3 D4 | — | F3 B3 D4 | drop doubled octave | drop G2: Left out G2, which doubles another note an octave away. That note still sounds. |
 | 3 | 2 | right | E3 G3 Bb3 C4 E4 | — | G3 Bb3 C4 E4 | C1 C2 | — | C1 | drop doubled octave | drop E3: Left out E3, which doubles another note an octave away. That note still sounds. |
 | 3 | 2 | left | C1 C2 | — | C1 | E3 G3 Bb3 C4 E4 | — | G3 Bb3 C4 E4 | drop doubled octave | drop C2: Left out C2, which doubles another note an octave away. That note still sounds. |
-| 3 | 3 | right | Ab3 C4 G4 | — | Ab3 C4 G4 | F1 F2 | — | F1 | lowest note early | Ab3 early: Take Ab3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
+| 3 | 3 | right | Ab3 C4 G4 | — | Ab3 C4 G4 | F1 F2 | — | F1 | roll | roll: Roll the chord from the bottom up, so the hand can move across it instead of stretching. |
 | 3 | 3 | left | F1 F2 | — | F1 | Ab3 C4 G4 | — | Ab3 C4 G4 | drop doubled octave | drop F2: Left out F2, which doubles another note an octave away. That note still sounds. |
 | 3 | 4 | left | C2 C3 | — | C2 | G3 C4 Eb4 | — | G3 C4 Eb4 | drop doubled octave | drop C3: Left out C3, which doubles another note an octave away. That note still sounds. |
 | 4 | 1 | left | D2 A2 D3 | — | D2 A2 | Gb3 C4 D4 | — | Gb3 C4 D4 | drop doubled octave | drop D3: Left out D3, which doubles another note an octave away. That note still sounds. |
@@ -330,7 +342,7 @@ File: `public/samples/chopin-op28-no20.xml`. Bars 1–13. Note names use flats.
 
 | Bar | Beat | Hand | Original notes | This hand, still held from earlier (original) | Rewritten notes (this hand, as played) | Other hand, starts here (original) | Other hand, still held from earlier | Other hand, as played | Moves | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | Db3 Eb3 G3 C4 Eb4 | Eb1 Eb2 | — | Eb1 Eb2 | lowest note early | Db3 early: Take Db3 just before the beat and hold it with the pedal, then play the rest of the chord on the beat. |
+| 2 | 3 | right | Db3 Eb3 G3 C4 Eb4 | — | Eb3 G3 C4 Db4 Eb4 | Eb1 Eb2 | — | Eb1 Eb2 | octave shift | Db3 octave up: Moved Db3 up an octave to Db4 to narrow the chord. |
 | 6 | 2 | right | C4 D4 Gb4 D5 | — | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
 | 10 | 2 | right | C4 D4 Gb4 D5 | — | D4 Gb4 C5 D5 | Ab2 Ab3 | — | Ab2 Ab3 | octave shift | C4 octave up: Moved C4 up an octave to C5 to narrow the chord. |
 

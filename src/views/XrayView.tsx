@@ -117,7 +117,7 @@ export default function XrayView({ state, dispatch, onPickSample, onOpenFile }: 
   const effective = useMemo(() => (rewrite ? withUndone(rewrite, undone) : null), [rewrite, undone]);
   const played = useMemo(() => (effective ? resolveMoments(effective) : null), [effective]);
   const stitchedChords = useMemo(() => (effective ? assessRewrite(effective, reach, keyboard, timing) : null), [effective, reach, keyboard, timing]);
-  const summary = useMemo(() => (effective ? summarizeRewrite(moments, effective) : null), [effective, moments]);
+  const summary = useMemo(() => (effective ? summarizeRewrite(moments, effective, timing) : null), [effective, moments, timing]);
 
   const showing: Version = state.view === 'stitched' && effective ? 'stitched' : 'original';
   const shownMoments = showing === 'stitched' ? played! : moments;

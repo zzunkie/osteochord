@@ -15,7 +15,7 @@ import * as fc from 'fast-check';
 import { rewriteChord, rewriteScore, samePitchClasses } from './rewriter.ts';
 import { resolveMoments, writtenMoments } from './resolve.ts';
 import { assessScore } from './xray.ts';
-import { absoluteBeats } from './timing.ts';
+import { absoluteBeats, heldWithFingers } from './timing.ts';
 import { computeHandReach, chordFits } from '../reach/reachModel.ts';
 import type {
   Chord,
@@ -237,19 +237,48 @@ describe('Property 2 — melody preservation', () => {
   });
 
   // Feature: score-xray, Property 2: Melody preservation
-  it('in a rewritten score, the original highest RH note is still played by the right hand', () => {
+  // Narrowed in Kiro run 19. The melody at a moment is the highest note the right hand sounds there with its
+  // fingers: the highest note it strikes, or a higher note it still holds from an earlier chord. A teacher never
+  // lets go of a held melody to the pedal, so when the right hand cannot reach the notes it strikes under its held
+  // melody, the left hand plays them, and the right hand strikes nothing there. "The highest note the right hand
+  // strikes is still struck by the right hand" no longer holds for those notes. Counterexample (Brahms Op. 118
+  // No. 2, bar 1 beat 2, 18.0 cm): the right hand holds F#4 D5 (half notes) and strikes A3; the left hand, free,
+  // plays A3. What holds: the highest right-hand note at each moment is still played by the right hand, unless
+  // the right hand still holds a higher note with its fingers there, in the rewrite as written.
+  it('in a rewritten score, the original highest RH note is still played by the right hand, or lies under a note the right hand still holds', () => {
     fc.assert(
       fc.property(arbMoments, arbSpanCm, arbSpanCm, arbKeyboard, (moments, rightSpan, leftSpan, keyboard) => {
         const rightReach = computeHandReach(rightSpan, keyboard);
         const leftReach  = computeHandReach(leftSpan, keyboard);
-        const resolved   = resolveMoments(rewriteScore(moments, rightReach, leftReach, keyboard));
+        const result     = rewriteScore(moments, rightReach, leftReach, keyboard);
+        const resolved   = resolveMoments(result);
+        const heldAfter  = heldWithFingers(writtenMoments(result));
         return moments.every((original, i) => {
           if (!original.right) return true;
-          return pitchesOf(resolved[i]!.right).includes(Math.max(...pitchesOf(original.right)));
+          const melody = Math.max(...pitchesOf(original.right));
+          if (pitchesOf(resolved[i]!.right).includes(melody)) return true;
+          return heldAfter[i]!.right.some(p => p > melody);
         });
       }),
       { numRuns: runs(500) },
     );
+  });
+
+  // Feature: score-xray, Property 2: Melody preservation (the counterexample above, as an example)
+  it('Brahms Op. 118 No. 2 bar 1, 18 cm: A3 under the held D5 goes to the left hand; D5 stays under the finger', () => {
+    const half = (pitches: MidiPitch[], beatOffset: number, hand: Hand, d: number): Chord =>
+      ({ hand, beatOffset, notes: pitches.map(pitch => ({ pitch, durationBeats: d })) });
+    const moments: Moment[] = [
+      { bar: 1, beatOffset: 0, right: half([66, 74], 0, 'right', 2), left: half([33], 0, 'left', 1) },
+      { bar: 1, beatOffset: 1, right: half([57], 1, 'right', 0.5), left: null },
+    ];
+    const reach = computeHandReach(18, 'conventional');
+    const result = rewriteScore(moments, reach, reach, 'conventional');
+    const resolved = resolveMoments(result);
+    expect(resolved[1]!.right).toBeNull();
+    expect(pitchesOf(resolved[1]!.left)).toEqual([57]);
+    expect(heldWithFingers(writtenMoments(result))[1]!.right).toContain(74);
+    expect(result.moments[1]!.right!.moves.some(m => m.kind === 'release-held')).toBe(false);
   });
 });
 

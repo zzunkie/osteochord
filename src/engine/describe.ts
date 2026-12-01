@@ -36,12 +36,15 @@ export function spellingForFifths(fifths: number | null): Spelling {
 
 const handName = (hand: Hand): string => (hand === 'right' ? 'right hand' : 'left hand');
 const handShort = (hand: Hand): string => (hand === 'right' ? 'R.H.' : 'L.H.');
+const otherHandOf = (hand: Hand): Hand => (hand === 'right' ? 'left' : 'right');
 
 /** One full sentence explaining the move, for the change list. */
 export function moveReason(move: RewriteMove, spelling: Spelling = 'sharps'): string {
   switch (move.kind) {
     case 'hand-off':
-      return `The ${handName(move.toHand)} takes ${noteName(move.pitch, spelling)}, since it is free here and can reach it.`;
+      return move.underHeld !== undefined
+        ? `The ${handName(move.toHand)} takes ${noteName(move.pitch, spelling)}, so the ${handName(otherHandOf(move.toHand))} can keep holding ${noteName(move.underHeld, spelling)}, the melody.`
+        : `The ${handName(move.toHand)} takes ${noteName(move.pitch, spelling)}, since it is free here and can reach it.`;
     case 'drop-double':
       return `Left out ${noteName(move.pitch, spelling)}, which doubles another note an octave away. That note still sounds.`;
     case 'roll':
@@ -69,7 +72,8 @@ type ReleaseMove = Extract<RewriteMove, { kind: 'release-held' }>;
 
 /** "Release C3 on beat 2 and hold it with the pedal." */
 function releaseSentence(move: ReleaseMove, spelling: Spelling): string {
-  return `Release ${noteName(move.pitch, spelling)} on beat ${beatNumber(move.atBeatOffset)} and hold it with the pedal.`;
+  const who = move.hand ? ` in the ${handName(move.hand)}` : '';
+  return `Release ${noteName(move.pitch, spelling)}${who} on beat ${beatNumber(move.atBeatOffset)} and hold it with the pedal.`;
 }
 
 /** The caption under the hand for a chord that lets go of held notes to the pedal. */
@@ -104,6 +108,8 @@ export function moveLabel(move: RewriteMove, spelling: Spelling = 'sharps'): str
     case 'omit':
       return `omit ${noteName(move.pitch, spelling)}`;
     case 'release-held':
-      return `release ${noteName(move.pitch, spelling)} to pedal`;
+      return move.hand
+        ? `${handShort(move.hand)} releases ${noteName(move.pitch, spelling)} to pedal`
+        : `release ${noteName(move.pitch, spelling)} to pedal`;
   }
 }

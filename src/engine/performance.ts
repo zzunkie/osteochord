@@ -18,14 +18,13 @@
  */
 
 import { resolveMoments } from './resolve.ts';
-import { absoluteBeats, DEFAULT_BPM } from './timing.ts';
+import { absoluteBeats, DEFAULT_BPM, EARLY_BASS_BEATS } from './timing.ts';
 import type { Hand, MidiPitch, RewriteResult, ScoreTiming } from './types.ts';
 
 /** Seconds between the notes of a rolled chord ("about 40 ms per note"). */
 export const ROLL_SECONDS_PER_NOTE = 0.04;
 
-/** How far before the beat the lowest note of an early-bass chord is played: a sixteenth note. */
-export const EARLY_BASS_BEATS = 0.25;
+export { EARLY_BASS_BEATS };
 
 /** The shortest a roll leaves a note, in quarter notes (so a very short note starts a little early instead). */
 const MIN_BEATS = 0.02;

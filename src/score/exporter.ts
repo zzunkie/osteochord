@@ -29,6 +29,10 @@
  *   to be shortened. A sustain-pedal mark starts where the finger lets go
  *   (before the chord that is struck) and stops where the note used to end.
  *   Playback and MIDI keep the note's full length, which is what the pedal does.
+ *   A release with `hand` (the left hand letting go of its bass to take a note
+ *   from under the right hand's held melody) shortens that hand's note; the
+ *   pedal goes down where the right-hand chord was struck, even when all its
+ *   notes moved to the left hand.
  *
  * A tied note is edited along its whole tie.
  *
@@ -558,6 +562,17 @@ export function exportMusicXml(
   // The pitch each note of an edited chord has afterwards (-1 when it left the chord), so a held note
   // that an earlier move shifted by an octave can still be found by the pitch the release names.
   const finalPitch = new Map<SourceNote, number>();
+  // Where each chord is struck, marked before its notes move: a chord that hands all its notes to the other
+  // hand still marks where the pedal goes down. The markers are removed below.
+  const strikeAt = new Map<ChordPlan, Comment>();
+  for (const plan of plans) {
+    const first = plan.members[0]?.source.pieces[0];
+    if (!first || !plan.chord.moves.some(m => m.kind === 'release-held')) continue;
+    const marker = doc.createComment('strike');
+    const lead = chordLead(first);
+    insertBeforeKeepingIndent(marker, lead);
+    strikeAt.set(plan, marker);
+  }
   for (const plan of plans) {
     const before = [...plan.members];
     applyMoves(plan, model.staves >= 2 ? voices : null);
@@ -574,20 +589,24 @@ export function exportMusicXml(
     let any = false;
     for (const move of plan.chord.moves) {
       if (move.kind !== 'release-held') continue;
-      const struck = byChord.get(`${plan.hand}|${momentKey(move.fromBar, move.fromBeatOffset)}`) ?? [];
+      // The hand that lets go: the other hand's, when this chord hands it a note from under a held melody.
+      const hand = move.hand ?? plan.hand;
+      const struck = byChord.get(`${hand}|${momentKey(move.fromBar, move.fromBeatOffset)}`) ?? [];
       const held = struck.find(n => (finalPitch.get(n) ?? n.pitch) === move.pitch && n.durationBeats > move.keptBeats + BEAT_TOLERANCE);
       if (!held) continue;
       any = true;
-      const rest = releaseNote(held, move.keptBeats, releaseVoices[plan.hand], model.staves >= 2 ? staffOf(plan.hand) : null);
+      const rest = releaseNote(held, move.keptBeats, releaseVoices[hand], model.staves >= 2 ? staffOf(hand) : null);
       const beat = barStarts.get(held.bar)! + held.beatOffset + held.durationBeats;
       if (!lastEnd || beat > lastEnd.beat + BEAT_TOLERANCE || (rest && !lastEnd.rest)) lastEnd = { beat, rest };
     }
-    const strikeAt = plan.members[0]?.source.pieces[0];
-    if (!any || !strikeAt) continue;
+    const at = strikeAt.get(plan);
+    if (!any || !at) continue;
     const pedalStaff = model.staves >= 2 ? 2 : null;
-    insertBeforeKeepingIndent(pedalDirection(doc, 'start', pedalStaff), chordLead(strikeAt));
+    insertBeforeKeepingIndent(pedalDirection(doc, 'start', pedalStaff), at);
     if (lastEnd?.rest) insertAfterKeepingIndent(pedalDirection(doc, 'stop', pedalStaff), lastEnd.rest);
   }
+
+  for (const marker of strikeAt.values()) removeWithIndent(marker);
 
   // Chrome's XMLSerializer writes the document's XML declaration and jsdom's does not; drop it so there is exactly one.
   const serialized = new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^?]*\?>\s*/, '');

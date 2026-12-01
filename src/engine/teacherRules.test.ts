@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 import { ROLL_MIN_BEATS, chordTones, rewriteChord, rewriteScore } from './rewriter.ts';
 import { resolveMoments, writtenMoments } from './resolve.ts';
-import { absoluteBeats } from './timing.ts';
+import { absoluteBeats, EARLY_BASS_BEATS, heldWithFingers } from './timing.ts';
 import { chordFits, computeHandReach } from '../reach/reachModel.ts';
 import type { Chord, Hand, KeyboardSize, Moment, MidiPitch, RewriteMove, ScoreTiming } from './types.ts';
 import { runs } from '../testRuns.ts';
@@ -230,14 +230,33 @@ describe('regression — a third or seventh may be dropped when the other hand p
 });
 
 describe('regression — an octave shift does not land on a key struck again while the note is held', () => {
-  it('C minor prelude bar 2 beat 3, 15 and 18 cm: Db3 stays where it is', () => {
+  // Round 3 rejected Db3 -> Db4 in bar 2 of the C minor prelude because the melody strikes Db4 again on beat 3.75.
+  // Round 8 (run 19), with the teacher rules, rejected every other answer (Db3 early lands on the beat-2 chord, a
+  // five-note roll blurs the dotted march figure) and asked for Db3 -> Db4: the right hand's own sixteenth Db4
+  // re-strikes the key and holds it to the end of the quarter, so the Db sounds just as long. A re-strike by the
+  // same hand that lasts to the end joins the two notes; any other re-strike still rules the shift out.
+  it('C minor prelude bar 2 beat 3: Db3 goes up to Db4, which the melody strikes again on beat 3.75 and holds to beat 4', () => {
     for (const span of [15, 18]) {
       const reach = computeHandReach(span, CONVENTIONAL);
       const right = rewriteScore(bar2(), reach, reach, CONVENTIONAL).moments[0]!.right!;
-      expect(right.moves.filter(m => m.kind === 'octave-shift')).toEqual([]);
-      expect(pitchesOf(right.rewritten)).toContain(49);
-      expect(pitchesOf(right.rewritten)).not.toContain(61);
+      expect(right.moves.filter(m => m.kind === 'octave-shift')).toEqual([expect.objectContaining({ pitch: 49, semitones: 12 })]);
+      expect(pitchesOf(right.rewritten)).toContain(61);
+      expect(right.moves.some(m => m.kind === 'roll')).toBe(false);
     }
+  });
+
+  it('the shift is still ruled out when the re-strike ends before the shifted note would', () => {
+    const reach = computeHandReach(18, CONVENTIONAL);
+    const moments = bar2().map((m, i) => (i === 1 ? moment(2, 2.75, chord('right', [58, 61], 0.125), null) : m));
+    const right = rewriteScore(moments, reach, reach, CONVENTIONAL).moments[0]!.right!;
+    expect(right.moves.filter(m => m.kind === 'octave-shift')).toEqual([]);
+  });
+
+  it('the shift is still ruled out when the other hand strikes the key again', () => {
+    const reach = computeHandReach(18, CONVENTIONAL);
+    const moments = bar2().map((m, i) => (i === 1 ? moment(2, 2.75, chord('right', [58], 0.25), chord('left', [61], 0.25)) : m));
+    const right = rewriteScore(moments, reach, reach, CONVENTIONAL).moments[0]!.right!;
+    expect(right.moves.filter(m => m.kind === 'octave-shift')).toEqual([]);
   });
 });
 
@@ -253,14 +272,14 @@ describe('regression — a short chord that nothing else fits takes its lowest n
     expect(chordFits(chord('right', [60, 67]), reach, CONVENTIONAL)).toBe(true);
   });
 
-  it('C minor prelude bar 2 beat 3, 15 cm: drops the doubled Eb3, then Db3 early', () => {
+  it('C minor prelude bar 2 beat 3, 15 cm: the doubled Eb3 is dropped and Db3 goes up to Db4 (round 8), no early note', () => {
     const reach = computeHandReach(15, CONVENTIONAL);
     const r = rewriteScore(bar2(), reach, reach, CONVENTIONAL).moments[0]!.right!;
     expect(r.moves).toEqual([
+      expect.objectContaining({ kind: 'octave-shift', pitch: 49, semitones: 12 }),
       expect.objectContaining({ kind: 'drop-double', pitch: 51 }),
-      expect.objectContaining({ kind: 'roll', bassFirst: 49 }),
     ]);
-    expect([...pitchesOf(r.rewritten)].sort((a, b) => a - b)).toEqual([49, 55, 60, 63]);
+    expect([...pitchesOf(r.rewritten)].sort((a, b) => a - b)).toEqual([55, 60, 61, 63]);
   });
 
   it('a sustained chord is still rolled in full', () => {
@@ -268,6 +287,112 @@ describe('regression — a short chord that nothing else fits takes its lowest n
     const r = rewriteChord(chord('right', [56, 60, 67], 2), reach, chord('left', [29, 41], 2), reach, CONVENTIONAL);
     expect(r.moves).toEqual([expect.objectContaining({ kind: 'roll' })]);
     expect(r.moves[0]).not.toHaveProperty('bassFirst');
+  });
+});
+
+describe('regression — a lowest note is never taken early while the same hand\'s previous chord still sounds', () => {
+  // Round 7 (first prompt) rejected Db3 early in bar 2 and Ab3 early in bar 3 of the C minor prelude: the
+  // beat-2 chord is a legato quarter under a slur, still under the fingers until beat 3, so the early note
+  // lands on it. A teacher rolls the chord quickly from the bottom on the beat instead (Largo, a quarter is
+  // about 1.4 s) and keeps every note.
+  const withBeat2 = (beat2: MidiPitch[], beat3: Chord, left2: MidiPitch[], left3: MidiPitch[]): Moment[] => [
+    moment(2, 1, chord('right', beat2, 1), chord('left', left2, 1)),
+    moment(2, 2, beat3, chord('left', left3, 1)),
+  ];
+
+  it('C minor prelude bar 3 beat 3, 15 cm: after the C7 chord on beat 2, Ab3 C4 G4 is rolled on the beat, not Ab3 early', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const r = rewriteScore(withBeat2([52, 55, 58, 60, 64], chord('right', [56, 60, 67], 1), [24, 36], [29, 41]), reach, reach, CONVENTIONAL);
+    const c = r.moments[1]!.right!;
+    expect(c.moves).toEqual([expect.objectContaining({ kind: 'roll' })]);
+    expect(c.moves[0]).not.toHaveProperty('bassFirst');
+    expect(pitchesOf(c.rewritten)).toEqual([56, 60, 67]);
+  });
+
+  it('C minor prelude bar 2 beat 3, 15 and 18 cm: after the Db chord on beat 2, Db3 is not taken early; it goes up to Db4', () => {
+    for (const span of [15, 18]) {
+      const reach = computeHandReach(span, CONVENTIONAL);
+      // The beat-2 chord, then bar2(): the beat-3 chord and the Bb3 Db4 that follows on beat 3.75 (Db4 is struck
+      // again there, so Db3 cannot move up an octave).
+      const moments = [moment(2, 1, chord('right', [53, 56, 61, 65], 1), chord('left', [25, 37], 1)), ...bar2()];
+      const r = rewriteScore(moments, reach, reach, CONVENTIONAL);
+      const c = r.moments[1]!.right!;
+      expect(c.moves.some(m => m.kind === 'roll')).toBe(false);
+      // Db (the seventh of Eb7), G3 (the third) and the top Eb4 are kept.
+      expect(pitchesOf(c.rewritten)).toEqual(expect.arrayContaining([61, 55, 63]));
+    }
+  });
+
+  it('a sixteenth of silence in that hand before the beat is enough: the lowest note is taken early', () => {
+    const reach = computeHandReach(15, CONVENTIONAL);
+    const moments = [
+      moment(2, 1, chord('right', [52, 55, 58, 60, 64], 0.75), chord('left', [24, 36], 1)),
+      moment(2, 2, chord('right', [56, 60, 67], 1), chord('left', [29, 41], 1)),
+    ];
+    const c = rewriteScore(moments, reach, reach, CONVENTIONAL).moments[1]!.right!;
+    expect(c.moves).toEqual([expect.objectContaining({ kind: 'roll', bassFirst: 56 })]);
+  });
+});
+
+describe('regression — the right hand never lets go of its held melody to the pedal', () => {
+  // Round 7 (first prompt) rejected 16 rows of Brahms Op. 118 No. 2 (bars 1, 5, 9, 13): the right hand let go
+  // of D5, the top of the half-note chord <fis d'>2, to reach the inner voice's D4 A3 F#3. The source prints
+  // A3 F#3 on the bass staff (`\m a,8( fis,)`); a teacher has the left hand play the figure over its pedalled
+  // bass and leaves D5 under the finger.
+  const bar1 = (bass: MidiPitch, top: MidiPitch[]): Moment[] => [
+    moment(1, 0, chord('right', top, 2), chord('left', [bass], 1)),
+    moment(1, 0.5, chord('right', [62], 0.5), null),
+    moment(1, 1, chord('right', [57], 0.5), null),
+    moment(1, 1.5, chord('right', [54], 0.5), null),
+  ];
+  const playedAt = (span: number, moments: Moment[]) => {
+    const reach = computeHandReach(span, CONVENTIONAL);
+    const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
+    return { result, played: resolveMoments(result) };
+  };
+
+  it('15 cm: the left hand lets go of A1 for the pedal and plays D4 A3 F#3; D5 is never released', () => {
+    const { result, played } = playedAt(15, bar1(33, [66, 74]));
+    for (const i of [1, 2, 3]) {
+      expect(played[i]!.right).toBeNull();
+      expect(result.moments[i]!.right!.moves.every(m => m.kind !== 'release-held' || m.hand === 'left')).toBe(true);
+    }
+    expect(played.slice(1).map(m => pitchesOf(m.left))).toEqual([[62], [57], [54]]);
+    expect(result.moments[1]!.right!.moves).toEqual([
+      expect.objectContaining({ kind: 'hand-off', pitch: 62, toHand: 'left', underHeld: 74 }),
+      expect.objectContaining({ kind: 'release-held', hand: 'left', pitch: 33, keptBeats: 0.5 }),
+    ]);
+  });
+
+  it('18, 20.1 and 22.6 cm: D4 stays in the right hand, the left hand plays A3 F#3', () => {
+    for (const span of [18, 20.1, 22.6]) {
+      const { result, played } = playedAt(span, bar1(33, [66, 74]));
+      expect(pitchesOf(played[1]!.right)).toEqual([62]);
+      expect(played.slice(2).map(m => pitchesOf(m.left))).toEqual([[57], [54]]);
+      const moves = result.moments.flatMap(m => m.right?.moves ?? []);
+      expect(moves.some(m => m.kind === 'release-held')).toBe(false);
+    }
+  });
+
+  it('when the left hand is busy, the chord is left as it is rather than letting go of the melody', () => {
+    const moments = [
+      moment(1, 0, chord('right', [66, 74], 2), chord('left', [33], 1)),
+      moment(1, 1, chord('right', [57], 0.5), chord('left', [45], 0.5)),
+    ];
+    const reach = computeHandReach(18, CONVENTIONAL);
+    const c = rewriteScore(moments, reach, reach, CONVENTIONAL).moments[1]!.right!;
+    expect(c.moves).toEqual([]);
+  });
+
+  it('a right-hand held note below the struck notes may still be released: only the melody is kept', () => {
+    // R.H. holds C4 for four beats and strikes C5 E5 G5 on beat 2: C4 is in the way, and it is not the melody.
+    const moments = [
+      moment(1, 0, chord('right', [60], 4), null),
+      moment(1, 1, chord('right', [72, 76, 79], 1), null),
+    ];
+    const reach = computeHandReach(18, CONVENTIONAL);
+    const c = rewriteScore(moments, reach, reach, CONVENTIONAL).moments[1]!.right!;
+    expect(c.moves).toEqual([expect.objectContaining({ kind: 'release-held', pitch: 60 })]);
   });
 });
 
@@ -325,6 +450,51 @@ function heldBefore(moments: Moment[], i: number, hand: Hand): MidiPitch[] {
 }
 
 describe('Teacher rules — properties over random scores', () => {
+  it('the right hand never lets go of its melody to the pedal: a released right-hand note is never its highest note there', () => {
+    fc.assert(
+      fc.property(arbScore, arbSpan, (moments, span) => {
+        const reach = computeHandReach(span, CONVENTIONAL);
+        const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
+        const heldAfter = heldWithFingers(writtenMoments(result));
+        return result.moments.every((m, i) => {
+          const released = [m.right, m.left]
+            .flatMap(c => (c?.moves ?? []).map(mv => ({ mv, hand: c!.original.hand })))
+            .filter(({ mv, hand }) => mv.kind === 'release-held' && (mv.hand ?? hand) === 'right')
+            .map(({ mv }) => (mv as { pitch: MidiPitch }).pitch);
+          if (released.length === 0) return true;
+          // What the right hand sounds there with its fingers before the release: what it strikes, what it still
+          // holds afterwards, and what it lets go of.
+          const before = [...pitchesOf(moments[i]!.right), ...heldAfter[i]!.right, ...released];
+          const top = Math.max(...before);
+          return released.every(p => p < top);
+        });
+      }),
+      { numRuns: runs(400) },
+    );
+  });
+
+  it('a lowest note is taken early only when nothing of that hand sounds in the sixteenth before the beat', () => {
+    fc.assert(
+      fc.property(arbScore, arbSpan, (moments, span) => {
+        const reach = computeHandReach(span, CONVENTIONAL);
+        const result = rewriteScore(moments, reach, reach, CONVENTIONAL);
+        const played = resolveMoments(result);
+        const beats = absoluteBeats(moments);
+        return result.moments.every((m, i) =>
+          (['right', 'left'] as const).every(hand => {
+            const early = (m[hand]?.moves ?? []).some(mv => mv.kind === 'roll' && mv.bassFirst !== undefined);
+            if (!early) return true;
+            // Every note the hand played before (as played, handed-off notes in the hand that took them) has
+            // stopped a sixteenth before this beat.
+            return played.slice(0, i).every((p, j) =>
+              (p[hand]?.notes ?? []).every(n => beats[j]! + n.durationBeats <= beats[i]! - EARLY_BASS_BEATS + 1e-6));
+          }),
+        );
+      }),
+      { numRuns: runs(400) },
+    );
+  });
+
   it('a note is handed off only to a hand that is free then, and that can still reach what it plays while it holds the note', () => {
     fc.assert(
       fc.property(arbScore, arbSpan, (moments, span) => {

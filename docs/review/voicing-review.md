@@ -1,74 +1,52 @@
 # Voicing review
 
-I reviewed `docs/review/change-report.md` as it stood. Its summary table matched the tables below it, so I did not regenerate it. I checked all 362 rows against the LilyPond sources: 276 at 15.0 cm, 37 at 18.0 cm, 30 at 20.1 cm and 19 at 22.6 cm. By piece, that is 48 in Op. 118 No. 2, 26 in Op. 39 No. 15, 13 in the Raindrop, 87 in Op. 28 No. 20 and 188 in Op. 3 No. 2. Rows with the same decision are grouped below, with every bar and beat listed. I found nothing to reject.
+I reviewed `docs/review/change-report.md`: 373 changed chords in the five built-in samples at 15.0, 18.0, 20.1 and 22.6 cm. These are Op. 118 No. 2 (60), Op. 39 No. 15 (26), the Raindrop prelude (13), Op. 28 No. 20 (86) and the Rachmaninoff prelude (188).
+
+I read the LilyPond for Op. 118 (both staves), the Raindrop left hand (bars 1–9), the right hand of the Rachmaninoff prelude, the Chopin Op. 28 No. 20 right hand, and the Op. 39 upper staff. I also read the sample XML for Op. 28 No. 20 bar 3 and the roll code in `rewriter.ts`. I did not open the lower staves of Op. 39 or the Rachmaninoff left hand. For those rows I judged the report's own "held" and "other hand" columns. Shell access was refused, so I did not regenerate the report, which was not needed.
 
 ## Rejected changes
 
-### Brahms, Intermezzo Op. 118 No. 2
-- 15.0 cm: None
-- 18.0 cm: None
-- 20.1 cm: None
-- 22.6 cm: None
-
-### Brahms, Waltz Op. 39 No. 15
-- 15.0 cm: None
-- 18.0 cm: None
-- 20.1 cm: None
-- 22.6 cm: no changes in the report
-
-### Chopin, Prelude Op. 28 No. 15 (Raindrop)
-- 15.0 cm: None
-- 18.0 cm: None
-- 20.1 cm: None
-- 22.6 cm: no changes in the report
-
-### Chopin, Prelude Op. 28 No. 20
-- 15.0 cm: None
-- 18.0 cm: None
-- 20.1 cm: no changes in the report
-- 22.6 cm: no changes in the report
-
-### Rachmaninoff, Prelude Op. 3 No. 2
-- 15.0 cm: None
-- 18.0 cm: None
-- 20.1 cm: None
-- 22.6 cm: None
+**Intermezzo, Op. 118 No. 2:** None at 15.0, 18.0, 20.1 or 22.6 cm.
+**Waltz, Op. 39 No. 15:** None at any span.
+**Prelude, Op. 28 No. 15:** None at any span.
+**Prelude, Op. 28 No. 20:** None at any span.
+**Prelude, Op. 3 No. 2:** None at any span.
 
 ## Accepted with comments
 
-**Brahms Op. 118 No. 2**
-- **Rolls, bars 2 and 10 beat 1** (15.0, 18.0, 20.1 cm). The source writes `<fis a'>2\arpeggio` in both bars, so F#4–A5 is already an arpeggio. The roll adds nothing the composer did not mark.
-- **Pedal releases in bars 1, 5, 9 and 13.** These are 1|1.5, 1|2, 1|2.5, 5|1.5, 5|2, 5|2.5, 9|1.5, 9|2, 9|2.5, 13|1.5, 13|2 and 13|2.5, at the spans where the report lists them. The D-major broken chord (D4, A3, F#3) and the held D5, F#4 and A4 are all D-major tones, so the pedal blurs nothing. The pedal must be down before the first release.
-- **Free left hand.** The report reads the A3 and F#3 as right hand. The source puts them in the upper-staff voice `UpBottom`, with `\m` moving them to the lower staff, so that matches the source. At 1|2 and 1|2.5, and at 5|2.5, 9|2, 9|2.5 and 13|2.5 where listed, the left hand starts and holds nothing. I would write those two notes for the left hand and drop the pedal release. The release is still playable, so I did not reject it.
-- **Left-hand E2 released to pedal** (8|2.5 and 16|2, 15.0 cm only). The bass E2 is a half note under an E3 inner line. Letting go of the bass and catching it with the pedal is how a teacher would play it.
+- **Op. 118, hand-offs (bars 1, 5, 9, 13).** The D4, A3 and F#3 under the held D5 are the second voice that the source prints on the bass staff (`\m`). The left hand is free at beats 2 and 2.5. At 15.0 cm, beat 1.5, the left hand still holds the bass quarter note (A1 in bar 1, F#2 in bar 5). That note ends at beat 2 anyway, and the report releases it to the pedal as the hand takes D4. A teacher would write that as bass note, pedal, then inner voice. The same rows at 18.0, 20.1 and 22.6 cm keep D4 in the right hand, which is fine.
+- **Op. 118, rolls (bars 2 and 10, beat 1).** The source marks `<fis a'>2\arpeggio`, so the roll is what is written.
+- **Op. 118, pedal releases.**
+  - Releasing E4 in bar 3 beat 1.75, A3 in bar 15 beat 3.5, and the bass E2, G#2 and A2 in bars 8, 15 and 16 lets go of inner or bass notes only. The melody (E5 or A4) stays under the finger.
+  - Both hands drop the doubled octave in the same bar in the same way (bars 6 and 14, 8 and 16, 3 and 11, 7 and 15).
+- **Op. 39.**
+  - The left-hand tenths in bars 5–7 and 13–15 lose their upper doubled note (C4 or B3). The right hand sounds it an octave higher (C5 or B4), so the third of Ab and of G7 is kept.
+  - The 15.0 cm rows (bars 3 and 11 beat 2, bars 5, 6, 13 and 14 beat 2, bars 7 and 15 beat 1) drop only doubled notes.
+- **Raindrop, pedal releases.** The released Ab3, Bb4 and Db4 Ab4 notes are the left hand's own inner voices. The right-hand melody (F5, Gb5) is untouched, and the prelude is pedalled throughout. Bars 3 and 7 are treated the same.
+- **Raindrop, bar 9 beat 4.** Dropping F4 leaves F5 in the right hand. Db3 and B3 (Cb, the seventh) stay.
+- **Op. 28 No. 20, roll at 15.0 cm (bar 3 beat 3).**
+  - The chord is `Ab3 C4 G4`. The G4 is a dotted eighth melody note with a sixteenth F4 after it.
+  - It is a short chord, so it is the weakest roll in the report. I accept it because the tempo is Largo (quarter note = 42, 1.4 s per beat). The roll is about 80 ms. The early bass note is not allowed there, because the previous legato chord is still sounding.
+  - Mark the G4 so the student lands on it with the roll.
+- **Op. 28 No. 20, octave shifts (bar 2 beat 3; bars 6 and 10 beat 2, at 15.0 and 18.0 cm).**
+  - The shifted notes are Db3→Db4 and C4→C5. Both keep their pitch classes, including the seventh, and neither crosses the left hand.
+  - Db4 sits between C4 and Eb4, a small cluster. A slow roll of the five-note chord would also be fine.
+- **Rachmaninoff, 15.0 cm.**
+  - Both hands drop the doubled octave on the same eighth (for example bar 3, beats 1.5–4.5). That thins the texture but keeps every pitch class and the third.
+  - The unison doubles between the hands (A3, G3, G#3, C#3) are redundant as written.
+- **Rachmaninoff, 18.0–22.6 cm.** The left hand lets go of C#1 and C#2 (or E1 and E2, G#1 and G#2) at each beat 1.5, and the right hand lets go of its C#3, E3 or G#3. The pedal keeps these bass notes, and the harmony stays in place until the bass changes on beat 3.
+  - The staccato A3 and G#3 on beats 3 and 4 are correctly treated as released by 3.5 and 4.5.
+  - Bar 11 beat 2 at 22.6 cm releases C#3 only, which is all that span needs.
 
-**Chopin Op. 28 No. 20**
-- **Lowest note early** (2|3 at 15.0 and 18.0 cm, 3|3 at 15.0 cm). The source changes the pedal on every beat (`\sustainOff\sustainOn` in `playLH`, then "simile"). A note taken early and held only by the pedal is cut off if the pedal is changed on beat 3 as printed. In 2|3 that note, Db3, is the seventh of the Eb chord. The student needs a written pedal instruction, or a quick roll, which suits a slow Largo (quarter = 42) chord. The right hand must also lift the previous chord a sixteenth early.
-- **Octave shift, bars 6 and 10 beat 2** (C4 up to C5, 15.0 and 18.0 cm). The harmony stays intact: Ab bass, C, D and F#. The C5 now sits directly under the D5 melody, so mark it "lighter".
-- **Final chord, 13|1** (15.0 cm). C4 is dropped from a fermata chord, which leaves C3, G3, Eb4, G4 and C5. A slow roll would keep all four right-hand notes and is the better choice here.
-- **Octave drops.** All 15.0 cm octave drops are accepted: 1|1, 1|2, 1|3, 1|4, 2|1, 2|2, 2|3, 2|4, 3|1, 3|2, 3|4, 4|1, 4|2, 4|3, 4|4, 5 to 12 on every listed beat, and 13|1. In each one the dropped note still sounds an octave away in the same chord or the other hand. The top note of the right hand and the lowest note of the left hand are kept. The third and seventh remain.
-- **Pedal release, 2|3.75.** The pedal release of Db3 is also accepted.
-
-**Raindrop, bars 3 and 7** (15.0 and 18.0 cm: 3|1.75, 3|2, 3|2.5, 3|4 and 7|1.75, 7|2, 7|2.5, 7|4)
-- The Ab3 and Bb4 pedal releases depend on a pedal held through the bar, as is normal here. The repeated Ab4 "raindrop" is kept at 1.75 and at beat 4.
-- The source gives these notes to the left hand (`\csrh` and `\cslh`), so the hand is correct. The right hand is busy with the melody, so no hand-off is possible.
-- **Bar 9 beat 4.** Dropping F4 is fine because the melody F5 is the third of Db7. The left hand keeps Db3 and B3 (Cb), the root and the seventh.
-
-**Rachmaninoff Op. 3 No. 2**
-- **18.0 to 22.6 cm.** Every row is a pedal release of C#1, C#2, C#3, E1, E2, E3, G#1 or G#2, at 3|1.5, 4|1.5, 5|1.5, 6|1.5, 7|1.5, 10|1.5, 11|1.5, 11|2 (22.6 cm only) and 13|2. No hand can hold C#1 while the same hand plays E3–E4, even at 22.6 cm. These rows write down the pedal the piece needs, and the pedal must be down at those moments. They are consistent across bars 3, 4, 5, 10 and 11.
-- **15.0 cm.** The octave drops keep the interlocking right-hand and left-hand chords complete. Examples are RH G#4 C#5 with LH E3 G#3 at 3|1.5, and RH A4 D5 with LH F#3 C4 at 3|3.5. The same chords get the same treatment in bars 3 to 12. The F##/G in bar 12 beat 3 is kept in the left hand.
-- **13|1.5** (15.0 cm). The right hand plays E3 and C#4 and releases C#3. This is fine.
-
-**Brahms Op. 39 No. 15**
-- The drops are Db4 (3|2 and 11|2), F4 (5|2, 6|2, 13|2 and 14|2), C4 (5|3, 6|3, 13|3 and 14|3), G4 (7|1 and 15|1) and B3 (7|3 and 15|3). Each doubles a note that still sounds, and bars 3 and 11, 5 and 13, 6 and 14, and 7 and 15 are treated identically. In every case the third (C or B) is still present in the other hand's chord.
+## Summary
 
 REJECTED at 15.0 cm: 0
 REJECTED at 18.0 cm: 0
 REJECTED at 20.1 cm: 0
 REJECTED at 22.6 cm: 0
-REJECTED in Brahms Op. 118 No. 2: 0
-REJECTED in Brahms Op. 39 No. 15: 0
-REJECTED in Chopin Op. 28 No. 15 (Raindrop): 0
-REJECTED in Chopin Op. 28 No. 20: 0
-REJECTED in Rachmaninoff Op. 3 No. 2: 0
+REJECTED in Intermezzo, Op. 118 No. 2: 0
+REJECTED in Waltz, Op. 39 No. 15: 0
+REJECTED in Prelude, Op. 28 No. 15: 0
+REJECTED in Prelude, Op. 28 No. 20: 0
+REJECTED in Prelude, Op. 3 No. 2: 0
 REJECTED: 0

@@ -58,15 +58,19 @@ export function resolveMoments(result: RewriteResult): Moment[] {
  * pedal sustains it; the notation, the reach check of the rewritten score and
  * a second rewrite all see the shorter note.
  *
+ * A release with `hand` shortens that hand's note (the left hand letting go of
+ * its bass to take a note from under the right hand's held melody).
+ *
  * A move whose note is not found (its chord was put back as it was, for
  * example) changes nothing.
  */
 export function writtenMoments(result: RewriteResult): Moment[] {
   const moments = resolveMoments(result);
   result.moments.forEach((m, i) => {
-    for (const hand of ['right', 'left'] as const) {
-      for (const move of m[hand]?.moves ?? []) {
+    for (const chordHand of ['right', 'left'] as const) {
+      for (const move of m[chordHand]?.moves ?? []) {
         if (move.kind !== 'release-held') continue;
+        const hand = move.hand ?? chordHand;
         for (let j = 0; j <= i; j++) {
           const struck = moments[j]!;
           if (struck.bar !== move.fromBar || struck.beatOffset !== move.fromBeatOffset) continue;

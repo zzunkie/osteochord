@@ -365,13 +365,19 @@ editing notation.
       then the fewest notes left out, then the fewest notes shifted. The
       melody (highest right-hand note) and the bass (lowest left-hand note)
       never move, the third and seventh of the harmony at that moment are never
-      omitted, and no shift takes a note past the other hand. A removed note
+      omitted, no shift takes a note past the other hand, and no shift lands
+      on a key struck again while the note is held unless the same hand
+      strikes it again with a note lasting to where the shifted note would
+      end. A removed note
       whose pitch class still sounds is recorded as `drop-double`.
 10. WHEN none of the moves in criterion 9 makes the chord fit, THE
     RewriteEngine SHALL: if the struck notes fit by themselves (only HeldNotes
-    are in the way), try the release again after the narrowing moves and
-    otherwise leave the chord; else take the lowest note early (a `roll` with
-    `bassFirst`) when the chord without its lowest note fits; else roll the
+    are in the way), try the release again after the narrowing moves, then,
+    when only a release of the right hand's held melody would help, hand the
+    struck notes under it to the left hand (Requirement 28.2), and otherwise
+    leave the chord; else take the lowest note early (a `roll` with
+    `bassFirst`) when the chord without its lowest note fits and the same
+    hand's previous notes have stopped (Requirement 28.3); else roll the
     chord, keeping every note.
 
 ---
@@ -494,6 +500,13 @@ and the bass note, so that the musical line is preserved.
    JustReachableLimit.
 3. THE properties in criteria 1 and 2 SHALL be verified with property-based
    tests using randomly generated pitches and span values.
+4. FOR ALL `Moment[]` inputs, after `rewriteScore`, the highest note the right
+   hand strikes at each moment SHALL still be played by the right hand, unless
+   the right hand still holds a higher note with its fingers at that moment
+   (its melody, which Requirement 28.1 keeps under the finger). This replaces
+   the score-level form "the highest right-hand note at each moment is still
+   played by the right hand", which Requirement 28.2 makes false (design.md,
+   Property 2, has the counterexample).
 
 ---
 
@@ -555,6 +568,12 @@ behaves consistently.
 3. THE properties in criteria 1 and 2 SHALL be verified with property-based
    tests across the full span range, and with HeldNotes in
    `src/engine/heldNotes.test.ts`.
+4. FOR ALL scores with HeldNotes and pairs of span values (spanSmall ≤
+   spanLarge), the rewrite at spanLarge SHALL NOT leave more chords too wide
+   than the rewrite at spanSmall, not counting rolled chords and right-hand
+   chords whose struck notes fit by themselves under a held melody
+   (Requirement 28.1 leaves those as written when the left hand cannot take
+   the notes; design.md, Property 7, has the counterexample).
 
 ---
 
@@ -673,7 +692,8 @@ hand is still holding, so that the App sees the stretch my fingers really make.
    release them as the new chord is struck and let the sustain pedal keep them
    sounding (a `release-held` move, "Release C3 on beat 2 and hold it with the
    pedal."). This move SHALL come after hand-off and before the other moves,
-   and SHALL NOT release a note the hand received from the other hand. WHEN
+   SHALL NOT release a note the hand received from the other hand, and SHALL
+   NOT release the right hand's melody (Requirement 28.1). WHEN
    the held notes are also what keeps a doubled note from narrowing the chord,
    THE RewriteEngine SHALL drop the doubled notes as if the held notes were
    already gone and then release the fewest held notes that makes the chord
@@ -772,3 +792,40 @@ searching.
    from a list SHALL first bring the score back into view.
 7. THE App SHALL write note names on screen with the flat and sharp signs
    (A♭2, F♯3), and THE change report file SHALL write them in ASCII (Ab2, F#3).
+
+---
+
+### Requirement 28: Teacher rules for the pedal and early notes
+
+**User Story:** As a pianist, I want the stitched score never to hang the tune
+on the pedal or to smudge a chord with the next one's bass, so that the
+changes are ones my teacher would write into my copy.
+
+#### Acceptance Criteria
+
+1. THE RewriteEngine SHALL NOT let go of the right hand's melody to the pedal:
+   no `release-held` move SHALL name a right-hand note that is the highest
+   note the right hand sounds with its fingers at that moment (struck there or
+   still held from earlier).
+2. WHEN the right hand holds its melody, strikes notes below it that fit by
+   themselves, and only a release of the melody would bring the chord within
+   reach, THE RewriteEngine SHALL hand the struck notes, from the lowest up and
+   as few as needed, to the left hand (a `hand-off` with `underHeld`, "The
+   left hand takes A3, so the right hand can keep holding D5, the melody."),
+   provided the left hand starts no note at that moment, can reach the notes
+   and still reach what it plays while it holds them. WHEN the left hand holds
+   notes it struck itself, it SHALL let go of them for the pedal as it takes
+   the notes (a `release-held` with `hand: 'left'`, recorded on the right-hand
+   chord, so undoing that chord undoes both). Otherwise the chord SHALL be
+   left as written.
+3. THE RewriteEngine SHALL take a lowest note early (a `roll` with
+   `bassFirst`) only when every note the same hand played before has stopped
+   sounding a sixteenth (`EARLY_BASS_BEATS`) before the beat; otherwise the
+   chord SHALL be rolled on the beat, keeping every note.
+4. THE voicing-reviewer's prompt (`.kiro/agents/voicing-reviewer.json`) and the
+   engine steering file (`.kiro/steering/music-engine.md`) SHALL state both
+   rules, and THE reviewer SHALL reject a change that breaks either.
+5. THE rules in criteria 1-3 SHALL be verified with property-based tests over
+   random scores (`src/engine/teacherRules.test.ts`) and with the Brahms
+   Op. 118 No. 2 and Chopin Op. 28 No. 20 passages the review rejected as
+   examples.

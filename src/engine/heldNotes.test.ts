@@ -370,7 +370,8 @@ describe('Held notes — properties over random scores', () => {
           (['right', 'left'] as const).every(hand => {
             const c = m[hand];
             if (!c || c.moves.some(mv => mv.kind === 'roll')) return true;
-            const struck = written[i]![hand]!.notes.map(n => n.pitch);
+            // A chord may hand all its notes to the other hand (from under a held melody): it strikes nothing then.
+            const struck = (written[i]![hand]?.notes ?? []).map(n => n.pitch);
             const grip = [...struck, ...held[i]![hand]];
             if (assessChord(grip, reach[hand], KB) !== 'unreachable') return true;
             // Still too wide. Then the struck notes alone must fit (else a roll or another move was due),
@@ -384,7 +385,7 @@ describe('Held notes — properties over random scores', () => {
   });
 
   // Feature: reach-fixes, Property: release is used only when it alone makes the chord fit, and with the fewest notes
-  it('a chord that lets go of held notes fits afterwards, and would not fit if one of them were held again', () => {
+  it('a chord that lets go of held notes fits afterwards, and would not fit if one of them were held again; a hand that lets go to take notes from under the melody is free then', () => {
     fc.assert(
       fc.property(arbOrderedScore, arbSpan, (moments, span) => {
         const reach = reachOf(span);
@@ -394,7 +395,16 @@ describe('Held notes — properties over random scores', () => {
         return result.moments.every((m, i) =>
           (['right', 'left'] as const).every(hand => {
             const c = m[hand];
-            const released = (c?.moves ?? []).filter(mv => mv.kind === 'release-held').map(mv => (mv as { pitch: number }).pitch);
+            const moves = (c?.moves ?? []).flatMap(mv => (mv.kind === 'release-held' ? [mv] : []));
+            const released = moves.filter(mv => mv.hand === undefined).map(mv => mv.pitch);
+            // The other hand lets go of what it holds to take notes from under this hand's held melody: it is free
+            // then (holds nothing with its fingers), and the notes it takes fit (Requirement 28.2).
+            const freed = moves.filter(mv => mv.hand !== undefined && mv.hand !== hand);
+            if (freed.length > 0) {
+              const other = hand === 'right' ? 'left' : 'right';
+              const taken = (written[i]![other]?.notes ?? []).map(n => n.pitch);
+              if (held[i]![other].length > 0 || assessChord(taken, reach[other], KB) === 'unreachable') return false;
+            }
             if (!c || released.length === 0) return true;
             const struck = c.rewritten.notes.map(n => n.pitch);
             const gripAfter = [...struck, ...held[i]![hand]];
@@ -459,15 +469,49 @@ describe('Held notes — properties over random scores', () => {
   });
 
   // Feature: reach-fixes, Property 5: monotonicity with held notes
-  it('a larger span never leaves more chords too wide, held notes included, than a smaller span', () => {
+  // Narrowed in Kiro run 19. A teacher never lets go of the right hand's melody to the pedal, so a chord whose
+  // own notes fit but that the held melody keeps out of reach is left as it is when the left hand cannot take
+  // the notes under the melody. At a smaller span the same notes can be too wide on their own and are rolled,
+  // which this count leaves out, so the larger span can leave one more chord too wide. Counterexample (14.0
+  // and 17.9 cm, conventional): R.H. G3 half note on beat 1, G3 eighth and G#5 half note on beat 1.5, G#4 G3
+  // eighths on beat 2. At 14.0 cm G3-G#4 is too wide by itself and is rolled; at 17.9 cm it fits, but G3 is
+  // still held under G#5 and nothing may release G#5. The count below therefore also leaves out right-hand
+  // chords whose own notes fit and that are struck under a held melody (see design.md, Property 7, and docs/review/long-property-run.md).
+  it('a larger span never leaves more chords too wide, held notes included, than a smaller span, not counting chords whose own notes fit under a held melody', () => {
     const tooWide = (moments: Moment[], span: number): number => {
       const reach = reachOf(span);
       const result = rewriteScore(moments, reach.right, reach.left, KB);
-      return assessRewrite(result, reach, KB).filter(c => c.status === 'unreachable' && !c.rolled).length;
+      const written = writtenMoments(result);
+      const held = heldWithFingers(written);
+      const index = new Map(written.map((m, i) => [chordId(m.bar, m.beatOffset, 'right'), i] as const));
+      return assessRewrite(result, reach, KB).filter(c => {
+        if (c.status !== 'unreachable' || c.rolled) return false;
+        if (c.hand !== 'right') return true;
+        const i = index.get(c.id)!;
+        const struck = written[i]!.right!.notes.map(n => n.pitch);
+        const own = held[i]!.right;
+        const melody = Math.max(...own);
+        // Left out: the notes struck fit by themselves, and the right hand holds its melody above them.
+        if (own.length === 0 || melody <= Math.max(...struck)) return true;
+        return assessChord(struck, reach.right, KB) === 'unreachable';
+      }).length;
     };
     fc.assert(
       fc.property(arbOrderedScore, arbSpan, arbSpan, (moments, a, b) => tooWide(moments, Math.max(a, b)) <= tooWide(moments, Math.min(a, b))),
       { numRuns: runs(200) },
     );
+  });
+
+  // Feature: reach-fixes, Property 5: the counterexample above, kept as an example
+  it('the counterexample: at 17.9 cm a chord under a held G#5 is left too wide, at 14.0 cm it is rolled', () => {
+    const moments = [
+      moment(1, 0, chord('right', [[55, 2]]), null),
+      moment(1, 0.5, chord('right', [[55, 0.5], [80, 2]]), null),
+      moment(1, 1, chord('right', [[68, 0.5], [55, 0.5]]), null),
+    ];
+    const at = (span: number) => assessRewrite(rewriteScore(moments, computeHandReach(span), computeHandReach(span), KB), reachOf(span), KB)
+      .find(c => c.id === chordId(1, 1, 'right'))!;
+    expect(at(14)).toMatchObject({ status: 'unreachable', rolled: true });
+    expect(at(17.9)).toMatchObject({ status: 'unreachable', rolled: false });
   });
 });

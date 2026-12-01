@@ -28,7 +28,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMParser } from '@xmldom/xmldom';
 import { asciiAccidentals, beatNumber, moveLabel, moveReason, noteName, type Spelling } from '../src/engine/describe.ts';
-import { resolveMoments } from '../src/engine/resolve.ts';
+import { resolveMoments, writtenMoments } from '../src/engine/resolve.ts';
 import { rewriteScore } from '../src/engine/rewriter.ts';
 import { absoluteBeats, fingerBeats } from '../src/engine/timing.ts';
 import type { Chord, Hand, Moment, Note, RewriteMove, ScoreTiming } from '../src/engine/types.ts';
@@ -219,6 +219,22 @@ function reportSource(source: Source): string {
       out.push('|---|---|---|---|---|---|---|---|---|---|---|');
       out.push(...rows);
     }
+    // Chords the rewrite leaves too wide (not rolled): no move may cure them, for example the notes under a
+    // held right-hand melody when the left hand is busy.
+    const left = after.filter(c => c.status === 'unreachable' && !c.rolled);
+    if (left.length > 0) {
+      const writtenNow = writtenMoments(result);
+      const writtenBeats = absoluteBeats(writtenNow, timing);
+      const items = left.map(c => {
+        const i = writtenNow.findIndex(m => m.bar === c.bar && m.beatOffset === c.beatOffset);
+        const at = printedPosition(source, writtenNow[i]!, writtenBeats[i]!);
+        const struck = names(writtenNow[i]![c.hand]?.notes, spelling);
+        const heldText = c.held && c.held.length > 0 ? `, while ${names(c.held.map(pitch => ({ pitch, durationBeats: 0 })), spelling)} held` : '';
+        return `bar ${at.bar} beat ${at.beat} ${c.hand} (${struck}${heldText})`;
+      });
+      out.push('');
+      out.push(`Still too wide after the rewrite, left as written: ${items.join('; ')}.`);
+    }
     out.push('');
   }
   return out.join('\n');
@@ -338,9 +354,10 @@ const readingGuide = [
   '- **Rewritten notes** are what this hand plays at that moment after the rewrite, including any notes the other hand handed to it.',
   '- **Other hand** columns show the other hand at the same moment: the notes it starts in the original, the notes it is still holding from an earlier beat, and what it plays after the rewrite (handed-off notes included).',
   '- A rolled chord keeps all its notes; the roll is listed under Moves.',
-  '- **This hand, still held from earlier** lists the notes the same hand struck before and still holds with its fingers when this chord is struck. The chord is checked together with them. **release held note to pedal** lets go of one of them as this chord is struck and keeps it sounding with the pedal (the reason names the note and the beat).',
+  '- **This hand, still held from earlier** lists the notes the same hand struck before and still holds with its fingers when this chord is struck. The chord is checked together with them. **release held note to pedal** lets go of one of them as this chord is struck and keeps it sounding with the pedal (the reason names the note and the beat). The right hand never lets go of its melody (its highest note there) this way.',
+  '- **hand off** with the reason "so the right hand can keep holding" is for notes the right hand strikes under a melody note it still holds and cannot reach with it: the left hand plays them. When the left hand is still holding a note it struck, it lets go of it for the pedal as it takes them (**L.H. releases ... to pedal** in the reason). The right hand then strikes nothing there (Rewritten notes is —).',
   '- A chord at most 0.25 cm (0.1 inch, the precision of the study) beyond the span counts as a stretch, not too wide.',
-  '- **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign.',
+  '- **lowest note early** is the last resort for a short chord nothing else fits: the lowest note is taken just before the beat and held with the pedal, and the rest of the chord sounds together on the beat. It keeps every note and prints no arpeggio sign. It is used only when nothing of that hand sounds in the sixteenth before the beat; otherwise the chord is rolled on the beat.',
 ];
 
 /** The Result block of the file about to be overwritten, so a rerun keeps it. */

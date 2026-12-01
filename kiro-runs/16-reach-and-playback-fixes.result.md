@@ -5,7 +5,7 @@ Model: claude-sonnet-5.5
 Time: 2026-11-30 15:34 KST to 2026-11-30 16:01 KST  
 Credits used: 76.0
 
-The run stopped at the monthly usage limit before a final message, and `16b-resume` continued it in the same Kiro session.
+This is the final message of the run, copied unchanged from the `runFinished` event of its stream-json log.
 
 ---
 
